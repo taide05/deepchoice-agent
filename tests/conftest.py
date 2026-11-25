@@ -11,6 +11,24 @@ os.environ["DEEPCHOICE_ENV_FILE"] = str(
     Path(__file__).resolve().parent / "no-deployment-config")
 
 
+@pytest.fixture(autouse=True)
+def _isolate_admission_state():
+    """Reset the process-global admission controller between tests.
+
+    The app module keeps one admission controller for the process. A test that
+    runs the FastAPI lifespan to completion triggers service draining (correct
+    for a real shutdown); that flag and the queue state must not leak into the
+    next test, which starts from a fresh app state.
+    """
+    import deepchoice.server.app as app_module
+
+    app_module._admission.reset_for_tests()
+    app_module._active_tasks.clear()
+    yield
+    app_module._admission.reset_for_tests()
+    app_module._active_tasks.clear()
+
+
 @pytest.fixture
 def sample_task():
     return {

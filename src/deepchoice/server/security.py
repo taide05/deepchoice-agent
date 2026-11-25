@@ -46,6 +46,22 @@ def _read_positive_int(value: str, default: int = 0) -> int:
     return parsed if parsed >= 0 else default
 
 
+def client_identity(request: Request) -> str:
+    """Stable per-client identity, shared by rate limiting and admission control.
+
+    An API key, when supplied, identifies the client regardless of address;
+    otherwise the client address does. The rate limiter and the admission
+    controller must agree on this bucket or they would enforce two different
+    definitions of "one client".
+    """
+    supplied = request.headers.get("x-api-key", "")
+    if supplied:
+        digest = hashlib.sha256(("deepchoice-rate:" + supplied).encode("utf-8")).hexdigest()
+        return "key:" + digest[:16]
+    host = request.client.host if request.client is not None else "unknown"
+    return "ip:" + host
+
+
 class ApiSecurityMiddleware(BaseHTTPMiddleware):
     """API-key gate + in-memory per-client rate limiting for mutating requests."""
 
@@ -71,12 +87,7 @@ class ApiSecurityMiddleware(BaseHTTPMiddleware):
 
     @staticmethod
     def _client_bucket(request: Request) -> str:
-        supplied = request.headers.get("x-api-key", "")
-        if supplied:
-            digest = hashlib.sha256(("deepchoice-rate:" + supplied).encode("utf-8")).hexdigest()
-            return "key:" + digest[:16]
-        host = request.client.host if request.client is not None else "unknown"
-        return "ip:" + host
+        return client_identity(request)
 
     def _consume(self, bucket: str) -> bool:
         now = time.monotonic()

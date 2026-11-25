@@ -8,7 +8,7 @@ from .env_config import load_environment, output_dir
 
 load_environment()
 
-from fastapi import FastAPI, HTTPException
+from fastapi import FastAPI, HTTPException, Request
 from fastapi.responses import JSONResponse, Response, StreamingResponse
 
 from ..agents.orchestrator import ChiefEditorAgent, _get_sqlite_saver
@@ -18,6 +18,7 @@ from ..formats.evidence_first import render as render_evidence_first
 from ..formats.pdf import render_pdf
 from ..formats.what_why_how import render as render_what_why_how
 from ..utils.views import print_agent_output
+from .admission import AdmissionController, AdmissionRejected, AdmissionSettings
 from .clarify_routes import router as clarify_router
 from .resume import (
     REASON_ALREADY_COMPLETE,
@@ -30,7 +31,7 @@ from .resume import (
     read_task_run_state,
     resume_enabled,
 )
-from .security import ApiSecurityMiddleware
+from .security import ApiSecurityMiddleware, client_identity
 from .snapshot_store import (
     list_history,
     load_failed_snapshot,
@@ -51,11 +52,13 @@ FORMAT_RENDERERS = {
 
 @asynccontextmanager
 async def _app_lifespan(_app):
-    """Startup work: recover research tasks whose process died mid-run.
+    """Startup recovery, and admission draining on shutdown.
 
-    Only when the resume feature is enabled. Recovery is best effort: a broken
-    task (or a broken recovery read) must never stop the service from booting.
+    Recovery only runs when the resume feature is enabled. On shutdown the
+    admission controller stops accepting work and gives every queued run a
+    visible terminal failure instead of leaving it in an unknowable state.
     """
+    _admission.start_accepting()
     if resume_enabled():
         try:
             from . import recovery
@@ -68,7 +71,10 @@ async def _app_lifespan(_app):
         except Exception as exc:
             print_agent_output(f"Interrupted-task recovery failed: {exc}",
                                agent="SERVER")
-    yield
+    try:
+        yield
+    finally:
+        _begin_draining()
 
 
 app = FastAPI(title="DeepChoice API", version="0.1.0", lifespan=_app_lifespan)
@@ -164,27 +170,43 @@ def _partial_status_payload(task_id: str, error: str | None = None) -> dict:
 
 
 @app.post("/research")
-async def start_research(task: dict):
+async def start_research(task: dict, request: Request):
+    """Start a research task, subject to the admission boundary when enabled.
+
+    Empty slot -> ``started``; queue room -> ``queued`` with the live position;
+    global queue full -> 503 ``queue_full``; per-client limits -> 429. The
+    checkpointer/orchestrator are created only for a run that actually starts,
+    never for a queued one.
+    """
+    task_id = str(uuid.uuid4())
+    client = client_identity(request)
+    try:
+        admitted = _admission.submit(task_id, task, client)
+    except AdmissionRejected as exc:
+        return _admission_rejection(exc)
+
+    if admitted["status"] == "queued":
+        entry = _new_task_entry(task_id, client, status="queued", task=task)
+        _active_tasks[task_id] = entry
+        _emit(entry, {"__queued__": {
+            "queue_position": admitted["queue_position"],
+            "queue_timeout_s": _admission.settings.queue_timeout_s,
+        }})
+        return {"task_id": task_id, "status": "queued",
+                "queue_position": admitted["queue_position"]}
+
     checkpointer = await _get_sqlite_saver()
-    thread_id = str(uuid.uuid4())
     orchestrator = ChiefEditorAgent(
         task,
         checkpointer=checkpointer,
-        thread_id=thread_id,
+        thread_id=task_id,
     )
-    task_id = orchestrator.task_id
-
-    _active_tasks[task_id] = {
-        "thread_id": thread_id,
-        "orchestrator": orchestrator,
-        "queue": asyncio.Queue(),
-        "events": [],
-        "status": "running",
-        "cancel_requested": False,
-    }
+    entry = _new_task_entry(task_id, client, status="running", task=task)
+    entry["orchestrator"] = orchestrator
+    _active_tasks[task_id] = entry
 
     # The handle is kept so a normal cancellation can reach the running task.
-    _active_tasks[task_id]["task"] = asyncio.create_task(
+    entry["task"] = asyncio.create_task(
         _run_research(task_id, orchestrator))
 
     return {"task_id": task_id, "status": "started"}
@@ -194,13 +216,31 @@ async def start_research(task: dict):
 async def cancel_research(task_id: str):
     """Normal cancellation path, used by the launcher before a forced stop.
 
-    Cancelling the asyncio task is enough when the event loop is running. If the
-    loop is blocked (which is the case the launcher's process guard exists for),
-    this request times out and the guard stops the dedicated process instead.
+    A queued run is removed from the queue instead of being cancelled through the
+    asyncio handle; both paths leave a visible terminal state. Cancelling the
+    asyncio task is enough for a running run when the event loop is running. If
+    the loop is blocked (which is the case the launcher's process guard exists
+    for), this request times out and the guard stops the dedicated process
+    instead.
     """
     entry = _active_tasks.get(task_id)
     if entry is None:
         raise HTTPException(status_code=404, detail=f"no active research {task_id}")
+    if entry.get("status") == "queued":
+        if not _admission.cancel_queued(task_id):
+            raise HTTPException(status_code=409,
+                                detail=f"research {task_id} is no longer queued")
+        entry["status"] = "cancelled"
+        entry["error"] = "cancelled_while_queued"
+        _emit(entry, {"__error__": {"detail": "cancelled_while_queued"}})
+        entry["queue"].put_nowait(_STREAM_ERROR)
+        lock = entry.get("resume_lock")
+        if lock is not None and lock.locked():
+            try:
+                lock.release()
+            except RuntimeError:
+                pass
+        return {"task_id": task_id, "status": "cancelled"}
     entry["cancel_requested"] = True
     task = entry.get("task")
     if task is not None and not task.done():
@@ -232,9 +272,12 @@ async def _fail_before_dispatch(task_id: str, entry: dict, detail: str) -> None:
     detail = f"research not started: {detail}"
     entry["status"] = "failed"
     entry["error"] = detail
-    entry["events"].append({"__error__": {"detail": detail}})
+    _emit(entry, {"__error__": {"detail": detail}})
     entry["queue"].put_nowait(_STREAM_ERROR)
     print_agent_output(f"{detail} ({task_id})", agent="SERVER")
+    # The research task never reaches its finally block: release the admission
+    # slot here (a no-op when admission is disabled or the task was untracked).
+    _admission.release(task_id)
     # The research task never ran, so its finally-block cleanup never will.
     checkpointer = getattr(entry.get("orchestrator"), "checkpointer", None)
     conn = getattr(checkpointer, "conn", None)
@@ -261,6 +304,155 @@ async def _fail_before_dispatch(task_id: str, entry: dict, detail: str) -> None:
             pass
 
 
+# ---------------------------------------------------------------------------
+# Admission control (B1): bounded active runs, FIFO queue, per-client limits.
+# Defaults keep the pre-B1 behaviour: DEEPCHOICE_MAX_ACTIVE_RESEARCH=0 means no
+# admission, no queue and no 429/503 from this layer.
+# ---------------------------------------------------------------------------
+
+def _event_buffer_limit() -> int:
+    return _admission.settings.event_buffer_max
+
+
+def _append_bounded_event(entry: dict, event: dict) -> None:
+    """Append one stream event, keeping the buffer bounded.
+
+    Terminal ``__error__`` events are never dropped; ordinary progress events are
+    dropped oldest-first. The dropped count is recorded so a subscriber arriving
+    after truncation is told its history is incomplete instead of being shown a
+    silently shortened replay.
+    """
+    events = entry.setdefault("events", [])
+    events.append(event)
+    limit = _event_buffer_limit()
+    if len(events) <= limit:
+        return
+    terminal = [item for item in events if "__error__" in item]
+    ordinary_budget = max(0, limit - len(terminal))
+    kept: list[dict] = []
+    kept_ordinary = 0
+    dropped = 0
+    for item in reversed(events):
+        if "__error__" in item:
+            kept.append(item)
+        elif kept_ordinary < ordinary_budget:
+            kept.append(item)
+            kept_ordinary += 1
+        else:
+            dropped += 1
+    kept.reverse()
+    events[:] = kept
+    entry["events_dropped_total"] = entry.get("events_dropped_total", 0) + dropped
+
+
+def _emit(entry: dict, event: dict) -> None:
+    """Publish one stream event and wake every subscriber."""
+    _append_bounded_event(entry, event)
+    queue = entry.get("queue")
+    if queue is not None:
+        queue.put_nowait(_STREAM_TICK)
+
+
+def _new_task_entry(task_id: str, client: str, *, status: str = "running",
+                    task: dict | None = None, resumed: bool = False,
+                    resume_attempt: int = 1) -> dict:
+    return {
+        "thread_id": task_id,
+        "orchestrator": None,
+        "queue": asyncio.Queue(),
+        "events": [],
+        "status": status,
+        "cancel_requested": False,
+        "client": client,
+        "task_body": task or {},
+        "resumed": resumed,
+        "resume_attempt": resume_attempt,
+        "queued_at": time.monotonic(),
+        "started_at": None,
+    }
+
+
+def _admission_rejection(exc: AdmissionRejected) -> JSONResponse:
+    return JSONResponse(
+        status_code=exc.status,
+        content={"detail": exc.detail},
+        headers={"Retry-After": str(exc.retry_after)},
+    )
+
+
+def _fail_queued(task_id: str, code: str) -> None:
+    """Terminal failure for a run that never got a slot (timeout/draining)."""
+    entry = _active_tasks.get(task_id)
+    if entry is None or entry.get("status") != "queued":
+        return
+    entry["status"] = "failed"
+    entry["queue_error"] = code
+    entry["error"] = code
+    _emit(entry, {"__error__": {"detail": code}})
+    entry["queue"].put_nowait(_STREAM_ERROR)
+    lock = entry.get("resume_lock")
+    if lock is not None and lock.locked():
+        try:
+            lock.release()
+        except RuntimeError:
+            pass
+    print_agent_output(f"queued research {task_id} failed: {code}", agent="SERVER")
+
+
+def _begin_draining() -> None:
+    """Stop accepting work; every queued run gets an explicit terminal failure."""
+    _admission.begin_draining()
+
+
+def _start_admitted(run) -> None:
+    """Dispatcher: turn one admitted queued run into a real background task."""
+    entry = _active_tasks.get(run.task_id)
+    if entry is None:
+        entry = _new_task_entry(
+            run.task_id, run.client, task=run.task, resumed=run.resumed,
+            resume_attempt=run.resume_attempt)
+        _active_tasks[run.task_id] = entry
+    entry["status"] = "resuming" if run.resumed else "running"
+    entry["started_at"] = time.monotonic()
+    entry["queue"].put_nowait(_STREAM_TICK)
+    entry["task"] = asyncio.create_task(_run_admitted(run))
+
+
+async def _run_admitted(run) -> None:
+    """Create the expensive resources only when a queued run is dispatched."""
+    task_id = run.task_id
+    entry = _active_tasks.get(task_id)
+    started = False
+    try:
+        checkpointer = await _get_sqlite_saver()
+        orchestrator = ChiefEditorAgent(run.task, checkpointer=checkpointer,
+                                        thread_id=task_id)
+        if entry is not None:
+            entry["orchestrator"] = orchestrator
+        started = True
+        await _run_research(task_id, orchestrator, resume=run.resumed)
+    except asyncio.CancelledError:
+        raise
+    except Exception as exc:
+        if entry is not None:
+            entry["status"] = "failed"
+            entry["error"] = str(exc)
+            _emit(entry, {"__error__": {"detail": str(exc)}})
+            entry["queue"].put_nowait(_STREAM_ERROR)
+        print_agent_output(f"admitted research {task_id} failed to start: {exc}",
+                           agent="SERVER")
+    finally:
+        if not started:
+            _admission.release(task_id)
+
+
+_admission = AdmissionController(
+    AdmissionSettings.from_env(),
+    dispatcher=_start_admitted,
+    on_fail=_fail_queued,
+)
+
+
 async def _run_research(task_id: str, orchestrator: ChiefEditorAgent,
                         resume: bool = False):
     entry = _active_tasks[task_id]
@@ -285,8 +477,7 @@ async def _run_research(task_id: str, orchestrator: ChiefEditorAgent,
         stream = (orchestrator.resume_research_task() if resume
                   else orchestrator.astream_research_task())
         async for event in stream:
-            entry["events"].append(event)
-            entry["queue"].put_nowait(_STREAM_TICK)
+            _emit(entry, event)
 
         state = await orchestrator.get_state()
         result = state.values if state else {}
@@ -314,7 +505,7 @@ async def _run_research(task_id: str, orchestrator: ChiefEditorAgent,
                 f"Failed to persist cancelled snapshot for {task_id}: {persist_err}",
                 agent="SERVER")
         entry["status"] = "cancelled"
-        entry["events"].append({"__error__": {"detail": "research cancelled"}})
+        _emit(entry, {"__error__": {"detail": "research cancelled"}})
         entry["queue"].put_nowait(_STREAM_ERROR)
         end_state = "cancelled"
         raise
@@ -334,7 +525,7 @@ async def _run_research(task_id: str, orchestrator: ChiefEditorAgent,
             print_agent_output(f"Failed to persist failure snapshot for {task_id}: {persist_err}", agent="SERVER")
         entry["status"] = "failed"
         entry["error"] = str(e)
-        entry["events"].append({"__error__": {"detail": str(e)}})
+        _emit(entry, {"__error__": {"detail": str(e)}})
         entry["queue"].put_nowait(_STREAM_ERROR)
         end_state = "failed"
     finally:
@@ -368,6 +559,10 @@ async def _run_research(task_id: str, orchestrator: ChiefEditorAgent,
                 f"Could not persist run counters for {task_id}: {persist_counts_err}",
                 agent="SERVER",
             )
+        # Release the admission slot exactly here, whatever ended the run
+        # (complete/cancelled/failed). If the run was never admitted this is a
+        # no-op, so the same finally block serves the disabled path.
+        _admission.release(task_id)
 
 
 @app.get("/research/{task_id}/stream")
@@ -378,13 +573,26 @@ async def stream_research(task_id: str):
 
     async def event_generator():
         idx = 0
+        dropped_seen = entry.get("events_dropped_total", 0)
+        truncated_announced = False
         while True:
+            dropped = entry.get("events_dropped_total", 0)
+            if dropped != dropped_seen:
+                # Events this subscriber had not yet replayed were trimmed to
+                # keep the buffer bounded; keep the cursor on the same relative
+                # position instead of skipping the surviving events.
+                idx = max(0, idx - (dropped - dropped_seen))
+                dropped_seen = dropped
+            if dropped and not truncated_announced:
+                truncated_announced = True
+                yield _format_event({"__history_truncated__": {"dropped": dropped}})
             events = entry["events"]
             if idx < len(events):
                 yield _format_event(events[idx])
                 idx += 1
                 continue
-            if entry.get("status") != "running":
+            status = entry.get("status")
+            if status not in ("queued", "running", "resuming"):
                 break
             await entry["queue"].get()
 
@@ -406,9 +614,29 @@ async def research_status(task_id: str):
             "reason": "already_complete",
         }
     if entry and entry.get("status") == "failed":
-        return _partial_status_payload(task_id, entry.get("error"))
+        payload = _partial_status_payload(task_id, entry.get("error"))
+        if entry.get("queue_error"):
+            # A queued run that never executed: report the machine-readable code
+            # and make the retryability explicit (it never consumed a slot).
+            payload["error"] = entry["queue_error"]
+            payload["retryable"] = True
+        return payload
     if entry and entry.get("status") == "cancelled":
-        return _partial_status_payload(task_id, entry.get("error"))
+        payload = _partial_status_payload(task_id, entry.get("error"))
+        if entry.get("error") == "cancelled_while_queued":
+            # No attempt snapshot exists for a run cancelled while queued; the
+            # in-memory terminal state is the authoritative status.
+            payload["status"] = "cancelled"
+            payload["error"] = entry.get("error")
+        return payload
+    if entry and entry.get("status") == "queued":
+        return {
+            "task_id": task_id,
+            "status": "queued",
+            "queue_position": _admission.queue_position(task_id),
+            "queue_wait_s": _admission.queued_seconds(task_id),
+            "queue_timeout_s": _admission.settings.queue_timeout_s,
+        }
     if entry and entry.get("status") == "resuming":
         orchestrator = entry.get("orchestrator")
         return {
@@ -482,12 +710,14 @@ async def research_status(task_id: str):
 
 
 @app.post("/research/{task_id}/resume")
-async def resume_research(task_id: str, body: dict | None = None):
+async def resume_research(task_id: str, request: Request, body: dict | None = None):
     """Continue a failed task from its latest checkpoint.
 
     Disabled by default (RESUME_ENABLED=0). Every refusal is explicit: the caller
     learns whether the task is complete, exhausted, written by another graph
-    schema, or simply has no pending checkpoint nodes.
+    schema, or simply has no pending checkpoint nodes. When admission is enabled
+    a resume goes through the same boundary as a new run: a queued resume creates
+    its orchestrator/checkpointer only when it is actually dispatched.
     """
     if not resume_enabled():
         raise HTTPException(
@@ -521,7 +751,7 @@ async def resume_research(task_id: str, body: dict | None = None):
         )
 
     entry = _active_tasks.get(task_id)
-    if entry and entry.get("status") in {"running", "resuming"}:
+    if entry and entry.get("status") in {"running", "resuming", "queued"}:
         raise HTTPException(
             status_code=409,
             detail="RESUME_IN_PROGRESS: task is already running",
@@ -534,7 +764,9 @@ async def resume_research(task_id: str, body: dict | None = None):
         )
     await lock.acquire()
 
+    client = client_identity(request)
     spawned = False
+    queued_admission = False
     checkpointer = None
     try:
         checkpointer = await _get_sqlite_saver()
@@ -556,20 +788,48 @@ async def resume_research(task_id: str, body: dict | None = None):
                 detail="NOT_RESUMABLE: no pending checkpoint nodes",
             )
 
+        attempt = int(info["attempt"]) + 1
+        try:
+            admitted = _admission.submit(
+                task_id, task, client, resumed=True, resume_attempt=attempt)
+        except AdmissionRejected as exc:
+            return _admission_rejection(exc)
+
+        if admitted["status"] == "queued":
+            queued_entry = _new_task_entry(
+                task_id, client, status="queued", task=task, resumed=True,
+                resume_attempt=attempt)
+            queued_entry["resume_lock"] = lock
+            _active_tasks[task_id] = queued_entry
+            _emit(queued_entry, {"__queued__": {
+                "queue_position": admitted["queue_position"],
+                "queue_timeout_s": _admission.settings.queue_timeout_s,
+                "resume": True,
+            }})
+            queued_admission = True
+            print_agent_output(
+                f"Resume of {task_id} queued (attempt {attempt}/"
+                f"{info['max_attempts']})", agent="SERVER")
+            return JSONResponse(status_code=202, content={
+                "task_id": task_id,
+                "status": "queued",
+                "queue_position": admitted["queue_position"],
+                "attempt": attempt,
+                "max_attempts": info["max_attempts"],
+                "next_nodes": next_nodes,
+                "next_node": next_nodes[0],
+                "checkpoint_step": info["checkpoint_step"],
+            })
+
         orchestrator = ChiefEditorAgent(task, checkpointer=checkpointer,
                                         thread_id=task_id)
-        attempt = int(info["attempt"]) + 1
-        _active_tasks[task_id] = {
-            "thread_id": task_id,
-            "orchestrator": orchestrator,
-            "queue": asyncio.Queue(),
-            "events": [],
-            "status": "resuming",
-            "cancel_requested": False,
-            "resume_attempt": attempt,
-            "resume_lock": lock,
-        }
-        _active_tasks[task_id]["task"] = asyncio.create_task(
+        resumed_entry = _new_task_entry(
+            task_id, client, status="resuming", task=task, resumed=True,
+            resume_attempt=attempt)
+        resumed_entry["orchestrator"] = orchestrator
+        resumed_entry["resume_lock"] = lock
+        _active_tasks[task_id] = resumed_entry
+        resumed_entry["task"] = asyncio.create_task(
             _run_research(task_id, orchestrator, resume=True))
         spawned = True
         print_agent_output(
@@ -593,7 +853,10 @@ async def resume_research(task_id: str, body: dict | None = None):
                         await conn.close()
                     except Exception:
                         pass
-            if lock.locked():
+            # A queued resume keeps its lock while it waits, so a second resume
+            # request cannot start a competing attempt; the lock is released by
+            # _run_research or by the queue failure path.
+            if not queued_admission and lock.locked():
                 try:
                     lock.release()
                 except RuntimeError:

@@ -162,11 +162,44 @@ See [`.env.example`](.env.example) for a template.
 | `DEEPCHOICE_OUTPUT_DIR` | no | Directory for run outputs and `checkpoints.db`, shared across worktrees (default `./outputs`) |
 | `DEEPCHOICE_API_KEY` | no | When set, require `X-API-Key` on all non-public endpoints (off by default) |
 | `DEEPCHOICE_RATE_LIMIT_PER_MINUTE` | no | Limit mutating requests per client per minute (0 = disabled) |
+| `DEEPCHOICE_MAX_ACTIVE_RESEARCH` | no | Admission control: max concurrent research runs (0 = disabled, starts every request immediately) |
+| `DEEPCHOICE_MAX_QUEUED` | no | Max queued research runs while all slots are busy (0 = no queue) |
+| `DEEPCHOICE_MAX_ACTIVE_PER_CLIENT` | no | Max running research runs per client (default 1) |
+| `DEEPCHOICE_MAX_PENDING_PER_CLIENT` | no | Max running+queued research runs per client (default 2) |
+| `DEEPCHOICE_QUEUE_TIMEOUT_S` | no | How long a queued run may wait before failing with `queue_timeout` (default 600) |
+| `DEEPCHOICE_EVENT_BUFFER_MAX` | no | Max buffered SSE events per task; older progress events are trimmed, done/error are kept (default 1000) |
 
 If the repository has several git worktrees, keep secrets and data outside the checkouts:
 set `DEEPCHOICE_ENV_FILE` to one dotenv file (for example `D:\deepchoice-data\.env`) and
 `DEEPCHOICE_OUTPUT_DIR` to one shared data directory (for example `D:\deepchoice-data\outputs`).
 `HF_HOME` can similarly point at a shared model cache.
+
+### Admission control (feature-flagged)
+
+Admission is **off by default** (`DEEPCHOICE_MAX_ACTIVE_RESEARCH=0`), which keeps the historical
+single-instance behaviour: every `POST /research` starts immediately. Setting a positive global cap
+bounds the running work and queues the overflow instead of starting every pipeline at once:
+
+- empty slot → `200 {"status": "started"}` (unchanged behaviour);
+- queue room → `200 {"status": "queued", "queue_position": N}`; `/status` reports `status="queued"`,
+  `queue_position`, `queue_wait_s`, `queue_timeout_s`, and `/stream` emits a `queued` event and waits
+  instead of ending early;
+- global queue full → `503 {"detail": "queue_full"}` with `Retry-After`;
+- per-client running limit → `429 {"detail": "client_concurrency"}` with `Retry-After`;
+- per-client running+queued limit → `429 {"detail": "client_pending"}` with `Retry-After`;
+- service shutting down → `503 {"detail": "draining"}`; queued runs get a visible terminal failure.
+
+Queued runs do not open a SQLite checkpointer or create an orchestrator until they are actually
+dispatched. A queued run that waits longer than `DEEPCHOICE_QUEUE_TIMEOUT_S` fails with
+`queue_timeout` and `retryable=true`; cancelling a queued run removes it without consuming a slot.
+Progress-stream buffers are bounded by `DEEPCHOICE_EVENT_BUFFER_MAX` (terminal events are never
+dropped; a late subscriber of a truncated history gets a `history_truncated` event).
+
+The scheduler-load check (fake runner, **no** LLM/search calls — scheduling only, not model latency):
+
+```bash
+python scripts/load_admission.py --json-out load-admission.json
+```
 
 ### Checkpoint resume (feature-flagged)
 

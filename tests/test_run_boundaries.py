@@ -565,7 +565,9 @@ class TestResearchStartWritesTheRecord:
 
         class StubOrchestrator:
             def __init__(self, task, checkpointer=None, thread_id=None):
-                self.task_id = "stub-task"
+                # Mirror ChiefEditorAgent: the task id is the thread id the
+                # server assigned before dispatch.
+                self.task_id = thread_id or "stub-task"
                 self.checkpointer = None
 
             async def astream_research_task(self):
@@ -589,11 +591,12 @@ class TestResearchStartWritesTheRecord:
         with TestClient(app_module.app) as client:
             response = client.post("/research", json={"query": "q"})
             assert response.status_code == 200
+            task_id = response.json()["task_id"]
             time.sleep(0.2)  # let the background task run
 
-        record = json.loads((tmp_path / "stub-task" / "run_state.json")
+        record = json.loads((tmp_path / task_id / "run_state.json")
                             .read_text(encoding="utf-8"))
-        assert record["task_id"] == "stub-task"
+        assert record["task_id"] == task_id
         assert isinstance(record["started_at_epoch"], (int, float))
         assert record["state"] in ("running", "complete", "cancelled")
 

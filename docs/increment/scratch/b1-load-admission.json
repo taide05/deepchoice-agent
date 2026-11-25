@@ -1,0 +1,72 @@
+{
+  "label": "admission scheduler load test (fake runner; scheduling only, NOT model latency)",
+  "config": {
+    "enabled": true,
+    "draining": false,
+    "max_active": 2,
+    "max_queued": 8,
+    "max_active_per_client": 1,
+    "max_pending_per_client": 2,
+    "queue_timeout_s": 600.0,
+    "event_buffer_max": 1000,
+    "active": 0,
+    "queued": 0,
+    "accepted": 14,
+    "rejected": 51,
+    "cancelled": 0,
+    "timed_out": 0,
+    "drained": 0
+  },
+  "requests": 60,
+  "accepted": 10,
+  "started": 2,
+  "queued": 8,
+  "rejected": 50,
+  "rejected_by_detail": {
+    "client_concurrency": 2,
+    "queue_full": 48
+  },
+  "queue_wait_s": {
+    "n": 8,
+    "p50": 1.557,
+    "p95": 2.057,
+    "mean": 1.299
+  },
+  "active_peak": 2,
+  "queued_peak": 8,
+  "accepted_terminal_status": {
+    "complete": 10
+  },
+  "all_accepted_terminal": true,
+  "client_pending_probe": {
+    "holders": [
+      {
+        "http_status": 200,
+        "status": "started"
+      },
+      {
+        "http_status": 200,
+        "status": "started"
+      }
+    ],
+    "requests": [
+      {
+        "http_status": 200,
+        "status": "queued",
+        "detail": null
+      },
+      {
+        "http_status": 200,
+        "status": "queued",
+        "detail": null
+      },
+      {
+        "http_status": 429,
+        "status": null,
+        "detail": "client_pending"
+      }
+    ],
+    "client_pending_seen": true
+  },
+  "duration_s": 3.62
+}

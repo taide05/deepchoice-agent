@@ -11,10 +11,15 @@ entry["events"] and never executes the pipeline itself.
 """
 import asyncio
 import json
+import sys
 
+import httpx
+import pytest
+import pytest_asyncio
 from fastapi.testclient import TestClient
 
 import deepchoice.server.app as app_module
+from deepchoice.server.admission import AdmissionController, AdmissionSettings
 
 client = TestClient(app_module.app)
 
@@ -207,3 +212,286 @@ class TestStatusLivePhase:
         data = resp.json()
         assert data["status"] == "running"
         assert data["phase"] == "multi_retriever"
+
+
+# ---------------------------------------------------------------------------
+# Admission routes (B1): bounded active runs, queue, per-client limits.
+# The pipeline itself is replaced by a fake runner so these tests are purely
+# about the admission boundary (no SQLite checkpoint, no model call).
+# ---------------------------------------------------------------------------
+
+_FAKE = {"seconds": 0.25}
+
+
+async def _fake_run(task_id, orchestrator=None, resume=False):
+    try:
+        await asyncio.sleep(_FAKE["seconds"])
+        entry = app_module._active_tasks.get(task_id)
+        if entry is not None and entry.get("status") not in {"cancelled", "failed"}:
+            entry["status"] = "complete"
+            entry["result"] = {}
+            entry["queue"].put_nowait(app_module._STREAM_DONE)
+    finally:
+        app_module._admission.release(task_id)
+
+
+async def _no_saver():
+    return None
+
+
+@pytest_asyncio.fixture
+async def admission(monkeypatch):
+    """Install a configurable admission controller + fake runner on the app."""
+    monkeypatch.setattr(app_module, "_get_sqlite_saver", _no_saver)
+    monkeypatch.setattr(app_module, "_run_research", _fake_run)
+    monkeypatch.setattr(sys.modules[__name__], "_FAKE", {"seconds": 0.25})
+
+    def make(**overrides):
+        base = dict(max_active=1, max_queued=1, max_active_per_client=10,
+                    max_pending_per_client=10, queue_timeout_s=600.0,
+                    event_buffer_max=1000)
+        base.update(overrides)
+        controller = AdmissionController(
+            AdmissionSettings(**base),
+            dispatcher=app_module._start_admitted,
+            on_fail=app_module._fail_queued)
+        monkeypatch.setattr(app_module, "_admission", controller)
+        return controller
+
+    app_module._active_tasks.clear()
+    yield make
+    # The fake runners are still sleeping on this test's loop; cancel and await
+    # them so the closed loop does not report pending tasks at teardown.
+    pending = [entry.get("task") for entry in app_module._active_tasks.values()]
+    pending = [task for task in pending if task is not None and not task.done()]
+    for task in pending:
+        task.cancel()
+    if pending:
+        await asyncio.gather(*pending, return_exceptions=True)
+    app_module._active_tasks.clear()
+
+
+def _asgi_client() -> "httpx.AsyncClient":
+    """An ASGI client that does not cancel tasks when a request returns.
+
+    The module-level TestClient runs each request through a blocking portal that
+    cancels background asyncio tasks spawned by an endpoint when the request
+    completes. These admission tests need those tasks to keep running (they are
+    the admitted research runs), so they drive the same ASGI app through httpx
+    inside the test's own event loop.
+    """
+    transport = httpx.ASGITransport(app=app_module.app)
+    return httpx.AsyncClient(transport=transport, base_url="http://testserver")
+
+
+async def _post_research(http, client_key="client-1"):
+    return await http.post(
+        "/research",
+        json={"query": "LangGraph vs CrewAI", "scene_context": "solo"},
+        headers={"x-api-key": client_key},
+    )
+
+
+class TestAdmissionRoutes:
+    @pytest.mark.asyncio
+    async def test_global_cap_queue_and_queue_full(self, admission):
+        controller = admission(max_active=1, max_queued=1)
+        async with _asgi_client() as http:
+            started = await _post_research(http, "c1")
+            assert started.status_code == 200
+            assert started.json()["status"] == "started"
+
+            queued = await _post_research(http, "c2")
+            assert queued.status_code == 200
+            assert queued.json()["status"] == "queued"
+            assert queued.json()["queue_position"] == 1
+
+            full = await _post_research(http, "c3")
+            assert full.status_code == 503
+            assert full.json()["detail"] == "queue_full"
+            assert full.headers.get("Retry-After")
+        assert controller.snapshot()["active"] == 1
+        assert controller.snapshot()["queued"] == 1
+
+    @pytest.mark.asyncio
+    async def test_per_client_concurrency_429(self, admission):
+        admission(max_active=2, max_queued=2,
+                  max_active_per_client=1, max_pending_per_client=2)
+        async with _asgi_client() as http:
+            first = await _post_research(http, "same-key")
+            assert first.json()["status"] == "started"
+            rejected = await _post_research(http, "same-key")
+            assert rejected.status_code == 429
+            assert rejected.json()["detail"] == "client_concurrency"
+            assert rejected.headers.get("Retry-After")
+            # A different client still gets in.
+            other = await _post_research(http, "other-key")
+            assert other.json()["status"] == "started"
+
+    @pytest.mark.asyncio
+    async def test_per_client_pending_429(self, admission):
+        admission(max_active=1, max_queued=4,
+                  max_active_per_client=1, max_pending_per_client=2)
+        async with _asgi_client() as http:
+            # Another client holds the only running slot, so this client's
+            # requests are queued (pending = running + queued).
+            holder = await _post_research(http, "holder-key")
+            assert holder.json()["status"] == "started"
+            first = await _post_research(http, "same-key")
+            assert first.json()["status"] == "queued"
+            second = await _post_research(http, "same-key")
+            assert second.json()["status"] == "queued"
+            rejected = await _post_research(http, "same-key")
+            assert rejected.status_code == 429
+            assert rejected.json()["detail"] == "client_pending"
+
+    @pytest.mark.asyncio
+    async def test_queued_status_and_stream_waits(self, admission, monkeypatch):
+        monkeypatch.setattr(sys.modules[__name__], "_FAKE", {"seconds": 0.4})
+        admission(max_active=1, max_queued=1)
+        async with _asgi_client() as http:
+            await _post_research(http, "c1")
+            queued = await _post_research(http, "c2")
+            task_id = queued.json()["task_id"]
+
+            status = (await http.get(f"/research/{task_id}/status")).json()
+            assert status["status"] == "queued"
+            assert status["queue_position"] == 1
+            assert status["queue_wait_s"] is not None
+            assert status["queue_timeout_s"] == 600.0
+
+            stream = await http.get(f"/research/{task_id}/stream")
+            nodes = [event["node"] for event in _parse_stream(stream.text)]
+            assert nodes[0] == "__queued__"
+            assert "__done__" in nodes, "the queued stream must continue after start"
+
+    @pytest.mark.asyncio
+    async def test_queue_timeout_is_a_terminal_retryable_failure(self, admission):
+        _FAKE["seconds"] = 2.0
+        controller = admission(max_active=1, max_queued=1, queue_timeout_s=0.1)
+        async with _asgi_client() as http:
+            await _post_research(http, "c1")
+            queued = await _post_research(http, "c2")
+            task_id = queued.json()["task_id"]
+
+            await asyncio.sleep(0.3)
+            status = (await http.get(f"/research/{task_id}/status")).json()
+            assert status["status"] == "failed"
+            assert status["error"] == "queue_timeout"
+            assert status["retryable"] is True
+
+            stream = await http.get(f"/research/{task_id}/stream")
+            events = _parse_stream(stream.text)
+            assert events[-1]["node"] == "__error__"
+            assert events[-1]["detail"] == "queue_timeout"
+        assert controller.snapshot()["timed_out"] == 1
+        assert controller.snapshot()["queued"] == 0
+
+    @pytest.mark.asyncio
+    async def test_cancel_queued_removes_it_without_consuming_a_slot(self, admission):
+        _FAKE["seconds"] = 2.0
+        controller = admission(max_active=1, max_queued=2)
+        async with _asgi_client() as http:
+            await _post_research(http, "c1")
+            queued = await _post_research(http, "c2")
+            task_id = queued.json()["task_id"]
+
+            cancelled = await http.post(f"/research/{task_id}/cancel")
+            assert cancelled.status_code == 200
+            assert cancelled.json()["status"] == "cancelled"
+            status = (await http.get(f"/research/{task_id}/status")).json()
+            assert status["status"] == "cancelled"
+
+            # The freed queue slot can be used by another client right away.
+            replacement = await _post_research(http, "c3")
+            assert replacement.json()["queue_position"] == 1
+        assert controller.snapshot()["queued"] == 1
+        assert controller.snapshot()["cancelled"] == 1
+
+    @pytest.mark.asyncio
+    async def test_draining_refuses_new_work_and_fails_queued_tasks(self, admission):
+        _FAKE["seconds"] = 2.0
+        controller = admission(max_active=1, max_queued=2)
+        async with _asgi_client() as http:
+            await _post_research(http, "c1")
+            queued = await _post_research(http, "c2")
+            task_id = queued.json()["task_id"]
+
+            app_module._begin_draining()
+            assert controller.snapshot()["draining"] is True
+            await asyncio.sleep(0.05)
+            status = (await http.get(f"/research/{task_id}/status")).json()
+            assert status["status"] == "failed"
+            assert status["error"] == "service_draining"
+
+            refused = await _post_research(http, "c3")
+            assert refused.status_code == 503
+            assert refused.json()["detail"] == "draining"
+            assert refused.headers.get("Retry-After")
+
+    @pytest.mark.asyncio
+    async def test_queued_request_does_not_open_the_checkpointer(self, admission,
+                                                                monkeypatch):
+        calls = []
+
+        async def counting_saver():
+            calls.append(True)
+            return None
+
+        monkeypatch.setattr(app_module, "_get_sqlite_saver", counting_saver)
+        monkeypatch.setattr(sys.modules[__name__], "_FAKE", {"seconds": 2.0})
+        admission(max_active=1, max_queued=1)
+        async with _asgi_client() as http:
+            started = await _post_research(http, "c1")
+            assert started.json()["status"] == "started"
+            calls.clear()
+
+            queued = await _post_research(http, "c2")
+            assert queued.json()["status"] == "queued"
+            assert calls == [], "a queued run must not open the SQLite checkpointer"
+
+    @pytest.mark.asyncio
+    async def test_failed_run_releases_the_slot(self, admission, monkeypatch):
+        async def failing_run(task_id, orchestrator=None, resume=False):
+            try:
+                await asyncio.sleep(0.05)
+                entry = app_module._active_tasks.get(task_id)
+                if entry is not None:
+                    entry["status"] = "failed"
+                    entry["error"] = "boom"
+            finally:
+                app_module._admission.release(task_id)
+
+        monkeypatch.setattr(app_module, "_run_research", failing_run)
+        controller = admission(max_active=1, max_queued=1)
+        async with _asgi_client() as http:
+            first = await _post_research(http, "c1")
+            assert first.json()["status"] == "started"
+            for _ in range(100):
+                if controller.snapshot()["active"] == 0:
+                    break
+                await asyncio.sleep(0.02)
+            assert controller.snapshot()["active"] == 0
+            # The freed slot accepts the next run instead of leaking it.
+            second = await _post_research(http, "c2")
+            assert second.json()["status"] == "started"
+
+    @pytest.mark.asyncio
+    async def test_event_buffer_is_bounded_and_announces_truncation(self, admission):
+        admission(max_active=1, event_buffer_max=5)
+        entry = app_module._new_task_entry(
+            "buffer-task", "client", status="complete", task={})
+        app_module._active_tasks["buffer-task"] = entry
+        for index in range(10):
+            app_module._emit(entry, {"query_analyzer": {"seq": index}})
+        app_module._emit(entry, {"__error__": {"detail": "boom"}})
+
+        assert len(entry["events"]) <= 5
+        assert any("__error__" in item for item in entry["events"])
+        assert entry["events_dropped_total"] >= 6
+
+        async with _asgi_client() as http:
+            stream = await http.get("/research/buffer-task/stream")
+        events = _parse_stream(stream.text)
+        assert events[0]["node"] == "__history_truncated__"
+        assert any(event["node"] == "__error__" for event in events)
