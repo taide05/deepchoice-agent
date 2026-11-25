@@ -1,0 +1,522 @@
+{
+ "spot_check_30": [
+  {
+   "case_id": "F200-001",
+   "category": "Frontend",
+   "scene": "solo",
+   "date": "2026-11-05",
+   "sources": 20,
+   "body_sources": 6,
+   "body_chars": 18265,
+   "package_stored_chars": 24548,
+   "budget": [
+    32000
+   ],
+   "citation_registry_fields": 17,
+   "conflicts": 3
+  },
+  {
+   "case_id": "F200-008",
+   "category": "Frontend",
+   "scene": "migration",
+   "date": "2026-11-05",
+   "sources": 20,
+   "body_sources": 6,
+   "body_chars": 17433,
+   "package_stored_chars": 24973,
+   "budget": [
+    32000
+   ],
+   "citation_registry_fields": 15,
+   "conflicts": 2
+  },
+  {
+   "case_id": "F200-015",
+   "category": "Frontend",
+   "scene": "enterprise",
+   "date": "2026-11-05",
+   "sources": 21,
+   "body_sources": 6,
+   "body_chars": 22075,
+   "package_stored_chars": 28607,
+   "budget": [
+    32000
+   ],
+   "citation_registry_fields": 17,
+   "conflicts": 0
+  },
+  {
+   "case_id": "F200-022",
+   "category": "Backend",
+   "scene": "team",
+   "date": "2026-11-06",
+   "sources": 20,
+   "body_sources": 6,
+   "body_chars": 11086,
+   "package_stored_chars": 18245,
+   "budget": [
+    32000
+   ],
+   "citation_registry_fields": 14,
+   "conflicts": 0
+  },
+  {
+   "case_id": "F200-028",
+   "category": "Backend",
+   "scene": "migration",
+   "date": "2026-11-05",
+   "sources": 20,
+   "body_sources": 6,
+   "body_chars": 23075,
+   "package_stored_chars": 29460,
+   "budget": [
+    32000
+   ],
+   "citation_registry_fields": 18,
+   "conflicts": 0
+  },
+  {
+   "case_id": "F200-035",
+   "category": "Backend",
+   "scene": "enterprise",
+   "date": "2026-11-05",
+   "sources": 18,
+   "body_sources": 4,
+   "body_chars": 12411,
+   "package_stored_chars": 20169,
+   "budget": [
+    32000
+   ],
+   "citation_registry_fields": 20,
+   "conflicts": 0
+  },
+  {
+   "case_id": "F200-042",
+   "category": "Backend",
+   "scene": "team",
+   "date": "2026-11-06",
+   "sources": 22,
+   "body_sources": 8,
+   "body_chars": 42028,
+   "package_stored_chars": 50621,
+   "budget": [
+    32000
+   ],
+   "citation_registry_fields": 17,
+   "conflicts": 0
+  },
+  {
+   "case_id": "F200-049",
+   "category": "Database",
+   "scene": "solo",
+   "date": "2026-11-05",
+   "sources": 22,
+   "body_sources": 8,
+   "body_chars": 23705,
+   "package_stored_chars": 31579,
+   "budget": [
+    32000
+   ],
+   "citation_registry_fields": 15,
+   "conflicts": 7
+  },
+  {
+   "case_id": "F200-056",
+   "category": "Database",
+   "scene": "migration",
+   "date": "2026-11-05",
+   "sources": 21,
+   "body_sources": 7,
+   "body_chars": 25130,
+   "package_stored_chars": 33933,
+   "budget": [
+    32000
+   ],
+   "citation_registry_fields": 12,
+   "conflicts": 0
+  },
+  {
+   "case_id": "F200-063",
+   "category": "Database",
+   "scene": "enterprise",
+   "date": "2026-11-05",
+   "sources": 23,
+   "body_sources": 9,
+   "body_chars": 40800,
+   "package_stored_chars": 48910,
+   "budget": [
+    32000
+   ],
+   "citation_registry_fields": 0,
+   "conflicts": 7
+  },
+  {
+   "case_id": "F200-070",
+   "category": "Database",
+   "scene": "team",
+   "date": "2026-11-06",
+   "sources": 19,
+   "body_sources": 5,
+   "body_chars": 21341,
+   "package_stored_chars": 29637,
+   "budget": [
+    32000
+   ],
+   "citation_registry_fields": 14,
+   "conflicts": 1
+  },
+  {
+   "case_id": "F200-076",
+   "category": "Infra",
+   "scene": "migration",
+   "date": "2026-11-05",
+   "sources": 20,
+   "body_sources": 4,
+   "body_chars": 8436,
+   "package_stored_chars": 15459,
+   "budget": [
+    32000
+   ],
+   "citation_registry_fields": 2,
+   "conflicts": 0
+  },
+  {
+   "case_id": "F200-083",
+   "category": "Infra",
+   "scene": "enterprise",
+   "date": "2026-11-06",
+   "sources": 22,
+   "body_sources": 8,
+   "body_chars": 39116,
+   "package_stored_chars": 45850,
+   "budget": [
+    32000
+   ],
+   "citation_registry_fields": 0,
+   "conflicts": 1
+  },
+  {
+   "case_id": "F200-090",
+   "category": "Infra",
+   "scene": "team",
+   "date": "2026-11-06",
+   "sources": 22,
+   "body_sources": 6,
+   "body_chars": 26101,
+   "package_stored_chars": 33972,
+   "budget": [
+    32000
+   ],
+   "citation_registry_fields": 18,
+   "conflicts": 0
+  },
+  {
+   "case_id": "F200-097",
+   "category": "Infra",
+   "scene": "solo",
+   "date": "2026-11-06",
+   "sources": 19,
+   "body_sources": 3,
+   "body_chars": 8495,
+   "package_stored_chars": 15129,
+   "budget": [
+    32000
+   ],
+   "citation_registry_fields": 17,
+   "conflicts": 0
+  },
+  {
+   "case_id": "F200-104",
+   "category": "CI/CD",
+   "scene": "migration",
+   "date": "2026-11-06",
+   "sources": 23,
+   "body_sources": 9,
+   "body_chars": 46844,
+   "package_stored_chars": 54683,
+   "budget": [
+    32000
+   ],
+   "citation_registry_fields": 17,
+   "conflicts": 3
+  },
+  {
+   "case_id": "F200-111",
+   "category": "CI/CD",
+   "scene": "enterprise",
+   "date": "2026-11-06",
+   "sources": 22,
+   "body_sources": 7,
+   "body_chars": 23521,
+   "package_stored_chars": 30909,
+   "budget": [
+    32000
+   ],
+   "citation_registry_fields": 16,
+   "conflicts": 2
+  },
+  {
+   "case_id": "F200-118",
+   "category": "Messaging",
+   "scene": "team",
+   "date": "2026-11-06",
+   "sources": 30,
+   "body_sources": 9,
+   "body_chars": 23005,
+   "package_stored_chars": 35736,
+   "budget": [
+    32000
+   ],
+   "citation_registry_fields": 11,
+   "conflicts": 0
+  },
+  {
+   "case_id": "F200-125",
+   "category": "Observability",
+   "scene": "solo",
+   "date": "2026-11-06",
+   "sources": 19,
+   "body_sources": 5,
+   "body_chars": 23360,
+   "package_stored_chars": 30168,
+   "budget": [
+    32000
+   ],
+   "citation_registry_fields": 14,
+   "conflicts": 2
+  },
+  {
+   "case_id": "F200-131",
+   "category": "Observability",
+   "scene": "enterprise",
+   "date": "2026-11-06",
+   "sources": 20,
+   "body_sources": 6,
+   "body_chars": 25405,
+   "package_stored_chars": 32508,
+   "budget": [
+    32000
+   ],
+   "citation_registry_fields": 19,
+   "conflicts": 1
+  },
+  {
+   "case_id": "F200-138",
+   "category": "AI/ML",
+   "scene": "team",
+   "date": "2026-11-06",
+   "sources": 28,
+   "body_sources": 6,
+   "body_chars": 22625,
+   "package_stored_chars": 32946,
+   "budget": [
+    32000
+   ],
+   "citation_registry_fields": 12,
+   "conflicts": 1
+  },
+  {
+   "case_id": "F200-145",
+   "category": "AI/ML",
+   "scene": "solo",
+   "date": "2026-11-06",
+   "sources": 29,
+   "body_sources": 9,
+   "body_chars": 32673,
+   "package_stored_chars": 41774,
+   "budget": [
+    32000
+   ],
+   "citation_registry_fields": 15,
+   "conflicts": 3
+  },
+  {
+   "case_id": "F200-152",
+   "category": "AI/ML",
+   "scene": "migration",
+   "date": "2026-11-06",
+   "sources": 24,
+   "body_sources": 6,
+   "body_chars": 25078,
+   "package_stored_chars": 34185,
+   "budget": [
+    32000
+   ],
+   "citation_registry_fields": 17,
+   "conflicts": 1
+  },
+  {
+   "case_id": "F200-159",
+   "category": "Security",
+   "scene": "enterprise",
+   "date": "2026-11-06",
+   "sources": 22,
+   "body_sources": 7,
+   "body_chars": 39819,
+   "package_stored_chars": 36999,
+   "budget": [
+    32000
+   ],
+   "citation_registry_fields": 18,
+   "conflicts": 2
+  },
+  {
+   "case_id": "F200-166",
+   "category": "Data",
+   "scene": "team",
+   "date": "2026-11-06",
+   "sources": 21,
+   "body_sources": 7,
+   "body_chars": 24408,
+   "package_stored_chars": 33414,
+   "budget": [
+    32000
+   ],
+   "citation_registry_fields": 14,
+   "conflicts": 9
+  },
+  {
+   "case_id": "F200-173",
+   "category": "Data",
+   "scene": "solo",
+   "date": "2026-11-06",
+   "sources": 22,
+   "body_sources": 8,
+   "body_chars": 50616,
+   "package_stored_chars": 58916,
+   "budget": [
+    32000
+   ],
+   "citation_registry_fields": 14,
+   "conflicts": 7
+  },
+  {
+   "case_id": "F200-179",
+   "category": "Python",
+   "scene": "enterprise",
+   "date": "2026-11-06",
+   "sources": 19,
+   "body_sources": 5,
+   "body_chars": 25060,
+   "package_stored_chars": 33823,
+   "budget": [
+    32000
+   ],
+   "citation_registry_fields": 0,
+   "conflicts": 2
+  },
+  {
+   "case_id": "F200-186",
+   "category": "Python",
+   "scene": "team",
+   "date": "2026-11-06",
+   "sources": 22,
+   "body_sources": 8,
+   "body_chars": 27025,
+   "package_stored_chars": 35587,
+   "budget": [
+    32000
+   ],
+   "citation_registry_fields": 18,
+   "conflicts": 4
+  },
+  {
+   "case_id": "F200-193",
+   "category": "Containers",
+   "scene": "solo",
+   "date": "2026-11-06",
+   "sources": 21,
+   "body_sources": 4,
+   "body_chars": 15301,
+   "package_stored_chars": 23964,
+   "budget": [
+    32000
+   ],
+   "citation_registry_fields": 19,
+   "conflicts": 4
+  },
+  {
+   "case_id": "F200-200",
+   "category": "Containers",
+   "scene": "migration",
+   "date": "2026-11-06",
+   "sources": 20,
+   "body_sources": 6,
+   "body_chars": 42074,
+   "package_stored_chars": 49887,
+   "budget": [
+    32000
+   ],
+   "citation_registry_fields": 18,
+   "conflicts": 0
+  }
+ ],
+ "formal200": {
+  "n": 200,
+  "sources_per_case": {
+   "p50": 21.0,
+   "min": 18,
+   "max": 30,
+   "mean": 21.4
+  },
+  "body_sources_per_case": {
+   "p50": 6.0,
+   "min": 3,
+   "max": 9,
+   "mean": 6.5
+  },
+  "body_chars_total": {
+   "p50": 24429.0,
+   "min": 6822,
+   "max": 53927,
+   "mean": 26331.7
+  },
+  "report_chars": {
+   "p50": 19880.0,
+   "min": 8636,
+   "max": 38032,
+   "mean": 20766.3
+  },
+  "token_total": {
+   "p50": 77351.5,
+   "min": 46433,
+   "max": 133724,
+   "mean": 80077.5
+  },
+  "citation_registry_fields": {
+   "p50": 16.0,
+   "min": 0,
+   "max": 25,
+   "mean": 15.2
+  },
+  "decision_status": {
+   "conditional": 169,
+   "insufficient_evidence": 30,
+   "recommended": 1
+  },
+  "confidence": {
+   "low": 123,
+   "medium": 77
+  },
+  "with_citation_registry": 189,
+  "with_conflicts": 128,
+  "conflict_counts": {
+   "3": 14,
+   "1": 45,
+   "4": 19,
+   "2": 27,
+   "0": 72,
+   "6": 1,
+   "5": 7,
+   "7": 7,
+   "8": 2,
+   "9": 5,
+   "11": 1
+  },
+  "empty_sources_nonzero": 200,
+  "partial_failures_nonzero": 3,
+  "knowledge_gaps_nonzero": 199,
+  "ranked_options_ge2": 200,
+  "trade_offs_ge3": 200
+ }
+}

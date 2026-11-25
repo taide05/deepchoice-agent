@@ -1,0 +1,205 @@
+{
+  "timestamp": "2026-11-24T14:32:32.573543+00:00",
+  "summary": {
+    "top1_accuracy": 0.0,
+    "source_recall": 0.0,
+    "claim_grounding_rate": 0.0,
+    "citation_rate": 0.0,
+    "conflict_detection_rate": 0.0,
+    "latency_p50_s": 21.6,
+    "latency_p95_s": 21.6,
+    "success_rate": 0.0,
+    "retry_mean_delta": null,
+    "sources_degraded": false,
+    "degraded_sources": [],
+    "report_quality_grade_a_pct": 0.0,
+    "report_quality_metric_scope": "structural_checklist_only"
+  },
+  "quality": {
+    "top1_accuracy": {
+      "metric": "top1_accuracy",
+      "value": 0.0,
+      "total": 1,
+      "correct": 0,
+      "per_case": [
+        {
+          "case_id": "TC-0001",
+          "expected": "langgraph",
+          "predicted": null,
+          "correct": false
+        }
+      ]
+    },
+    "source_recall": {
+      "metric": "source_recall",
+      "value": 0.0,
+      "total_must_find": 4,
+      "total_found": 0,
+      "per_case": [
+        {
+          "case_id": "TC-0001",
+          "must_find_count": 4,
+          "found": 0,
+          "retrieved_total": 0,
+          "matched": [],
+          "missed": [
+            "langchain.com",
+            "github.com/langchain-ai/langgraph",
+            "github.com/crewAIInc/crewAI",
+            "arxiv.org"
+          ]
+        }
+      ]
+    },
+    "source_health": {
+      "metric": "source_health",
+      "sources": {},
+      "degraded_sources": [],
+      "degraded": false
+    },
+    "citation_breakdown": {
+      "metric": "citation_breakdown",
+      "per_case": [
+        {
+          "case_id": "TC-0001",
+          "fields": {
+            "recommendation": {
+              "citations": 0,
+              "chars": 0
+            },
+            "winner_rationale": {
+              "citations": 0,
+              "chars": 0
+            },
+            "evidence_summary": {
+              "citations": 0,
+              "chars": 0
+            },
+            "scene_fit_note": {
+              "citations": 0,
+              "chars": 0
+            }
+          }
+        }
+      ]
+    },
+    "claim_grounding_rate": {
+      "metric": "claim_grounding_rate",
+      "value": 0.0,
+      "per_report": [
+        0.0
+      ]
+    },
+    "claim_citation_rate": {
+      "metric": "claim_citation_rate",
+      "value": 0.0,
+      "total_claims": 0,
+      "cited_claims": 0,
+      "fabricated_citations": 0
+    },
+    "conflict_detection": {
+      "metric": "conflict_detection_rate",
+      "value": 0.0,
+      "total_known": 1,
+      "total_detected": 0,
+      "keyword_matched": 0,
+      "llm_matched": 0,
+      "judge_errors": 0,
+      "per_case": [
+        {
+          "case_id": "TC-0001",
+          "known_count": 1,
+          "detected": 0,
+          "matched": [],
+          "missed": [
+            "Ease of use"
+          ],
+          "judge_errors": 0,
+          "judge_error_details": []
+        }
+      ],
+      "method": "keyword+llm"
+    },
+    "report_quality": {
+      "metric": "report_quality",
+      "metric_scope": "structural_checklist_only",
+      "metric_interpretation": "Five deterministic structural/keyword checks. This is NOT content quality, semantic support, answer completeness or a deliverable/production-ready verdict; use the maintained content protocol for semantic review.",
+      "grade_distribution": {
+        "A": 0,
+        "B": 0,
+        "C": 0,
+        "D": 1
+      },
+      "grade_a_pct": 0.0,
+      "grade_b_pct": 0.0,
+      "grade_c_pct": 0.0,
+      "grade_d_pct": 100.0,
+      "mean_pass_count": 0.0,
+      "check_pass_rates": {
+        "winner_extractable": 0,
+        "source_citations": 0,
+        "both_sides": 0,
+        "limitation": 0,
+        "dimensions": 0
+      }
+    },
+    "source_recall_by_source": {
+      "metric": "source_recall_by_source",
+      "academic": {
+        "recall": 0.0,
+        "found": 0,
+        "total": 1
+      },
+      "github_repo": {
+        "recall": 0.0,
+        "found": 0,
+        "total": 2
+      },
+      "official_doc": {
+        "recall": 0.0,
+        "found": 0,
+        "total": 1
+      }
+    }
+  },
+  "efficiency": {
+    "latency": {
+      "metric": "e2e_latency",
+      "p50": 21.6,
+      "p95": 21.6,
+      "mean": 21.6,
+      "min": 21.6,
+      "max": 21.6,
+      "count": 1
+    }
+  },
+  "reliability": {
+    "success_rate": {
+      "metric": "task_success_rate",
+      "value": 0.0,
+      "total": 1,
+      "success": 0,
+      "failure": 1,
+      "failure_modes": [
+        {
+          "case_id": "TC-0001",
+          "mode": "exception",
+          "error": "error returned from database: (code: 8) attempt to write a readonly database"
+        }
+      ]
+    },
+    "retry_effectiveness": {
+      "metric": "retry_score_delta",
+      "not_measured": true,
+      "mean_delta": null,
+      "improved": 0,
+      "degraded": 0,
+      "unchanged": 0,
+      "pairs": []
+    }
+  },
+  "outbound": {
+    "routes": {},
+    "audit": []
+  }
+}

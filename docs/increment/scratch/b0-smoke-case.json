@@ -1,0 +1,45 @@
+[
+ {
+  "id": "TC-0001",
+  "query": "LangGraph vs CrewAI for building AI agents as a solo developer",
+  "category": "AI/Agent Frameworks",
+  "subdomain": "agent_orchestration",
+  "scene": "solo",
+  "difficulty": "medium",
+  "tech_a": "LangGraph",
+  "tech_b": "CrewAI",
+  "expected_winner": "LangGraph",
+  "ground_truth_notes": "LangGraph gives lower-level control, better for solo dev who needs flexibility. CrewAI has higher-level abstractions but less customizability and breaks down at scale.",
+  "must_find_sources": [
+   {
+    "pattern": "langchain.com",
+    "type": "official_doc",
+    "reason": "LangGraph official documentation"
+   },
+   {
+    "pattern": "github.com/langchain-ai/langgraph",
+    "type": "github_repo",
+    "reason": "LangGraph source repo - stars, activity, issues"
+   },
+   {
+    "pattern": "github.com/crewAIInc/crewAI",
+    "type": "github_repo",
+    "reason": "CrewAI source repo for comparison"
+   },
+   {
+    "pattern": "arxiv.org",
+    "type": "academic",
+    "reason": "Multi-agent framework survey or comparison paper"
+   }
+  ],
+  "known_contradictions": [
+   {
+    "topic": "Ease of use",
+    "position_a": "CrewAI is simpler to start with, higher-level API",
+    "position_b": "CrewAI abstractions become a liability when you need custom behavior",
+    "key_source": "reddit.com/r/LangChain"
+   }
+  ],
+  "min_expected_sources": 5
+ }
+]

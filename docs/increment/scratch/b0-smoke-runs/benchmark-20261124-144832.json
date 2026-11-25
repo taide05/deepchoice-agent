@@ -1,0 +1,400 @@
+{
+  "timestamp": "2026-11-24T14:48:32.539649+00:00",
+  "summary": {
+    "top1_accuracy": 0.0,
+    "source_recall": 0.5,
+    "claim_grounding_rate": 0.324,
+    "citation_rate": 0.647,
+    "conflict_detection_rate": 0.0,
+    "latency_p50_s": 181.2,
+    "latency_p95_s": 181.2,
+    "success_rate": 1.0,
+    "retry_mean_delta": null,
+    "sources_degraded": false,
+    "degraded_sources": [],
+    "report_quality_grade_a_pct": 100.0,
+    "report_quality_metric_scope": "structural_checklist_only"
+  },
+  "quality": {
+    "top1_accuracy": {
+      "metric": "top1_accuracy",
+      "value": 0.0,
+      "total": 1,
+      "correct": 0,
+      "per_case": [
+        {
+          "case_id": "TC-0001",
+          "expected": "langgraph",
+          "predicted": "by the conditions",
+          "correct": false
+        }
+      ]
+    },
+    "source_recall": {
+      "metric": "source_recall",
+      "value": 0.5,
+      "total_must_find": 4,
+      "total_found": 2,
+      "per_case": [
+        {
+          "case_id": "TC-0001",
+          "must_find_count": 4,
+          "found": 2,
+          "retrieved_total": 14,
+          "matched": [
+            "github.com/langchain-ai/langgraph",
+            "github.com/crewAIInc/crewAI"
+          ],
+          "missed": [
+            "langchain.com",
+            "arxiv.org"
+          ]
+        }
+      ]
+    },
+    "source_health": {
+      "metric": "source_health",
+      "sources": {
+        "tavily": {
+          "total": 1,
+          "failed": 0,
+          "success": 1,
+          "failed_rate": 0.0
+        },
+        "chroma": {
+          "total": 1,
+          "failed": 0,
+          "success": 1,
+          "failed_rate": 0.0
+        },
+        "github": {
+          "total": 1,
+          "failed": 0,
+          "success": 1,
+          "failed_rate": 0.0
+        },
+        "arxiv": {
+          "total": 1,
+          "failed": 0,
+          "success": 1,
+          "failed_rate": 0.0
+        },
+        "community": {
+          "total": 1,
+          "failed": 0,
+          "success": 1,
+          "failed_rate": 0.0
+        },
+        "official": {
+          "total": 1,
+          "failed": 0,
+          "success": 1,
+          "failed_rate": 0.0
+        }
+      },
+      "degraded_sources": [],
+      "degraded": false
+    },
+    "citation_breakdown": {
+      "metric": "citation_breakdown",
+      "per_case": [
+        {
+          "case_id": "TC-0001",
+          "fields": {
+            "recommendation": {
+              "citations": 6,
+              "chars": 3121
+            },
+            "winner_rationale": {
+              "citations": 3,
+              "chars": 1351
+            },
+            "evidence_summary": {
+              "citations": 0,
+              "chars": 1445
+            },
+            "scene_fit_note": {
+              "citations": 0,
+              "chars": 780
+            },
+            "ranked_options[0].rationale": {
+              "citations": 3,
+              "chars": 872
+            },
+            "ranked_options[0].key_strength": {
+              "citations": 1,
+              "chars": 157
+            },
+            "ranked_options[0].key_weakness": {
+              "citations": 3,
+              "chars": 501
+            },
+            "ranked_options[1].rationale": {
+              "citations": 5,
+              "chars": 1032
+            },
+            "ranked_options[1].key_strength": {
+              "citations": 1,
+              "chars": 230
+            },
+            "ranked_options[1].key_weakness": {
+              "citations": 3,
+              "chars": 365
+            },
+            "trade_offs[0].finding": {
+              "citations": 3,
+              "chars": 1089
+            },
+            "trade_offs[0].impact": {
+              "citations": 0,
+              "chars": 260
+            },
+            "trade_offs[1].finding": {
+              "citations": 2,
+              "chars": 547
+            },
+            "trade_offs[1].impact": {
+              "citations": 0,
+              "chars": 170
+            },
+            "trade_offs[2].finding": {
+              "citations": 3,
+              "chars": 548
+            },
+            "trade_offs[2].impact": {
+              "citations": 1,
+              "chars": 311
+            },
+            "trade_offs[3].finding": {
+              "citations": 1,
+              "chars": 593
+            },
+            "trade_offs[3].impact": {
+              "citations": 0,
+              "chars": 203
+            },
+            "trade_offs[4].finding": {
+              "citations": 2,
+              "chars": 652
+            },
+            "trade_offs[4].impact": {
+              "citations": 0,
+              "chars": 225
+            },
+            "trade_offs[5].finding": {
+              "citations": 1,
+              "chars": 399
+            },
+            "trade_offs[5].impact": {
+              "citations": 0,
+              "chars": 154
+            }
+          }
+        }
+      ]
+    },
+    "claim_grounding_rate": {
+      "metric": "claim_grounding_rate",
+      "value": 0.324,
+      "per_report": [
+        0.324
+      ]
+    },
+    "claim_citation_rate": {
+      "metric": "claim_citation_rate",
+      "value": 0.647,
+      "total_claims": 34,
+      "cited_claims": 22,
+      "fabricated_citations": 0
+    },
+    "conflict_detection": {
+      "metric": "conflict_detection_rate",
+      "value": 0.0,
+      "total_known": 1,
+      "total_detected": 0,
+      "keyword_matched": 0,
+      "llm_matched": 0,
+      "judge_errors": 0,
+      "per_case": [
+        {
+          "case_id": "TC-0001",
+          "known_count": 1,
+          "detected": 0,
+          "matched": [],
+          "missed": [
+            "Ease of use"
+          ],
+          "judge_errors": 0,
+          "judge_error_details": []
+        }
+      ],
+      "method": "keyword+llm"
+    },
+    "report_quality": {
+      "metric": "report_quality",
+      "metric_scope": "structural_checklist_only",
+      "metric_interpretation": "Five deterministic structural/keyword checks. This is NOT content quality, semantic support, answer completeness or a deliverable/production-ready verdict; use the maintained content protocol for semantic review.",
+      "grade_distribution": {
+        "A": 1,
+        "B": 0,
+        "C": 0,
+        "D": 0
+      },
+      "grade_a_pct": 100.0,
+      "grade_b_pct": 0.0,
+      "grade_c_pct": 0.0,
+      "grade_d_pct": 0.0,
+      "mean_pass_count": 5.0,
+      "check_pass_rates": {
+        "winner_extractable": 100.0,
+        "source_citations": 100.0,
+        "both_sides": 100.0,
+        "limitation": 100.0,
+        "dimensions": 100.0
+      }
+    },
+    "source_recall_by_source": {
+      "metric": "source_recall_by_source",
+      "academic": {
+        "recall": 0.0,
+        "found": 0,
+        "total": 1
+      },
+      "github_repo": {
+        "recall": 1.0,
+        "found": 2,
+        "total": 2
+      },
+      "official_doc": {
+        "recall": 0.0,
+        "found": 0,
+        "total": 1
+      }
+    }
+  },
+  "efficiency": {
+    "latency": {
+      "metric": "e2e_latency",
+      "p50": 181.2,
+      "p95": 181.2,
+      "mean": 181.2,
+      "min": 181.2,
+      "max": 181.2,
+      "count": 1
+    },
+    "agent_timing": {
+      "query_analyzer": {
+        "avg_s": 7.0,
+        "p95_s": 7.0,
+        "n": 1
+      },
+      "query_adapter": {
+        "avg_s": 11.9,
+        "p95_s": 11.9,
+        "n": 1
+      },
+      "multi_retriever": {
+        "avg_s": 15.0,
+        "p95_s": 15.0,
+        "n": 1
+      },
+      "source_evaluator": {
+        "avg_s": 0.0,
+        "p95_s": 0.0,
+        "n": 1
+      },
+      "conflict_detector": {
+        "avg_s": 60.4,
+        "p95_s": 60.4,
+        "n": 1
+      },
+      "evidence_chain": {
+        "avg_s": 0.0,
+        "p95_s": 0.0,
+        "n": 1
+      },
+      "conclusion_synthesizer": {
+        "avg_s": 35.2,
+        "p95_s": 35.2,
+        "n": 1
+      },
+      "report_generator": {
+        "avg_s": 0.0,
+        "p95_s": 0.0,
+        "n": 1
+      },
+      "self_reviewer": {
+        "avg_s": 51.6,
+        "p95_s": 51.6,
+        "n": 1
+      }
+    }
+  },
+  "reliability": {
+    "success_rate": {
+      "metric": "task_success_rate",
+      "value": 1.0,
+      "total": 1,
+      "success": 1,
+      "failure": 0,
+      "failure_modes": []
+    },
+    "retry_effectiveness": {
+      "metric": "retry_score_delta",
+      "not_measured": true,
+      "mean_delta": null,
+      "improved": 0,
+      "degraded": 0,
+      "unchanged": 0,
+      "pairs": []
+    }
+  },
+  "outbound": {
+    "routes": {
+      "github": {
+        "channel": "local-proxy",
+        "attempts": 0,
+        "next_probe_s": 0.0
+      },
+      "community": {
+        "channel": "self-forward",
+        "attempts": 0,
+        "next_probe_s": 0.0
+      }
+    },
+    "audit": [
+      {
+        "at": 43980.2244253,
+        "source": "github",
+        "channel": "local-proxy",
+        "ok": true,
+        "kind": "probe",
+        "detail": ""
+      },
+      {
+        "at": 43980.2244421,
+        "source": "github",
+        "channel": "local-proxy",
+        "ok": true,
+        "kind": "route",
+        "detail": ""
+      },
+      {
+        "at": 43982.4312099,
+        "source": "community",
+        "channel": "self-forward",
+        "ok": true,
+        "kind": "probe",
+        "detail": ""
+      },
+      {
+        "at": 43982.4312189,
+        "source": "community",
+        "channel": "self-forward",
+        "ok": true,
+        "kind": "route",
+        "detail": ""
+      }
+    ]
+  }
+}

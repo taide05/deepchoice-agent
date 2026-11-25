@@ -1,0 +1,884 @@
+[
+  {
+    "case_id": "TC-0001",
+    "query": "LangGraph vs CrewAI for building AI agents as a solo developer",
+    "report": "# CrewAI vs LangGraph — Decision Brief\n\n> Research question: LangGraph vs CrewAI for building AI agents as a solo developer\n\n> Data coverage: 3/6 sources available. Empty: chroma, arxiv, community. Conclusions are based on the retrieved bodies and snippets and may miss perspectives from the failed pages.\n\n## Decision Summary\n\n**Conditional decision — no single winner**\n- **Key gap：** Per-run latency and memory overhead for one agent with 5 sequential tool calls on a local machine (sub-question 2): no source in the material provides any measurement, so no comparison is possible.\n- **Evidence strength：** The ordering below is a conditional, unverified hypothesis, not an established product comparison.\n- **Confidence：** medium\n\n## What: Understanding the Candidates\n\n> The request declared no candidates; the options below were inferred by this run's retrieval and synthesis and remain unconfirmed.\n\n### CrewAI\n- Scene Fit: high\n- Constraint-fit basis: Solo, speed-first prototyping matches CrewAI's documented strengths: gentle learning curve, fast prototyping, fastest hello-world/working-agent timings of the compared frameworks.\n- Rationale: Ranked first only as the default branch of the switch above (S not satisfied). Decisive basis: quantified time-to-capability table — hello-world 20 min, working multi-agent 2–4 hours, production-ready 1–3 days, versus 1–2 hours / 1–2 days / 3–7 days for LangGraph [Source: AG2 vs CrewAI vs LangGraph vs OpenAI Agents SDK (2026)]; plus \"Learning curve: Gentle\" and \"Prototyping speed: Fast\" [Source: LangGraph vs CrewAI — Graph Orchestration or Role-Based Teams? (2026) | MyEngineeringPath]. Ecosystem signals are also stronger for quick plugin pickup in the visible material: native MCP support added in 2025, a visual editor (CrewAI Studio) and 47M+ PyPI downloads [Source: AG2 vs CrewAI vs LangGraph vs OpenAI Agents SDK (2026)] (vendor-style secondary blog, not official). Applicability limit: it holds only while the workflow is role/sequence-shaped; it flips under S.\n- Advantage: Documented fastest path from idea to a running multi-agent prototype for a single developer [Source: AG2 vs CrewAI vs LangGraph vs OpenAI Agents SDK (2026)].\n- Limit: Conditional routing is \"Limited\" and routing is implicit (re-assigning the follow-up task), with no native checkpointing — \"Requires external logging; no native checkpoint\" [Source: LangGraph vs CrewAI — Graph Orchestration or Role-Based Teams? (2026) | MyEngineeringPath]; retries/loops are \"possible, but not its central abstraction\" [Source: Medium]; migrating later to explicit control means rebuilding core workflow logic [Source: LangGraph vs. AutoGen vs. CrewAI: An Agent Framework Comparison].\n\n### LangGraph\n- Scene Fit: medium\n- Constraint-fit basis: Fits the control/durability requirement strongly but fits the solo speed constraint less well; correct choice only when the branching/resume predicate S holds.\n- Rationale: Ranked second because it is the branch that requires S. Decisive basis: explicit state-graph control — branching, looping and termination defined by state, explicit state passed between nodes, built-in human-in-the-loop interrupt hooks [Source: Agent Orchestration vs LangGraph vs CrewAI: What to Evaluate]; conditional routing \"First-class\", checkpoint at every node capturing full state, async human-in-the-loop rated \"First-class\" [Source: LangGraph vs CrewAI — Graph Orchestration or Role-Based Teams? (2026) | MyEngineeringPath]; the explicit graph \"keeps that structure auditable\" as branches, retries and checkpoints grow [Source: LangGraph vs. AutoGen vs. CrewAI: An Agent Framework Comparison]. Cost side: \"Learning curve: Steep\", \"Prototyping speed: Moderate\" [Source: LangGraph vs CrewAI — Graph Orchestration or Role-Based Teams? (2026) | MyEngineeringPath] and the slower timings above [Source: AG2 vs CrewAI vs LangGraph vs OpenAI Agents SDK (2026)]. Applicability limit: only warranted if S is real, not hypothetical.\n- Advantage: First-class explicit branching plus node-level checkpointing/audit trail, which no cited source attributes to CrewAI's core model [Source: LangGraph vs CrewAI — Graph Orchestration or Role-Based Teams? (2026) | MyEngineeringPath].\n- Limit: Steepest learning curve and slowest time-to-production among the compared options [Source: AG2 vs CrewAI vs LangGraph vs OpenAI Agents SDK (2026)] [Source: LangGraph vs CrewAI — Graph Orchestration or Role-Based Teams? (2026) | MyEngineeringPath]; debugging is state-transition/trace-oriented, which is a different skill from agent/task inspection [Source: Medium].\n\n**Navigation links (no body collected; not usable as a basis)**\n\n- [langchain\\-ai/langgraph](https://github.com/langchain-ai/langgraph)\n- [crewAIInc/crewAI](https://github.com/crewAIInc/crewAI)\n\n## Why: How the Sources Were Used\n\nThe recommendation cites 7 source(s). The citation count shows how often a source is used, not how strongly it supports a claim:\n\n- [LangGraph vs CrewAI — Graph Orchestration or Role\\-Based Teams? \\(2026\\) | MyEngineeringPath](https://myengineeringpath.dev/tools/langgraph-vs-crewai) ×12 (snippet-level; no collected body)\n- [LangGraph vs CrewAI: Control vs Speed · Real Agent Use Cases](https://realagentusecases.com/en/news/2026-10-05-langgraph-vs-crewai) ×2 (snippet-level; no collected body)\n- [AG2 vs CrewAI vs LangGraph vs OpenAI Agents SDK \\(2026\\)](https://cowork.ink/blog/ag2-vs-crewai-vs-langgraph-openai-agents-sdk) ×10 (snippet-level; no collected body)\n- [LangGraph vs\\. AutoGen vs\\. CrewAI: An Agent Framework Comparison](https://www.jetbrains.com/pages/ai-agents/building/agent-framework-comparison) ×4 (snippet-level; no collected body)\n- [Choosing an agent framework in 2026: LangGraph, CrewAI, PydanticAI, Google ADK, Claude Agent SDK, and more](https://www.speakeasy.com/blog/ai-agent-framework-comparison) ×3 (snippet-level; no collected body)\n- [Agent Orchestration vs LangGraph vs CrewAI: What to Evaluate](https://vdf.ai/blog/agent-orchestration-langgraph-crewai-enterprise-comparison) ×2 (snippet-level; no collected body)\n- [Medium — @jaberi\\.mohamedhabib/crewai\\-vs\\-langgraph\\-which\\-multi\\-agent\\-framework\\-\\.\\.\\.](https://medium.com/@jaberi.mohamedhabib/crewai-vs-langgraph-which-multi-agent-framework-should-you-choose-f1e4cf3dea79) ×5 (snippet-level; no collected body)\n\nThe other 7 retrieved item(s) are not part of this report's basis and remain in the raw retrieval record.\n\n> Some high-scoring source(s) had no collected body (a page without a collected body is not evidence); no arbitrable conflict was recorded here, which does not establish that these sources agree.\n\n## What We Don't Know Yet\n\n- Per-run latency and memory overhead for one agent with 5 sequential tool calls on a local machine (sub-question 2): no source in the material provides any measurement, so no comparison is possible. Decision impact: if a PoC shows one engine materially slower or heavier, that alone would not flip the branch (control and time-to-first-agent dominate), but it would justify the thin-custom-layer path if a strict latency budget exists.\n- GitHub issue response time and maintenance cadence for both projects (sub-question 3): the material offers download counts and a visual editor for CrewAI and 'mature ecosystem support' for LangGraph's LangChain tool abstractions, but no response-time or release-cadence data. Decision impact: if one project shows slow issue triage, a solo developer without a support contract should weight that heavily; this cannot be settled from the retrieved material (the GitHub pages retrieved had no body text).\n- Error-trace readability / first-debug experience for a simple research assistant (sub-question 4): only the debugging *style* difference is documented (agent/task inspection vs state-transition/trace inspection), not trace quality. Decision impact: a bad trace experience could reverse the speed advantage that currently puts CrewAI on the default branch.\n- At what workflow complexity CrewAI becomes an anti-pattern (sub-question 5): sources state only that CrewAI 'stays approachable while the team shape holds steady, and then starts to constrain once workflows outgrow it', and that conditional branching/rollback/resume live in Flows rather than the core model. No branch count, depth or retry threshold is given anywhere. Decision impact: without a number, the switch predicate S must be judged by the developer during the PoC rather than pre-computed.\n- Current-version applicability: all comparative claims come from secondary pages with at most a year marker and no version numbers (MCP support noted 'as of 2025'), so it is unverified whether CrewAI's Flows or LangGraph's checkpointing behave as described in the versions installable today. Decision impact: if current docs show CrewAI Flows covering re-entrant branching and resumption, the default branch widens and the LangGraph branch shrinks.\n- The user's actual workflow shape (linear research assistant vs unpredictable branching) and any latency budget are not stated in the query and were not assumed; they are the branch inputs and must be supplied to resolve the conditional.\n\n## How: Action Path\n\n**Conditional decision — no single winner; choose by the conditions below**\n*No single framework wins on the visible evidence. The strongest documented trade-off is control versus time-to-prototype: LangGraph offers explicit branching, checkpointing and state-transition debugging, while CrewAI is documented as the fastest route to a running prototype. LangGraph is described as having \"Precise control over execution flow: developers can define exactly how agents branch, loop, and terminate based on state\" [Source: Agent Orchestration vs LangGraph vs CrewAI: What to Evaluate], with conditional routing rated \"First-class\" and \"Built-in checkpoint\" audit trails, whereas CrewAI's conditional routing is \"Limited\" and its checkpointing \"Requires external logging; no native checkpoint\" [Source: LangGraph vs CrewAI — Graph Orchestration or Role-Based Teams? (2026) | MyEngineeringPath]. On the solo-developer side, the one quantified comparison in the material puts CrewAI at 20 min to hello-world, 2–4 hours to a working multi-agent, 1–3 days to production-ready, versus LangGraph at 1–2 hours, 1–2 days and 3–7 days [Source: AG2 vs CrewAI vs LangGraph vs OpenAI Agents SDK (2026)]. Because the user's workflows (linear vs unpredictable branching) are not specified in the query, and because no latency, memory, issue-response-time or error-trace evidence exists in the material, the honest answer is a branch, not a winner.*\n\n**Confidence:** medium\n*The direction of the trade-off is consistent across five independently authored pages: explicit graph control and checkpointing on one side, fast role-based prototyping on the other. That consistency is enough to structure a decision. Confidence is capped at medium because no official documentation, benchmark, version number or community-maintenance metric was retrieved, because the decisive time-to-prototype table rests on one secondary blog and is only qualitatively echoed elsewhere, and because two of the user's five sub-questions (per-run latency/memory; issue response time) have no evidence at all.*\n\n**Recommendation:** Use one switch predicate, evaluated before anything else: S = \"the agent's control flow must be branched, looped, interrupted (human-in-the-loop) or resumed mid-run based on runtime state, and that flow must be inspectable/auditable\". (1) If S holds → LangGraph. Its conditional routing is an explicit Python function with enumerated branches and it checkpoints at every node, while CrewAI routes implicitly by re-assigning tasks and needs restructuring or hierarchical-manager mode for the same behaviour [Source: LangGraph vs CrewAI — Graph Orchestration or Role-Based Teams? (2026) | MyEngineeringPath]; CrewAI's conditional branching, state rollback and resume-from-precise-point are described as things Flows add on top rather than a core primitive [Source: LangGraph vs CrewAI: Control vs Speed · Real Agent Use Cases]. (2) If S does not hold (default branch, and the branch that fits a solo developer's speed-first prototyping) → CrewAI: role-based abstraction removes most boilerplate and it is the fastest to a first working prototype in the only quantified comparison available [Source: AG2 vs CrewAI vs LangGraph vs OpenAI Agents SDK (2026)] [Source: LangGraph vs CrewAI — Graph Orchestration or Role-Based Teams? (2026) | MyEngineeringPath]. Priority rule: S always overrides the default, so the two branches cannot both fire; if S is only partially true (branching exists but is small and predictable), stay on CrewAI and re-check S when a new branch must be re-entrant or resumable. Reversal conditions: (a) if a CrewAI PoC shows its Flows already cover your real branching, rollback and resume needs, the LangGraph branch does not apply — keep CrewAI; (b) if your time-to-first-agent is the binding constraint and your workflow later turns out branch-heavy, budget for the documented rebuild: teams that start with CrewAI and later need finer execution control \"should expect to rebuild the core workflow logic\" and \"budget for a rewrite rather than a port\" [Source: LangGraph vs. AutoGen vs. CrewAI: An Agent Framework Comparison]; (c) if you have a strict latency budget, note that a third path — a thin custom layer — is suggested as cleaner than fighting a framework, and that chaining multiple agents in sequence multiplies call counts and overhead [Source: Choosing an agent framework in 2026: LangGraph, CrewAI, PydanticAI, Google ADK, Claude Agent SDK, and more]. Before committing, run a same-scenario PoC (one agent, 5 sequential tool calls, local machine) and record wall-clock latency, peak memory, and first-debug time yourself: the material contains no such numbers.  (Evidence-strength guard: the decisive comparison for the default/top-ranked branch rests mainly on its own or secondary material, without an independent non-vendor counter-check; the ordering is an unverified hypothesis, not an established product comparison.)  (Evidence-strength guard: the decisive comparison for the default/top-ranked branch rests mainly on its own or secondary material, without an independent non-vendor counter-check; the ordering is an unverified hypothesis, not an established product comparison.)\n\n### Ranked Options\n- **#1 CrewAI**: Ranked first only as the default branch of the switch above (S not satisfied). Decisive basis: quantified time-to-capability table — hello-world 20 min, working multi-agent 2–4 hours, production-ready 1–3 days, versus 1–2 hours / 1–2 days / 3–7 days for LangGraph [Source: AG2 vs CrewAI vs LangGraph vs OpenAI Agents SDK (2026)]; plus \"Learning curve: Gentle\" and \"Prototyping speed: Fast\" [Source: LangGraph vs CrewAI — Graph Orchestration or Role-Based Teams? (2026) | MyEngineeringPath]. Ecosystem signals are also stronger for quick plugin pickup in the visible material: native MCP support added in 2025, a visual editor (CrewAI Studio) and 47M+ PyPI downloads [Source: AG2 vs CrewAI vs LangGraph vs OpenAI Agents SDK (2026)] (vendor-style secondary blog, not official). Applicability limit: it holds only while the workflow is role/sequence-shaped; it flips under S.\n  *Sources: [AG2 vs CrewAI vs LangGraph vs OpenAI Agents SDK \\(2026\\)](https://cowork.ink/blog/ag2-vs-crewai-vs-langgraph-openai-agents-sdk); [LangGraph vs CrewAI — Graph Orchestration or Role\\-Based Teams? \\(2026\\) | MyEngineeringPath](https://myengineeringpath.dev/tools/langgraph-vs-crewai)*\n- **#2 LangGraph**: Ranked second because it is the branch that requires S. Decisive basis: explicit state-graph control — branching, looping and termination defined by state, explicit state passed between nodes, built-in human-in-the-loop interrupt hooks [Source: Agent Orchestration vs LangGraph vs CrewAI: What to Evaluate]; conditional routing \"First-class\", checkpoint at every node capturing full state, async human-in-the-loop rated \"First-class\" [Source: LangGraph vs CrewAI — Graph Orchestration or Role-Based Teams? (2026) | MyEngineeringPath]; the explicit graph \"keeps that structure auditable\" as branches, retries and checkpoints grow [Source: LangGraph vs. AutoGen vs. CrewAI: An Agent Framework Comparison]. Cost side: \"Learning curve: Steep\", \"Prototyping speed: Moderate\" [Source: LangGraph vs CrewAI — Graph Orchestration or Role-Based Teams? (2026) | MyEngineeringPath] and the slower timings above [Source: AG2 vs CrewAI vs LangGraph vs OpenAI Agents SDK (2026)]. Applicability limit: only warranted if S is real, not hypothetical.\n  *Sources: [Agent Orchestration vs LangGraph vs CrewAI: What to Evaluate](https://vdf.ai/blog/agent-orchestration-langgraph-crewai-enterprise-comparison); [LangGraph vs CrewAI — Graph Orchestration or Role\\-Based Teams? \\(2026\\) | MyEngineeringPath](https://myengineeringpath.dev/tools/langgraph-vs-crewai); [LangGraph vs\\. AutoGen vs\\. CrewAI: An Agent Framework Comparison](https://www.jetbrains.com/pages/ai-agents/building/agent-framework-comparison); [AG2 vs CrewAI vs LangGraph vs OpenAI Agents SDK \\(2026\\)](https://cowork.ink/blog/ag2-vs-crewai-vs-langgraph-openai-agents-sdk)*\n> The ordering above is a conditional, unverified hypothesis, not an established product comparison.\n\n### Trade-offs\n- **Control flow vs prototyping speed**: Explicit graph control (conditional edges, enumerated branches, checkpointing) is repeatedly attributed to LangGraph and described as limited or implicit in CrewAI's core model, with branching/rollback/resume arriving via CrewAI's Flows layer instead [Source: LangGraph vs CrewAI — Graph Orchestration or Role-Based Teams? (2026) | MyEngineeringPath] [Source: LangGraph vs CrewAI: Control vs Speed · Real Agent Use Cases]. In the opposite direction, the only quantified timings favour CrewAI at every stage — hello-world 20 min vs 1–2 hours, working multi-agent 2–4 hours vs 1–2 days, production-ready 1–3 days vs 3–7 days [Source: AG2 vs CrewAI vs LangGraph vs OpenAI Agents SDK (2026)]. The routing contrast is not unanimous in the material: that same comparison lists CrewAI's sequential and hierarchical process types as built in with 'no manual routing', while the control-flow comparison describes its routing as implicit manual re-assignment of tasks — so treat the routing gap as a PoC check rather than settled fact. All of these are secondary comparison pages, not official docs.\n  *Sources: [LangGraph vs CrewAI — Graph Orchestration or Role\\-Based Teams? \\(2026\\) | MyEngineeringPath](https://myengineeringpath.dev/tools/langgraph-vs-crewai); [LangGraph vs CrewAI: Control vs Speed · Real Agent Use Cases](https://realagentusecases.com/en/news/2026-10-05-langgraph-vs-crewai); [AG2 vs CrewAI vs LangGraph vs OpenAI Agents SDK \\(2026\\)](https://cowork.ink/blog/ag2-vs-crewai-vs-langgraph-openai-agents-sdk)*\n  - Impact: Matters most for sub-question 1 and 5: a solo developer whose agent has unpredictable branching pays in rebuild cost if they start on the fast path; a solo developer with a linear research-assistant flow pays in wasted learning time if they start on LangGraph.\n- **Durability: checkpointing, retries, resume**: CrewAI fault tolerance is described as a \"Manual workaround\" and audit trail as \"Requires external logging; no native checkpoint\", versus \"Built-in checkpointing\" for LangGraph; human-in-the-loop is \"Process-alive only\" for CrewAI versus \"First-class async\" for LangGraph [Source: LangGraph vs CrewAI — Graph Orchestration or Role-Based Teams? (2026) | MyEngineeringPath]. CrewAI retries/loops are \"possible, but not its central abstraction\" while LangGraph treats them \"as a core graph feature with explicit stopping conditions\" [Source: Medium].\n  *Sources: [LangGraph vs CrewAI — Graph Orchestration or Role\\-Based Teams? \\(2026\\) | MyEngineeringPath](https://myengineeringpath.dev/tools/langgraph-vs-crewai); [Medium — @jaberi\\.mohamedhabib/crewai\\-vs\\-langgraph\\-which\\-multi\\-agent\\-framework\\-\\.\\.\\.](https://medium.com/@jaberi.mohamedhabib/crewai-vs-langgraph-which-multi-agent-framework-should-you-choose-f1e4cf3dea79)*\n  - Impact: Decisive for long-running or interruptible agents (approval steps, resume after failure). Not decisive for a short research assistant that runs to completion in one shot.\n- **Learning curve and time-to-first-agent (sub-question 4)**: Quantified gap: CrewAI 20 min / 2–4 h / 1–3 days vs LangGraph 1–2 h / 1–2 days / 3–7 days [Source: AG2 vs CrewAI vs LangGraph vs OpenAI Agents SDK (2026)], corroborated qualitatively as Steep vs Gentle and Moderate vs Fast prototyping [Source: LangGraph vs CrewAI — Graph Orchestration or Role-Based Teams? (2026) | MyEngineeringPath]. Debugging style differs: agent/task-oriented inspection (CrewAI) vs state-transition/trace/workflow inspection (LangGraph) [Source: Medium]. There is no evidence in the material on error-trace readability itself.\n  *Sources: [AG2 vs CrewAI vs LangGraph vs OpenAI Agents SDK \\(2026\\)](https://cowork.ink/blog/ag2-vs-crewai-vs-langgraph-openai-agents-sdk); [LangGraph vs CrewAI — Graph Orchestration or Role\\-Based Teams? \\(2026\\) | MyEngineeringPath](https://myengineeringpath.dev/tools/langgraph-vs-crewai); [Medium — @jaberi\\.mohamedhabib/crewai\\-vs\\-langgraph\\-which\\-multi\\-agent\\-framework\\-\\.\\.\\.](https://medium.com/@jaberi.mohamedhabib/crewai-vs-langgraph-which-multi-agent-framework-should-you-choose-f1e4cf3dea79)*\n  - Impact: Directly weights the solo scene. The mental-model mismatch is the real cost: \"intuitive when you think in terms of specialist teams\" vs \"intuitive when you think in terms of workflows and state machines\" [Source: Medium] — so the user's own mental model, not the framework ranking, should decide this dimension.\n    *Sources: [Medium — @jaberi\\.mohamedhabib/crewai\\-vs\\-langgraph\\-which\\-multi\\-agent\\-framework\\-\\.\\.\\.](https://medium.com/@jaberi.mohamedhabib/crewai-vs-langgraph-which-multi-agent-framework-should-you-choose-f1e4cf3dea79)*\n- **Ecosystem, integrations and plugin pickup (sub-question 3)**: All four compared frameworks support tool calling natively; CrewAI and the OpenAI Agents SDK added MCP support in 2025, letting you drop in any MCP server as a tool source; LangGraph uses LangChain's tool abstractions, described as covering the same ground \"with mature ecosystem support\" [Source: AG2 vs CrewAI vs LangGraph vs OpenAI Agents SDK (2026)] — i.e. parity on protocol support, different packaging. CrewAI also has CrewAI Studio, a visual editor, and 47M+ PyPI downloads per that same secondary source. No GitHub issue-response-time metric exists anywhere in the retrieved material.\n  *Sources: [AG2 vs CrewAI vs LangGraph vs OpenAI Agents SDK \\(2026\\)](https://cowork.ink/blog/ag2-vs-crewai-vs-langgraph-openai-agents-sdk)*\n  - Impact: Matters if the solo developer needs to plug in third-party tools quickly. Note the MCP-dated claim is a 2025 capability statement from a comparison blog; verify against current docs before relying on it.\n- **Migration/rewrite risk**: Starting simple and later needing finer execution control is explicitly characterized as a rebuild, not a port: \"Teams that start with CrewAI for simplicity and later need finer execution control should expect to rebuild the core workflow logic\" and \"budget for a rewrite rather than a port\" [Source: LangGraph vs. AutoGen vs. CrewAI: An Agent Framework Comparison]. Relatedly, unusual orchestration requirements and strict latency budgets are said to be \"often cleaner with a thin custom layer than with a framework you are fighting\" [Source: Choosing an agent framework in 2026: LangGraph, CrewAI, PydanticAI, Google ADK, Claude Agent SDK, and more].\n  *Sources: [LangGraph vs\\. AutoGen vs\\. CrewAI: An Agent Framework Comparison](https://www.jetbrains.com/pages/ai-agents/building/agent-framework-comparison); [Choosing an agent framework in 2026: LangGraph, CrewAI, PydanticAI, Google ADK, Claude Agent SDK, and more](https://www.speakeasy.com/blog/ai-agent-framework-comparison)*\n  - Impact: Changes the calculus from \"start fast, always\" to \"start fast only if the workflow shape will hold\". For a solo developer with limited rework budget this is the single most expensive documented downside of the default branch.\n- **Latency and memory overhead (sub-question 2)**: No measurement exists in the retrieved material for either framework — no per-run latency, no memory figures, no single-agent/5-tool-call benchmark. The only related statements are qualitative: using multiple agents in sequence \"multiplies call counts, memory embeds, and overhead\" [Source: Choosing an agent framework in 2026: LangGraph, CrewAI, PydanticAI, Google ADK, Claude Agent SDK, and more].\n  *Sources: [Choosing an agent framework in 2026: LangGraph, CrewAI, PydanticAI, Google ADK, Claude Agent SDK, and more](https://www.speakeasy.com/blog/ai-agent-framework-comparison)*\n  - Impact: This dimension cannot drive the choice today. Any claim that one engine is faster or lighter per run would be an invention; measure it in the PoC instead.\n\n### Evidence Summary\n14 items were retrieved; 7 carry collected bodies and the rest are navigation links without body text and are not used. Every usable source is secondary comparative commentary — vendor content pages and independent-looking comparison blogs (JetBrains' agent-framework comparison page, a Speakeasy blog, and several comparison sites/blogs) — none is an official LangGraph or CrewAI document, and none states a measurement methodology. The strongest and most specific evidence covers control primitives (conditional routing, checkpointing, human-in-the-loop) and time-to-prototype; the learning-curve claim is the only quantified one (20 min vs 1–2 h hello-world, etc.) and it comes from a single secondary blog, so it is corroborated only qualitatively elsewhere. Dates are weak: several sources carry \"2026\" in the title, the MCP-support statement is dated \"as of 2025\", and there are no release versions, so no claim here can be verified as reflecting the current product line. Genuinely absent from the material: any latency or memory benchmark, any GitHub issue-response-time or maintenance-cadence data, any measurement of error-trace readability, and any numeric threshold for when CrewAI's role model becomes an anti-pattern. Note that individual sources are not fully independent (multiple are content-marketing comparison pages), so directionally consistent claims should still be treated as practitioner-level rather than verified fact.\n\n**Scene Fit:** The solo scene tilts toward the default branch — CrewAI — because the only quantified evidence is time-to-first-working-agent and CrewAI is faster at every stage, and because a solo developer carries the full debugging and maintenance load. That tilt is not a decree: it is overridden whenever the switch predicate S (branching, looping, interrupt, mid-run resume that must be inspectable) is true, because the documented alternative is a rewrite of core workflow logic rather than an incremental change. Two caveats specific to a solo developer: the undocumented latency/memory dimension is something only your own PoC can settle, and the material does not identify a version or date precise enough to promise that today's releases behave as these secondary comparisons describe.\n\n### References\n- [LangGraph vs CrewAI — Graph Orchestration or Role\\-Based Teams? \\(2026\\) | MyEngineeringPath](https://myengineeringpath.dev/tools/langgraph-vs-crewai) (snippet-level; no collected body)\n- [LangGraph vs CrewAI: Control vs Speed · Real Agent Use Cases](https://realagentusecases.com/en/news/2026-10-05-langgraph-vs-crewai) (snippet-level; no collected body)\n- [AG2 vs CrewAI vs LangGraph vs OpenAI Agents SDK \\(2026\\)](https://cowork.ink/blog/ag2-vs-crewai-vs-langgraph-openai-agents-sdk) (snippet-level; no collected body)\n- [LangGraph vs\\. AutoGen vs\\. CrewAI: An Agent Framework Comparison](https://www.jetbrains.com/pages/ai-agents/building/agent-framework-comparison) (snippet-level; no collected body)\n- [Choosing an agent framework in 2026: LangGraph, CrewAI, PydanticAI, Google ADK, Claude Agent SDK, and more](https://www.speakeasy.com/blog/ai-agent-framework-comparison) (snippet-level; no collected body)\n- [Agent Orchestration vs LangGraph vs CrewAI: What to Evaluate](https://vdf.ai/blog/agent-orchestration-langgraph-crewai-enterprise-comparison) (snippet-level; no collected body)\n- [Medium — @jaberi\\.mohamedhabib/crewai\\-vs\\-langgraph\\-which\\-multi\\-agent\\-framework\\-\\.\\.\\.](https://medium.com/@jaberi.mohamedhabib/crewai-vs-langgraph-which-multi-agent-framework-should-you-choose-f1e4cf3dea79) (snippet-level; no collected body)\n\n- 2 source(s) are named in the prose without a citable number (no body or snippet only) and are not part of this list.",
+    "error": null,
+    "elapsed_s": 181.2,
+    "search_results": [
+      {
+        "source": "tavily",
+        "status": "success",
+        "results": [
+          {
+            "url": "https://myengineeringpath.dev/tools/langgraph-vs-crewai",
+            "title": "LangGraph vs CrewAI — Graph Orchestration or Role-Based Teams? (2026) | MyEngineeringPath",
+            "snippet": "| Attribute | LangGraph choice | CrewAI choice |\n --- \n| This is a state machine with explicit routing | Fits naturally — nodes for each check, conditional edges for pass/fail | Workable, but hierarchical process is less explicit about routing logic |\n| Audit trail required for every decision | Built-in — checkpoint at every node captures full state | Requires external logging; no native checkpoint | [...] ```\n\nThe structural difference is visible: LangGraph’s conditional routing is an explicit Python function with enumerated branches. CrewAI’s routing is implicit — you manually assign the follow-up task to the right agent rather than routing to different nodes. If you need “run urgent handler OR routine handler based on classification output,” CrewAI requires you to restructure the task design or use hierarchical mode with a manager agent making the assignment decision. [...] | Factor | LangGraph | CrewAI |\n --- \n| Mental model | State machine with explicit transitions | Team with role-based task delegation |\n| Learning curve | Steep | Gentle |\n| Prototyping speed | Moderate | Fast |\n| Fault tolerance | Built-in checkpointing | Manual workaround |\n| Conditional routing | First-class | Limited |\n| Human-in-the-loop | First-class async | Process-alive only |\n| Built-in memory | State (in-run) | Short/long/entity (cross-run) |",
+            "date": ""
+          },
+          {
+            "url": "https://vdf.ai/blog/agent-orchestration-langgraph-crewai-enterprise-comparison",
+            "title": "Agent Orchestration vs LangGraph vs CrewAI: What to Evaluate",
+            "snippet": "Precise control over execution flow: developers can define exactly how agents branch, loop, and terminate based on state\n Stateful agent memory: state is passed explicitly between nodes, making it easier to reason about what the agent knows at each step\n Flexibility: LangGraph can wrap any model provider and any tool definition\n Human-in-the-loop hooks: LangGraph has built-in support for interrupting execution to wait for human input\n\nWhat LangGraph does not provide out of the box: [...] Intuitive multi-agent design: the crew metaphor maps naturally to how enterprise teams think about workflow decomposition\n Sequential and hierarchical task execution: tasks can be assigned sequentially or a manager agent can delegate and verify work\n Wide model support: CrewAI supports multiple model providers and can run with local models via Ollama and similar tools\n Active ecosystem: flows, memory management, and pre-built agent templates are available [...] For regulated enterprises, the deployment environment matters as much as the framework choice. LangGraph and CrewAI can both run with local models — LangGraph is model-agnostic, and CrewAI supports Ollama and similar tools for local inference.\n\nBut “can run with local models” is not the same as “designed for enterprise on-premise deployment.” A production on-premise deployment requires:",
+            "date": ""
+          },
+          {
+            "url": "https://cowork.ink/blog/ag2-vs-crewai-vs-langgraph-openai-agents-sdk",
+            "title": "AG2 vs CrewAI vs LangGraph vs OpenAI Agents SDK (2026)",
+            "snippet": "See our AI agent memory guide for a deeper look at how state persistence affects system design.\n\n### Tool Calling & MCP Support\n\nAll four frameworks support function/tool calling natively. CrewAI and the OpenAI Agents SDK added Model Context Protocol (MCP) support in 2025, letting you drop in any MCP server as a tool source. AG2 has MCP integration via community contributions. LangGraph uses LangChain's tool abstractions, which cover the same ground with mature ecosystem support. [...] - Fastest to first working prototype — role-based abstraction removes most boilerplate\n- CrewAI Studio — a visual editor for building and testing crews, no code required for common patterns\n- Process types — sequential and hierarchical orchestration are built in; no manual routing\n- Large ecosystem — 47M+ PyPI downloads, extensive community tooling and examples\n- MCP integration — native support for Model Context Protocol tools as of 2025\n\nWhere CrewAI falls short: [...] | Framework | Hello-world agent | Working multi-agent | Production-ready |\n------|\n| OpenAI Agents SDK | 15 min | 2–4 hours | 1–3 days |\n| CrewAI | 20 min | 2–4 hours | 1–3 days |\n| AG2 | 30 min | 4–8 hours | 2–5 days |\n| LangGraph | 1–2 hours | 1–2 days | 3–7 days |\n\n### State & Memory",
+            "date": ""
+          },
+          {
+            "url": "https://www.jetbrains.com/pages/ai-agents/building/agent-framework-comparison",
+            "title": "LangGraph vs. AutoGen vs. CrewAI: An Agent Framework Comparison",
+            "snippet": "The question is which kind of complexity grows. Where control flow gets more intricate, with more branches, retries, and checkpoints, LangGraph's explicit graph keeps that structure auditable. As complexity arises from more agents interacting in less predictable ways, AutoGen's conversational model becomes harder to reason about. CrewAI stays approachable while the team shape holds steady, and then starts to constrain once workflows outgrow it. [...] Complex agent system requiring full execution control\n\nYes, but budget for a rewrite rather than a port. LangGraph's graph-based execution differs from CrewAI's crew configuration and AutoGen's conversation-based flow in ways that go past syntax. Migrating means redesigning the workflow as a directed graph with typed state, and then swapping dependencies. Teams that start with CrewAI for simplicity and later need finer execution control should expect to rebuild the core workflow logic. [...] Source: Preliminary findings from the JetBrains Developer Ecosystem Survey 2026 • 15,000+ developers worldwide\n\nCriterion\n\nLangGraph\n\nAutoGen\n\nPrimary design model\n\nGraph-based state machine\n\nEvent-driven message passing\n\nWorkflow control\n\nConversation-driven\n\nExplicit (developer-defined nodes and edges)\n\nCrewAI\n\nRole-based task delegation\n\nProcess/Crew configuration\n\nYes (crew members with defined roles)\n\nTask context per crew run\n\nLow to moderate\n\nModerate\n\nRole-based team automation",
+            "date": ""
+          },
+          {
+            "url": "https://realagentusecases.com/en/news/2026-10-05-langgraph-vs-crewai",
+            "title": "LangGraph vs CrewAI: Control vs Speed · Real Agent Use Cases",
+            "snippet": "The reason teams reach for CrewAI first is that the role metaphor — a Researcher, a Writer, a Reviewer, each with a task — maps to how people already think about delegating work, so the path from idea to a running multi-agent prototype is short. The tradeoff is the mirror image of LangGraph's: when you later need conditional branching, exact state rollback, and resume-from-a-precise-point recovery, those are things CrewAI's Flows add on top rather than its core primitive. If precise recovery is",
+            "date": ""
+          },
+          {
+            "url": "https://www.speakeasy.com/blog/ai-agent-framework-comparison",
+            "title": "Choosing an agent framework in 2026: LangGraph, CrewAI, PydanticAI, Google ADK, Claude Agent SDK, and more",
+            "snippet": "However, the framework can’t help you:\n\n   Build graph-based orchestration or complex multi-agent coordination: The SDK has no graph primitive. You can compose subagents as tools or hand-roll routing, but LangGraph’s graphs and Mastra’s workflows and supervisor agents are purpose-built for this, and the tool loop model doesn’t scale well to complex routing.\n\n### Context and memory [...] If your agent has unusual requirements, consider building your own thin layer: Unusual orchestration requirements, strict latency budgets, and non-standard memory architectures are often cleaner with a thin custom layer than with a framework you are fighting. [...] Alternatively, you can self-host the open-source library, which has AWS-documented Lambda deployment patterns.\n\nThe framework is MIT licensed and free. The real cost is platform fees and LLM API spend. AMP pricing has a free Basic plan (50 executions per month) and a custom-priced Enterprise plan. We recommend modeling token costs before committing, because using multiple agents in sequence multiplies call counts, memory embeds, and overhead.\n\n### Security and compliance",
+            "date": ""
+          },
+          {
+            "url": "https://medium.com/@jaberi.mohamedhabib/crewai-vs-langgraph-which-multi-agent-framework-should-you-choose-f1e4cf3dea79",
+            "title": "Medium",
+            "snippet": "## Retries and loops\n\n\\- CrewAI: possible, but not its central abstraction.  \n\\- LangGraph: a core graph feature with explicit stopping conditions.\n\n## Debugging\n\n\\- CrewAI: agent- and task-oriented inspection.  \n\\- LangGraph: state-transition, trace, and workflow-oriented inspection.\n\n## Learning curve\n\n\\- CrewAI: intuitive when you think in terms of specialist teams.  \n\\- LangGraph: intuitive when you think in terms of workflows and state machines.\n\n## CrewAI example: research team",
+            "date": ""
+          }
+        ],
+        "error": null,
+        "latency_ms": 12035
+      },
+      {
+        "source": "chroma",
+        "status": "empty",
+        "results": [],
+        "error": null,
+        "empty_reason": "index_empty",
+        "empty_detail": "the knowledge base contains no indexed documents",
+        "latency_ms": 1031
+      },
+      {
+        "source": "github",
+        "status": "success",
+        "results": [
+          {
+            "url": "https://github.com/langchain-ai/langchain",
+            "title": "langchain-ai/langchain",
+            "snippet": "Stars: 149935, Forks: 25163, Updated: 2026-11-24T14:32:38Z, Description: The agent engineering platform.",
+            "has_body": false,
+            "date": "2026-11-24T14:32:38Z"
+          },
+          {
+            "url": "https://github.com/bytedance/deer-flow",
+            "title": "bytedance/deer-flow",
+            "snippet": "Stars: 85742, Forks: 12099, Updated: 2026-11-24T13:59:34Z, Description: An open-source long-horizon SuperAgent harness that researches, codes, and creates. With the help of sandboxes, memories, tools, skill, subagents and message gateway, it handles different levels of tasks that could take minutes to hours.",
+            "has_body": false,
+            "date": "2026-11-24T13:59:34Z"
+          },
+          {
+            "url": "https://github.com/langchain-ai/langgraph",
+            "title": "langchain-ai/langgraph",
+            "snippet": "Stars: 45358, Forks: 7846, Updated: 2026-11-24T14:35:54Z, Description: Build resilient agents.",
+            "has_body": false,
+            "date": "2026-11-24T14:35:54Z"
+          },
+          {
+            "url": "https://github.com/langchain-ai/deepagents",
+            "title": "langchain-ai/deepagents",
+            "snippet": "Stars: 31556, Forks: 4465, Updated: 2026-11-24T14:37:56Z, Description: The batteries-included agent harness.",
+            "has_body": false,
+            "date": "2026-11-24T14:37:56Z"
+          },
+          {
+            "url": "https://github.com/NirDiamant/GenAI_Agents",
+            "title": "NirDiamant/GenAI_Agents",
+            "snippet": "Stars: 25110, Forks: 4202, Updated: 2026-11-24T13:28:12Z, Description: 50+ tutorials and implementations for Generative AI Agent techniques, from basic conversational bots to complex multi-agent systems.",
+            "has_body": false,
+            "date": "2026-11-24T13:28:12Z"
+          },
+          {
+            "url": "https://github.com/crewAIInc/crewAI",
+            "title": "crewAIInc/crewAI",
+            "snippet": "Stars: 61224, Forks: 9271, Updated: 2026-11-24T13:54:09Z, Description: Framework for orchestrating role-playing, autonomous AI agents. By fostering collaborative intelligence, CrewAI empowers agents to work together seamlessly, tackling complex tasks.",
+            "has_body": false,
+            "date": "2026-11-24T13:54:09Z"
+          },
+          {
+            "url": "https://github.com/AgentOps-AI/agentops",
+            "title": "AgentOps-AI/agentops",
+            "snippet": "Stars: 5971, Forks: 668, Updated: 2026-11-24T06:58:47Z, Description: Python SDK for AI agent monitoring, LLM cost tracking, benchmarking, and more. Integrates with most LLMs and agent frameworks including CrewAI, Agno, OpenAI Agents SDK, Langchain, Autogen, AG2, and CamelAI",
+            "has_body": false,
+            "date": "2026-11-24T06:58:47Z"
+          }
+        ],
+        "error": null,
+        "latency_ms": 13414
+      },
+      {
+        "source": "arxiv",
+        "status": "empty",
+        "results": [],
+        "error": null,
+        "empty_reason": "domain_not_academic",
+        "empty_detail": "question is not academic/ML-related; arXiv is not a relevant source",
+        "latency_ms": 0
+      },
+      {
+        "source": "community",
+        "status": "empty",
+        "results": [],
+        "error": null,
+        "empty_reason": "stackexchange_no_results",
+        "empty_detail": "no usable StackExchange evidence pack for this case",
+        "latency_ms": 11596
+      },
+      {
+        "source": "official",
+        "status": "success",
+        "results": [],
+        "error": null,
+        "latency_ms": 37,
+        "fetch_stats": {
+          "max_page_attempts": 4,
+          "max_http_requests": 12,
+          "page_attempts": 0,
+          "http_requests": 0,
+          "probe_requests": 0,
+          "redirects": 0,
+          "body_pages": 0,
+          "navigation_pages": 0,
+          "failed_pages": 0,
+          "bytes_read": 0,
+          "bytes_retained": 0,
+          "failures": []
+        }
+      }
+    ],
+    "conflicts": [],
+    "confidence": "medium",
+    "knowledge_gaps": [
+      "benchmark LangGraph vs CrewAI latency memory single agent five sequential tool calls local machine 2025",
+      "CrewAI GitHub issue response time vs LangGraph maintenance cadence 2025 release frequency",
+      "CrewAI Flows official documentation conditional branching state rollback resume-from-checkpoint",
+      "LangGraph official docs checkpointing interrupt human-in-the-loop version 2025",
+      "error trace readability debugging experience LangGraph vs CrewAI solo developer research assistant",
+      "at what number of conditional branches does CrewAI crew abstraction become an anti-pattern threshold"
+    ],
+    "agent_timing": {
+      "query_analyzer": 7.0,
+      "query_adapter": 11.92,
+      "multi_retriever": 15.0,
+      "source_evaluator": 0.0,
+      "conflict_detector": 60.42,
+      "conflict_detector:scan_s": 60.42,
+      "evidence_chain": 0.0,
+      "conclusion_synthesizer": 35.16,
+      "report_generator": 0.01,
+      "self_reviewer": 51.61
+    },
+    "final_recommendation": {
+      "decision_status": "conditional",
+      "winner": "",
+      "winner_rationale": "No single framework wins on the visible evidence. The strongest documented trade-off is control versus time-to-prototype: LangGraph offers explicit branching, checkpointing and state-transition debugging, while CrewAI is documented as the fastest route to a running prototype. LangGraph is described as having \"Precise control over execution flow: developers can define exactly how agents branch, loop, and terminate based on state\" [Source: Agent Orchestration vs LangGraph vs CrewAI: What to Evaluate], with conditional routing rated \"First-class\" and \"Built-in checkpoint\" audit trails, whereas CrewAI's conditional routing is \"Limited\" and its checkpointing \"Requires external logging; no native checkpoint\" [Source: LangGraph vs CrewAI — Graph Orchestration or Role-Based Teams? (2026) | MyEngineeringPath]. On the solo-developer side, the one quantified comparison in the material puts CrewAI at 20 min to hello-world, 2–4 hours to a working multi-agent, 1–3 days to production-ready, versus LangGraph at 1–2 hours, 1–2 days and 3–7 days [Source: AG2 vs CrewAI vs LangGraph vs OpenAI Agents SDK (2026)]. Because the user's workflows (linear vs unpredictable branching) are not specified in the query, and because no latency, memory, issue-response-time or error-trace evidence exists in the material, the honest answer is a branch, not a winner.",
+      "recommendation": "Use one switch predicate, evaluated before anything else: S = \"the agent's control flow must be branched, looped, interrupted (human-in-the-loop) or resumed mid-run based on runtime state, and that flow must be inspectable/auditable\". (1) If S holds → LangGraph. Its conditional routing is an explicit Python function with enumerated branches and it checkpoints at every node, while CrewAI routes implicitly by re-assigning tasks and needs restructuring or hierarchical-manager mode for the same behaviour [Source: LangGraph vs CrewAI — Graph Orchestration or Role-Based Teams? (2026) | MyEngineeringPath]; CrewAI's conditional branching, state rollback and resume-from-precise-point are described as things Flows add on top rather than a core primitive [Source: LangGraph vs CrewAI: Control vs Speed · Real Agent Use Cases]. (2) If S does not hold (default branch, and the branch that fits a solo developer's speed-first prototyping) → CrewAI: role-based abstraction removes most boilerplate and it is the fastest to a first working prototype in the only quantified comparison available [Source: AG2 vs CrewAI vs LangGraph vs OpenAI Agents SDK (2026)] [Source: LangGraph vs CrewAI — Graph Orchestration or Role-Based Teams? (2026) | MyEngineeringPath]. Priority rule: S always overrides the default, so the two branches cannot both fire; if S is only partially true (branching exists but is small and predictable), stay on CrewAI and re-check S when a new branch must be re-entrant or resumable. Reversal conditions: (a) if a CrewAI PoC shows its Flows already cover your real branching, rollback and resume needs, the LangGraph branch does not apply — keep CrewAI; (b) if your time-to-first-agent is the binding constraint and your workflow later turns out branch-heavy, budget for the documented rebuild: teams that start with CrewAI and later need finer execution control \"should expect to rebuild the core workflow logic\" and \"budget for a rewrite rather than a port\" [Source: LangGraph vs. AutoGen vs. CrewAI: An Agent Framework Comparison]; (c) if you have a strict latency budget, note that a third path — a thin custom layer — is suggested as cleaner than fighting a framework, and that chaining multiple agents in sequence multiplies call counts and overhead [Source: Choosing an agent framework in 2026: LangGraph, CrewAI, PydanticAI, Google ADK, Claude Agent SDK, and more]. Before committing, run a same-scenario PoC (one agent, 5 sequential tool calls, local machine) and record wall-clock latency, peak memory, and first-debug time yourself: the material contains no such numbers.  (Evidence-strength guard: the decisive comparison for the default/top-ranked branch rests mainly on its own or secondary material, without an independent non-vendor counter-check; the ordering is an unverified hypothesis, not an established product comparison.)  (Evidence-strength guard: the decisive comparison for the default/top-ranked branch rests mainly on its own or secondary material, without an independent non-vendor counter-check; the ordering is an unverified hypothesis, not an established product comparison.)",
+      "ranked_options": [
+        {
+          "name": "CrewAI",
+          "rank": 1,
+          "constraint_fit": "high",
+          "constraint_fit_reason": "Solo, speed-first prototyping matches CrewAI's documented strengths: gentle learning curve, fast prototyping, fastest hello-world/working-agent timings of the compared frameworks.",
+          "rationale": "Ranked first only as the default branch of the switch above (S not satisfied). Decisive basis: quantified time-to-capability table — hello-world 20 min, working multi-agent 2–4 hours, production-ready 1–3 days, versus 1–2 hours / 1–2 days / 3–7 days for LangGraph [Source: AG2 vs CrewAI vs LangGraph vs OpenAI Agents SDK (2026)]; plus \"Learning curve: Gentle\" and \"Prototyping speed: Fast\" [Source: LangGraph vs CrewAI — Graph Orchestration or Role-Based Teams? (2026) | MyEngineeringPath]. Ecosystem signals are also stronger for quick plugin pickup in the visible material: native MCP support added in 2025, a visual editor (CrewAI Studio) and 47M+ PyPI downloads [Source: AG2 vs CrewAI vs LangGraph vs OpenAI Agents SDK (2026)] (vendor-style secondary blog, not official). Applicability limit: it holds only while the workflow is role/sequence-shaped; it flips under S.",
+          "key_strength": "Documented fastest path from idea to a running multi-agent prototype for a single developer [Source: AG2 vs CrewAI vs LangGraph vs OpenAI Agents SDK (2026)].",
+          "key_weakness": "Conditional routing is \"Limited\" and routing is implicit (re-assigning the follow-up task), with no native checkpointing — \"Requires external logging; no native checkpoint\" [Source: LangGraph vs CrewAI — Graph Orchestration or Role-Based Teams? (2026) | MyEngineeringPath]; retries/loops are \"possible, but not its central abstraction\" [Source: Medium]; migrating later to explicit control means rebuilding core workflow logic [Source: LangGraph vs. AutoGen vs. CrewAI: An Agent Framework Comparison]."
+        },
+        {
+          "name": "LangGraph",
+          "rank": 2,
+          "constraint_fit": "medium",
+          "constraint_fit_reason": "Fits the control/durability requirement strongly but fits the solo speed constraint less well; correct choice only when the branching/resume predicate S holds.",
+          "rationale": "Ranked second because it is the branch that requires S. Decisive basis: explicit state-graph control — branching, looping and termination defined by state, explicit state passed between nodes, built-in human-in-the-loop interrupt hooks [Source: Agent Orchestration vs LangGraph vs CrewAI: What to Evaluate]; conditional routing \"First-class\", checkpoint at every node capturing full state, async human-in-the-loop rated \"First-class\" [Source: LangGraph vs CrewAI — Graph Orchestration or Role-Based Teams? (2026) | MyEngineeringPath]; the explicit graph \"keeps that structure auditable\" as branches, retries and checkpoints grow [Source: LangGraph vs. AutoGen vs. CrewAI: An Agent Framework Comparison]. Cost side: \"Learning curve: Steep\", \"Prototyping speed: Moderate\" [Source: LangGraph vs CrewAI — Graph Orchestration or Role-Based Teams? (2026) | MyEngineeringPath] and the slower timings above [Source: AG2 vs CrewAI vs LangGraph vs OpenAI Agents SDK (2026)]. Applicability limit: only warranted if S is real, not hypothetical.",
+          "key_strength": "First-class explicit branching plus node-level checkpointing/audit trail, which no cited source attributes to CrewAI's core model [Source: LangGraph vs CrewAI — Graph Orchestration or Role-Based Teams? (2026) | MyEngineeringPath].",
+          "key_weakness": "Steepest learning curve and slowest time-to-production among the compared options [Source: AG2 vs CrewAI vs LangGraph vs OpenAI Agents SDK (2026)] [Source: LangGraph vs CrewAI — Graph Orchestration or Role-Based Teams? (2026) | MyEngineeringPath]; debugging is state-transition/trace-oriented, which is a different skill from agent/task inspection [Source: Medium]."
+        }
+      ],
+      "trade_offs": [
+        {
+          "dimension": "Control flow vs prototyping speed",
+          "finding": "Explicit graph control (conditional edges, enumerated branches, checkpointing) is repeatedly attributed to LangGraph and described as limited or implicit in CrewAI's core model, with branching/rollback/resume arriving via CrewAI's Flows layer instead [Source: LangGraph vs CrewAI — Graph Orchestration or Role-Based Teams? (2026) | MyEngineeringPath] [Source: LangGraph vs CrewAI: Control vs Speed · Real Agent Use Cases]. In the opposite direction, the only quantified timings favour CrewAI at every stage — hello-world 20 min vs 1–2 hours, working multi-agent 2–4 hours vs 1–2 days, production-ready 1–3 days vs 3–7 days [Source: AG2 vs CrewAI vs LangGraph vs OpenAI Agents SDK (2026)]. The routing contrast is not unanimous in the material: that same comparison lists CrewAI's sequential and hierarchical process types as built in with 'no manual routing', while the control-flow comparison describes its routing as implicit manual re-assignment of tasks — so treat the routing gap as a PoC check rather than settled fact. All of these are secondary comparison pages, not official docs.",
+          "impact": "Matters most for sub-question 1 and 5: a solo developer whose agent has unpredictable branching pays in rebuild cost if they start on the fast path; a solo developer with a linear research-assistant flow pays in wasted learning time if they start on LangGraph."
+        },
+        {
+          "dimension": "Durability: checkpointing, retries, resume",
+          "finding": "CrewAI fault tolerance is described as a \"Manual workaround\" and audit trail as \"Requires external logging; no native checkpoint\", versus \"Built-in checkpointing\" for LangGraph; human-in-the-loop is \"Process-alive only\" for CrewAI versus \"First-class async\" for LangGraph [Source: LangGraph vs CrewAI — Graph Orchestration or Role-Based Teams? (2026) | MyEngineeringPath]. CrewAI retries/loops are \"possible, but not its central abstraction\" while LangGraph treats them \"as a core graph feature with explicit stopping conditions\" [Source: Medium].",
+          "impact": "Decisive for long-running or interruptible agents (approval steps, resume after failure). Not decisive for a short research assistant that runs to completion in one shot."
+        },
+        {
+          "dimension": "Learning curve and time-to-first-agent (sub-question 4)",
+          "finding": "Quantified gap: CrewAI 20 min / 2–4 h / 1–3 days vs LangGraph 1–2 h / 1–2 days / 3–7 days [Source: AG2 vs CrewAI vs LangGraph vs OpenAI Agents SDK (2026)], corroborated qualitatively as Steep vs Gentle and Moderate vs Fast prototyping [Source: LangGraph vs CrewAI — Graph Orchestration or Role-Based Teams? (2026) | MyEngineeringPath]. Debugging style differs: agent/task-oriented inspection (CrewAI) vs state-transition/trace/workflow inspection (LangGraph) [Source: Medium]. There is no evidence in the material on error-trace readability itself.",
+          "impact": "Directly weights the solo scene. The mental-model mismatch is the real cost: \"intuitive when you think in terms of specialist teams\" vs \"intuitive when you think in terms of workflows and state machines\" [Source: Medium] — so the user's own mental model, not the framework ranking, should decide this dimension."
+        },
+        {
+          "dimension": "Ecosystem, integrations and plugin pickup (sub-question 3)",
+          "finding": "All four compared frameworks support tool calling natively; CrewAI and the OpenAI Agents SDK added MCP support in 2025, letting you drop in any MCP server as a tool source; LangGraph uses LangChain's tool abstractions, described as covering the same ground \"with mature ecosystem support\" [Source: AG2 vs CrewAI vs LangGraph vs OpenAI Agents SDK (2026)] — i.e. parity on protocol support, different packaging. CrewAI also has CrewAI Studio, a visual editor, and 47M+ PyPI downloads per that same secondary source. No GitHub issue-response-time metric exists anywhere in the retrieved material.",
+          "impact": "Matters if the solo developer needs to plug in third-party tools quickly. Note the MCP-dated claim is a 2025 capability statement from a comparison blog; verify against current docs before relying on it."
+        },
+        {
+          "dimension": "Migration/rewrite risk",
+          "finding": "Starting simple and later needing finer execution control is explicitly characterized as a rebuild, not a port: \"Teams that start with CrewAI for simplicity and later need finer execution control should expect to rebuild the core workflow logic\" and \"budget for a rewrite rather than a port\" [Source: LangGraph vs. AutoGen vs. CrewAI: An Agent Framework Comparison]. Relatedly, unusual orchestration requirements and strict latency budgets are said to be \"often cleaner with a thin custom layer than with a framework you are fighting\" [Source: Choosing an agent framework in 2026: LangGraph, CrewAI, PydanticAI, Google ADK, Claude Agent SDK, and more].",
+          "impact": "Changes the calculus from \"start fast, always\" to \"start fast only if the workflow shape will hold\". For a solo developer with limited rework budget this is the single most expensive documented downside of the default branch."
+        },
+        {
+          "dimension": "Latency and memory overhead (sub-question 2)",
+          "finding": "No measurement exists in the retrieved material for either framework — no per-run latency, no memory figures, no single-agent/5-tool-call benchmark. The only related statements are qualitative: using multiple agents in sequence \"multiplies call counts, memory embeds, and overhead\" [Source: Choosing an agent framework in 2026: LangGraph, CrewAI, PydanticAI, Google ADK, Claude Agent SDK, and more].",
+          "impact": "This dimension cannot drive the choice today. Any claim that one engine is faster or lighter per run would be an invention; measure it in the PoC instead."
+        }
+      ],
+      "evidence_summary": "14 items were retrieved; 7 carry collected bodies and the rest are navigation links without body text and are not used. Every usable source is secondary comparative commentary — vendor content pages and independent-looking comparison blogs (JetBrains' agent-framework comparison page, a Speakeasy blog, and several comparison sites/blogs) — none is an official LangGraph or CrewAI document, and none states a measurement methodology. The strongest and most specific evidence covers control primitives (conditional routing, checkpointing, human-in-the-loop) and time-to-prototype; the learning-curve claim is the only quantified one (20 min vs 1–2 h hello-world, etc.) and it comes from a single secondary blog, so it is corroborated only qualitatively elsewhere. Dates are weak: several sources carry \"2026\" in the title, the MCP-support statement is dated \"as of 2025\", and there are no release versions, so no claim here can be verified as reflecting the current product line. Genuinely absent from the material: any latency or memory benchmark, any GitHub issue-response-time or maintenance-cadence data, any measurement of error-trace readability, and any numeric threshold for when CrewAI's role model becomes an anti-pattern. Note that individual sources are not fully independent (multiple are content-marketing comparison pages), so directionally consistent claims should still be treated as practitioner-level rather than verified fact.",
+      "confidence": "medium",
+      "confidence_rationale": "The direction of the trade-off is consistent across five independently authored pages: explicit graph control and checkpointing on one side, fast role-based prototyping on the other. That consistency is enough to structure a decision. Confidence is capped at medium because no official documentation, benchmark, version number or community-maintenance metric was retrieved, because the decisive time-to-prototype table rests on one secondary blog and is only qualitatively echoed elsewhere, and because two of the user's five sub-questions (per-run latency/memory; issue response time) have no evidence at all.",
+      "unresolved_questions": [
+        "Per-run latency and memory overhead for one agent with 5 sequential tool calls on a local machine (sub-question 2): no source in the material provides any measurement, so no comparison is possible. Decision impact: if a PoC shows one engine materially slower or heavier, that alone would not flip the branch (control and time-to-first-agent dominate), but it would justify the thin-custom-layer path if a strict latency budget exists.",
+        "GitHub issue response time and maintenance cadence for both projects (sub-question 3): the material offers download counts and a visual editor for CrewAI and 'mature ecosystem support' for LangGraph's LangChain tool abstractions, but no response-time or release-cadence data. Decision impact: if one project shows slow issue triage, a solo developer without a support contract should weight that heavily; this cannot be settled from the retrieved material (the GitHub pages retrieved had no body text).",
+        "Error-trace readability / first-debug experience for a simple research assistant (sub-question 4): only the debugging *style* difference is documented (agent/task inspection vs state-transition/trace inspection), not trace quality. Decision impact: a bad trace experience could reverse the speed advantage that currently puts CrewAI on the default branch.",
+        "At what workflow complexity CrewAI becomes an anti-pattern (sub-question 5): sources state only that CrewAI 'stays approachable while the team shape holds steady, and then starts to constrain once workflows outgrow it', and that conditional branching/rollback/resume live in Flows rather than the core model. No branch count, depth or retry threshold is given anywhere. Decision impact: without a number, the switch predicate S must be judged by the developer during the PoC rather than pre-computed.",
+        "Current-version applicability: all comparative claims come from secondary pages with at most a year marker and no version numbers (MCP support noted 'as of 2025'), so it is unverified whether CrewAI's Flows or LangGraph's checkpointing behave as described in the versions installable today. Decision impact: if current docs show CrewAI Flows covering re-entrant branching and resumption, the default branch widens and the LangGraph branch shrinks.",
+        "The user's actual workflow shape (linear research assistant vs unpredictable branching) and any latency budget are not stated in the query and were not assumed; they are the branch inputs and must be supplied to resolve the conditional."
+      ],
+      "scene_fit_note": "The solo scene tilts toward the default branch — CrewAI — because the only quantified evidence is time-to-first-working-agent and CrewAI is faster at every stage, and because a solo developer carries the full debugging and maintenance load. That tilt is not a decree: it is overridden whenever the switch predicate S (branching, looping, interrupt, mid-run resume that must be inspectable) is true, because the documented alternative is a rewrite of core workflow logic rather than an incremental change. Two caveats specific to a solo developer: the undocumented latency/memory dimension is something only your own PoC can settle, and the material does not identify a version or date precise enough to promise that today's releases behave as these secondary comparisons describe.",
+      "citation_sources": {
+        "recommendation": [
+          {
+            "source_id": "https://myengineeringpath.dev/tools/langgraph-vs-crewai",
+            "number": 5,
+            "title": "LangGraph vs CrewAI — Graph Orchestration or Role-Based Teams? (2026) | MyEngineeringPath",
+            "url": "https://myengineeringpath.dev/tools/langgraph-vs-crewai",
+            "provenance": "",
+            "channel": "",
+            "date": "",
+            "source_type": "web_document",
+            "source_owner": "",
+            "source_kind": "",
+            "body_identity_verified": null,
+            "has_body": null
+          },
+          {
+            "source_id": "https://realagentusecases.com/en/news/2026-10-05-langgraph-vs-crewai",
+            "number": 7,
+            "title": "LangGraph vs CrewAI: Control vs Speed · Real Agent Use Cases",
+            "url": "https://realagentusecases.com/en/news/2026-10-05-langgraph-vs-crewai",
+            "provenance": "",
+            "channel": "",
+            "date": "",
+            "source_type": "web_document",
+            "source_owner": "",
+            "source_kind": "",
+            "body_identity_verified": null,
+            "has_body": null
+          },
+          {
+            "source_id": "https://cowork.ink/blog/ag2-vs-crewai-vs-langgraph-openai-agents-sdk",
+            "number": 3,
+            "title": "AG2 vs CrewAI vs LangGraph vs OpenAI Agents SDK (2026)",
+            "url": "https://cowork.ink/blog/ag2-vs-crewai-vs-langgraph-openai-agents-sdk",
+            "provenance": "",
+            "channel": "",
+            "date": "",
+            "source_type": "tech_blog",
+            "source_owner": "",
+            "source_kind": "",
+            "body_identity_verified": null,
+            "has_body": null
+          },
+          {
+            "source_id": "https://myengineeringpath.dev/tools/langgraph-vs-crewai",
+            "number": 5,
+            "title": "LangGraph vs CrewAI — Graph Orchestration or Role-Based Teams? (2026) | MyEngineeringPath",
+            "url": "https://myengineeringpath.dev/tools/langgraph-vs-crewai",
+            "provenance": "",
+            "channel": "",
+            "date": "",
+            "source_type": "web_document",
+            "source_owner": "",
+            "source_kind": "",
+            "body_identity_verified": null,
+            "has_body": null
+          },
+          {
+            "source_id": "https://www.jetbrains.com/pages/ai-agents/building/agent-framework-comparison",
+            "number": 6,
+            "title": "LangGraph vs. AutoGen vs. CrewAI: An Agent Framework Comparison",
+            "url": "https://www.jetbrains.com/pages/ai-agents/building/agent-framework-comparison",
+            "provenance": "",
+            "channel": "",
+            "date": "",
+            "source_type": "web_document",
+            "source_owner": "",
+            "source_kind": "",
+            "body_identity_verified": null,
+            "has_body": null
+          },
+          {
+            "source_id": "https://www.speakeasy.com/blog/ai-agent-framework-comparison",
+            "number": 1,
+            "title": "Choosing an agent framework in 2026: LangGraph, CrewAI, PydanticAI, Google ADK, Claude Agent SDK, and more",
+            "url": "https://www.speakeasy.com/blog/ai-agent-framework-comparison",
+            "provenance": "",
+            "channel": "",
+            "date": "",
+            "source_type": "tech_blog",
+            "source_owner": "",
+            "source_kind": "",
+            "body_identity_verified": null,
+            "has_body": null
+          }
+        ],
+        "winner_rationale": [
+          {
+            "source_id": "https://vdf.ai/blog/agent-orchestration-langgraph-crewai-enterprise-comparison",
+            "number": 2,
+            "title": "Agent Orchestration vs LangGraph vs CrewAI: What to Evaluate",
+            "url": "https://vdf.ai/blog/agent-orchestration-langgraph-crewai-enterprise-comparison",
+            "provenance": "",
+            "channel": "",
+            "date": "",
+            "source_type": "tech_blog",
+            "source_owner": "",
+            "source_kind": "",
+            "body_identity_verified": null,
+            "has_body": null
+          },
+          {
+            "source_id": "https://myengineeringpath.dev/tools/langgraph-vs-crewai",
+            "number": 5,
+            "title": "LangGraph vs CrewAI — Graph Orchestration or Role-Based Teams? (2026) | MyEngineeringPath",
+            "url": "https://myengineeringpath.dev/tools/langgraph-vs-crewai",
+            "provenance": "",
+            "channel": "",
+            "date": "",
+            "source_type": "web_document",
+            "source_owner": "",
+            "source_kind": "",
+            "body_identity_verified": null,
+            "has_body": null
+          },
+          {
+            "source_id": "https://cowork.ink/blog/ag2-vs-crewai-vs-langgraph-openai-agents-sdk",
+            "number": 3,
+            "title": "AG2 vs CrewAI vs LangGraph vs OpenAI Agents SDK (2026)",
+            "url": "https://cowork.ink/blog/ag2-vs-crewai-vs-langgraph-openai-agents-sdk",
+            "provenance": "",
+            "channel": "",
+            "date": "",
+            "source_type": "tech_blog",
+            "source_owner": "",
+            "source_kind": "",
+            "body_identity_verified": null,
+            "has_body": null
+          }
+        ],
+        "option=CrewAI/rationale": [
+          {
+            "source_id": "https://cowork.ink/blog/ag2-vs-crewai-vs-langgraph-openai-agents-sdk",
+            "number": 3,
+            "title": "AG2 vs CrewAI vs LangGraph vs OpenAI Agents SDK (2026)",
+            "url": "https://cowork.ink/blog/ag2-vs-crewai-vs-langgraph-openai-agents-sdk",
+            "provenance": "",
+            "channel": "",
+            "date": "",
+            "source_type": "tech_blog",
+            "source_owner": "",
+            "source_kind": "",
+            "body_identity_verified": null,
+            "has_body": null
+          },
+          {
+            "source_id": "https://myengineeringpath.dev/tools/langgraph-vs-crewai",
+            "number": 5,
+            "title": "LangGraph vs CrewAI — Graph Orchestration or Role-Based Teams? (2026) | MyEngineeringPath",
+            "url": "https://myengineeringpath.dev/tools/langgraph-vs-crewai",
+            "provenance": "",
+            "channel": "",
+            "date": "",
+            "source_type": "web_document",
+            "source_owner": "",
+            "source_kind": "",
+            "body_identity_verified": null,
+            "has_body": null
+          },
+          {
+            "source_id": "https://cowork.ink/blog/ag2-vs-crewai-vs-langgraph-openai-agents-sdk",
+            "number": 3,
+            "title": "AG2 vs CrewAI vs LangGraph vs OpenAI Agents SDK (2026)",
+            "url": "https://cowork.ink/blog/ag2-vs-crewai-vs-langgraph-openai-agents-sdk",
+            "provenance": "",
+            "channel": "",
+            "date": "",
+            "source_type": "tech_blog",
+            "source_owner": "",
+            "source_kind": "",
+            "body_identity_verified": null,
+            "has_body": null
+          }
+        ],
+        "option=CrewAI/key_strength": [
+          {
+            "source_id": "https://cowork.ink/blog/ag2-vs-crewai-vs-langgraph-openai-agents-sdk",
+            "number": 3,
+            "title": "AG2 vs CrewAI vs LangGraph vs OpenAI Agents SDK (2026)",
+            "url": "https://cowork.ink/blog/ag2-vs-crewai-vs-langgraph-openai-agents-sdk",
+            "provenance": "",
+            "channel": "",
+            "date": "",
+            "source_type": "tech_blog",
+            "source_owner": "",
+            "source_kind": "",
+            "body_identity_verified": null,
+            "has_body": null
+          }
+        ],
+        "option=CrewAI/key_weakness": [
+          {
+            "source_id": "https://myengineeringpath.dev/tools/langgraph-vs-crewai",
+            "number": 5,
+            "title": "LangGraph vs CrewAI — Graph Orchestration or Role-Based Teams? (2026) | MyEngineeringPath",
+            "url": "https://myengineeringpath.dev/tools/langgraph-vs-crewai",
+            "provenance": "",
+            "channel": "",
+            "date": "",
+            "source_type": "web_document",
+            "source_owner": "",
+            "source_kind": "",
+            "body_identity_verified": null,
+            "has_body": null
+          },
+          {
+            "source_id": "https://medium.com/@jaberi.mohamedhabib/crewai-vs-langgraph-which-multi-agent-framework-should-you-choose-f1e4cf3dea79",
+            "number": 4,
+            "title": "Medium",
+            "url": "https://medium.com/@jaberi.mohamedhabib/crewai-vs-langgraph-which-multi-agent-framework-should-you-choose-f1e4cf3dea79",
+            "provenance": "",
+            "channel": "",
+            "date": "",
+            "source_type": "tech_blog",
+            "source_owner": "",
+            "source_kind": "",
+            "body_identity_verified": null,
+            "has_body": null
+          },
+          {
+            "source_id": "https://www.jetbrains.com/pages/ai-agents/building/agent-framework-comparison",
+            "number": 6,
+            "title": "LangGraph vs. AutoGen vs. CrewAI: An Agent Framework Comparison",
+            "url": "https://www.jetbrains.com/pages/ai-agents/building/agent-framework-comparison",
+            "provenance": "",
+            "channel": "",
+            "date": "",
+            "source_type": "web_document",
+            "source_owner": "",
+            "source_kind": "",
+            "body_identity_verified": null,
+            "has_body": null
+          }
+        ],
+        "option=LangGraph/rationale": [
+          {
+            "source_id": "https://vdf.ai/blog/agent-orchestration-langgraph-crewai-enterprise-comparison",
+            "number": 2,
+            "title": "Agent Orchestration vs LangGraph vs CrewAI: What to Evaluate",
+            "url": "https://vdf.ai/blog/agent-orchestration-langgraph-crewai-enterprise-comparison",
+            "provenance": "",
+            "channel": "",
+            "date": "",
+            "source_type": "tech_blog",
+            "source_owner": "",
+            "source_kind": "",
+            "body_identity_verified": null,
+            "has_body": null
+          },
+          {
+            "source_id": "https://myengineeringpath.dev/tools/langgraph-vs-crewai",
+            "number": 5,
+            "title": "LangGraph vs CrewAI — Graph Orchestration or Role-Based Teams? (2026) | MyEngineeringPath",
+            "url": "https://myengineeringpath.dev/tools/langgraph-vs-crewai",
+            "provenance": "",
+            "channel": "",
+            "date": "",
+            "source_type": "web_document",
+            "source_owner": "",
+            "source_kind": "",
+            "body_identity_verified": null,
+            "has_body": null
+          },
+          {
+            "source_id": "https://www.jetbrains.com/pages/ai-agents/building/agent-framework-comparison",
+            "number": 6,
+            "title": "LangGraph vs. AutoGen vs. CrewAI: An Agent Framework Comparison",
+            "url": "https://www.jetbrains.com/pages/ai-agents/building/agent-framework-comparison",
+            "provenance": "",
+            "channel": "",
+            "date": "",
+            "source_type": "web_document",
+            "source_owner": "",
+            "source_kind": "",
+            "body_identity_verified": null,
+            "has_body": null
+          },
+          {
+            "source_id": "https://myengineeringpath.dev/tools/langgraph-vs-crewai",
+            "number": 5,
+            "title": "LangGraph vs CrewAI — Graph Orchestration or Role-Based Teams? (2026) | MyEngineeringPath",
+            "url": "https://myengineeringpath.dev/tools/langgraph-vs-crewai",
+            "provenance": "",
+            "channel": "",
+            "date": "",
+            "source_type": "web_document",
+            "source_owner": "",
+            "source_kind": "",
+            "body_identity_verified": null,
+            "has_body": null
+          },
+          {
+            "source_id": "https://cowork.ink/blog/ag2-vs-crewai-vs-langgraph-openai-agents-sdk",
+            "number": 3,
+            "title": "AG2 vs CrewAI vs LangGraph vs OpenAI Agents SDK (2026)",
+            "url": "https://cowork.ink/blog/ag2-vs-crewai-vs-langgraph-openai-agents-sdk",
+            "provenance": "",
+            "channel": "",
+            "date": "",
+            "source_type": "tech_blog",
+            "source_owner": "",
+            "source_kind": "",
+            "body_identity_verified": null,
+            "has_body": null
+          }
+        ],
+        "option=LangGraph/key_strength": [
+          {
+            "source_id": "https://myengineeringpath.dev/tools/langgraph-vs-crewai",
+            "number": 5,
+            "title": "LangGraph vs CrewAI — Graph Orchestration or Role-Based Teams? (2026) | MyEngineeringPath",
+            "url": "https://myengineeringpath.dev/tools/langgraph-vs-crewai",
+            "provenance": "",
+            "channel": "",
+            "date": "",
+            "source_type": "web_document",
+            "source_owner": "",
+            "source_kind": "",
+            "body_identity_verified": null,
+            "has_body": null
+          }
+        ],
+        "option=LangGraph/key_weakness": [
+          {
+            "source_id": "https://cowork.ink/blog/ag2-vs-crewai-vs-langgraph-openai-agents-sdk",
+            "number": 3,
+            "title": "AG2 vs CrewAI vs LangGraph vs OpenAI Agents SDK (2026)",
+            "url": "https://cowork.ink/blog/ag2-vs-crewai-vs-langgraph-openai-agents-sdk",
+            "provenance": "",
+            "channel": "",
+            "date": "",
+            "source_type": "tech_blog",
+            "source_owner": "",
+            "source_kind": "",
+            "body_identity_verified": null,
+            "has_body": null
+          },
+          {
+            "source_id": "https://myengineeringpath.dev/tools/langgraph-vs-crewai",
+            "number": 5,
+            "title": "LangGraph vs CrewAI — Graph Orchestration or Role-Based Teams? (2026) | MyEngineeringPath",
+            "url": "https://myengineeringpath.dev/tools/langgraph-vs-crewai",
+            "provenance": "",
+            "channel": "",
+            "date": "",
+            "source_type": "web_document",
+            "source_owner": "",
+            "source_kind": "",
+            "body_identity_verified": null,
+            "has_body": null
+          },
+          {
+            "source_id": "https://medium.com/@jaberi.mohamedhabib/crewai-vs-langgraph-which-multi-agent-framework-should-you-choose-f1e4cf3dea79",
+            "number": 4,
+            "title": "Medium",
+            "url": "https://medium.com/@jaberi.mohamedhabib/crewai-vs-langgraph-which-multi-agent-framework-should-you-choose-f1e4cf3dea79",
+            "provenance": "",
+            "channel": "",
+            "date": "",
+            "source_type": "tech_blog",
+            "source_owner": "",
+            "source_kind": "",
+            "body_identity_verified": null,
+            "has_body": null
+          }
+        ],
+        "trade-off=Control flow vs prototyping speed/finding": [
+          {
+            "source_id": "https://myengineeringpath.dev/tools/langgraph-vs-crewai",
+            "number": 5,
+            "title": "LangGraph vs CrewAI — Graph Orchestration or Role-Based Teams? (2026) | MyEngineeringPath",
+            "url": "https://myengineeringpath.dev/tools/langgraph-vs-crewai",
+            "provenance": "",
+            "channel": "",
+            "date": "",
+            "source_type": "web_document",
+            "source_owner": "",
+            "source_kind": "",
+            "body_identity_verified": null,
+            "has_body": null
+          },
+          {
+            "source_id": "https://realagentusecases.com/en/news/2026-10-05-langgraph-vs-crewai",
+            "number": 7,
+            "title": "LangGraph vs CrewAI: Control vs Speed · Real Agent Use Cases",
+            "url": "https://realagentusecases.com/en/news/2026-10-05-langgraph-vs-crewai",
+            "provenance": "",
+            "channel": "",
+            "date": "",
+            "source_type": "web_document",
+            "source_owner": "",
+            "source_kind": "",
+            "body_identity_verified": null,
+            "has_body": null
+          },
+          {
+            "source_id": "https://cowork.ink/blog/ag2-vs-crewai-vs-langgraph-openai-agents-sdk",
+            "number": 3,
+            "title": "AG2 vs CrewAI vs LangGraph vs OpenAI Agents SDK (2026)",
+            "url": "https://cowork.ink/blog/ag2-vs-crewai-vs-langgraph-openai-agents-sdk",
+            "provenance": "",
+            "channel": "",
+            "date": "",
+            "source_type": "tech_blog",
+            "source_owner": "",
+            "source_kind": "",
+            "body_identity_verified": null,
+            "has_body": null
+          }
+        ],
+        "trade-off=Durability: checkpointing, retries, resume/finding": [
+          {
+            "source_id": "https://myengineeringpath.dev/tools/langgraph-vs-crewai",
+            "number": 5,
+            "title": "LangGraph vs CrewAI — Graph Orchestration or Role-Based Teams? (2026) | MyEngineeringPath",
+            "url": "https://myengineeringpath.dev/tools/langgraph-vs-crewai",
+            "provenance": "",
+            "channel": "",
+            "date": "",
+            "source_type": "web_document",
+            "source_owner": "",
+            "source_kind": "",
+            "body_identity_verified": null,
+            "has_body": null
+          },
+          {
+            "source_id": "https://medium.com/@jaberi.mohamedhabib/crewai-vs-langgraph-which-multi-agent-framework-should-you-choose-f1e4cf3dea79",
+            "number": 4,
+            "title": "Medium",
+            "url": "https://medium.com/@jaberi.mohamedhabib/crewai-vs-langgraph-which-multi-agent-framework-should-you-choose-f1e4cf3dea79",
+            "provenance": "",
+            "channel": "",
+            "date": "",
+            "source_type": "tech_blog",
+            "source_owner": "",
+            "source_kind": "",
+            "body_identity_verified": null,
+            "has_body": null
+          }
+        ],
+        "trade-off=Learning curve and time-to-first-agent (sub-question 4)/finding": [
+          {
+            "source_id": "https://cowork.ink/blog/ag2-vs-crewai-vs-langgraph-openai-agents-sdk",
+            "number": 3,
+            "title": "AG2 vs CrewAI vs LangGraph vs OpenAI Agents SDK (2026)",
+            "url": "https://cowork.ink/blog/ag2-vs-crewai-vs-langgraph-openai-agents-sdk",
+            "provenance": "",
+            "channel": "",
+            "date": "",
+            "source_type": "tech_blog",
+            "source_owner": "",
+            "source_kind": "",
+            "body_identity_verified": null,
+            "has_body": null
+          },
+          {
+            "source_id": "https://myengineeringpath.dev/tools/langgraph-vs-crewai",
+            "number": 5,
+            "title": "LangGraph vs CrewAI — Graph Orchestration or Role-Based Teams? (2026) | MyEngineeringPath",
+            "url": "https://myengineeringpath.dev/tools/langgraph-vs-crewai",
+            "provenance": "",
+            "channel": "",
+            "date": "",
+            "source_type": "web_document",
+            "source_owner": "",
+            "source_kind": "",
+            "body_identity_verified": null,
+            "has_body": null
+          },
+          {
+            "source_id": "https://medium.com/@jaberi.mohamedhabib/crewai-vs-langgraph-which-multi-agent-framework-should-you-choose-f1e4cf3dea79",
+            "number": 4,
+            "title": "Medium",
+            "url": "https://medium.com/@jaberi.mohamedhabib/crewai-vs-langgraph-which-multi-agent-framework-should-you-choose-f1e4cf3dea79",
+            "provenance": "",
+            "channel": "",
+            "date": "",
+            "source_type": "tech_blog",
+            "source_owner": "",
+            "source_kind": "",
+            "body_identity_verified": null,
+            "has_body": null
+          }
+        ],
+        "trade-off=Learning curve and time-to-first-agent (sub-question 4)/impact": [
+          {
+            "source_id": "https://medium.com/@jaberi.mohamedhabib/crewai-vs-langgraph-which-multi-agent-framework-should-you-choose-f1e4cf3dea79",
+            "number": 4,
+            "title": "Medium",
+            "url": "https://medium.com/@jaberi.mohamedhabib/crewai-vs-langgraph-which-multi-agent-framework-should-you-choose-f1e4cf3dea79",
+            "provenance": "",
+            "channel": "",
+            "date": "",
+            "source_type": "tech_blog",
+            "source_owner": "",
+            "source_kind": "",
+            "body_identity_verified": null,
+            "has_body": null
+          }
+        ],
+        "trade-off=Ecosystem, integrations and plugin pickup (sub-question 3)/finding": [
+          {
+            "source_id": "https://cowork.ink/blog/ag2-vs-crewai-vs-langgraph-openai-agents-sdk",
+            "number": 3,
+            "title": "AG2 vs CrewAI vs LangGraph vs OpenAI Agents SDK (2026)",
+            "url": "https://cowork.ink/blog/ag2-vs-crewai-vs-langgraph-openai-agents-sdk",
+            "provenance": "",
+            "channel": "",
+            "date": "",
+            "source_type": "tech_blog",
+            "source_owner": "",
+            "source_kind": "",
+            "body_identity_verified": null,
+            "has_body": null
+          }
+        ],
+        "trade-off=Migration/rewrite risk/finding": [
+          {
+            "source_id": "https://www.jetbrains.com/pages/ai-agents/building/agent-framework-comparison",
+            "number": 6,
+            "title": "LangGraph vs. AutoGen vs. CrewAI: An Agent Framework Comparison",
+            "url": "https://www.jetbrains.com/pages/ai-agents/building/agent-framework-comparison",
+            "provenance": "",
+            "channel": "",
+            "date": "",
+            "source_type": "web_document",
+            "source_owner": "",
+            "source_kind": "",
+            "body_identity_verified": null,
+            "has_body": null
+          },
+          {
+            "source_id": "https://www.speakeasy.com/blog/ai-agent-framework-comparison",
+            "number": 1,
+            "title": "Choosing an agent framework in 2026: LangGraph, CrewAI, PydanticAI, Google ADK, Claude Agent SDK, and more",
+            "url": "https://www.speakeasy.com/blog/ai-agent-framework-comparison",
+            "provenance": "",
+            "channel": "",
+            "date": "",
+            "source_type": "tech_blog",
+            "source_owner": "",
+            "source_kind": "",
+            "body_identity_verified": null,
+            "has_body": null
+          }
+        ],
+        "trade-off=Latency and memory overhead (sub-question 2)/finding": [
+          {
+            "source_id": "https://www.speakeasy.com/blog/ai-agent-framework-comparison",
+            "number": 1,
+            "title": "Choosing an agent framework in 2026: LangGraph, CrewAI, PydanticAI, Google ADK, Claude Agent SDK, and more",
+            "url": "https://www.speakeasy.com/blog/ai-agent-framework-comparison",
+            "provenance": "",
+            "channel": "",
+            "date": "",
+            "source_type": "tech_blog",
+            "source_owner": "",
+            "source_kind": "",
+            "body_identity_verified": null,
+            "has_body": null
+          }
+        ]
+      },
+      "decision_guard_actions": [
+        "conditional_top_option_strength_caveat"
+      ]
+    },
+    "evidence_titles": [
+      "AgentOps-AI/agentops",
+      "langchain-ai/langchain",
+      "bytedance/deer-flow",
+      "langchain-ai/langgraph",
+      "langchain-ai/deepagents",
+      "NirDiamant/GenAI_Agents",
+      "crewAIInc/crewAI",
+      "Choosing an agent framework in 2026: LangGraph, CrewAI, PydanticAI, Google ADK, Claude Agent SDK, and more",
+      "Agent Orchestration vs LangGraph vs CrewAI: What to Evaluate",
+      "AG2 vs CrewAI vs LangGraph vs OpenAI Agents SDK (2026)",
+      "Medium",
+      "LangGraph vs CrewAI — Graph Orchestration or Role-Based Teams? (2026) | MyEngineeringPath",
+      "LangGraph vs. AutoGen vs. CrewAI: An Agent Framework Comparison",
+      "LangGraph vs CrewAI: Control vs Speed · Real Agent Use Cases"
+    ],
+    "token_usage": [
+      {
+        "agent": "query_analyzer",
+        "model": "deepseek-flash",
+        "calls": 1,
+        "prompt_tokens": 482,
+        "completion_tokens": 899,
+        "total_tokens": 1381
+      },
+      {
+        "agent": "query_adapter",
+        "model": "deepseek-flash",
+        "calls": 1,
+        "prompt_tokens": 649,
+        "completion_tokens": 2556,
+        "total_tokens": 3205
+      },
+      {
+        "agent": "conflict_detector",
+        "model": "deepseek-flash",
+        "calls": 6,
+        "prompt_tokens": 2967,
+        "completion_tokens": 1642,
+        "total_tokens": 4609
+      },
+      {
+        "agent": "conclusion_synthesizer",
+        "model": "deepseek-flash",
+        "calls": 1,
+        "prompt_tokens": 8431,
+        "completion_tokens": 6673,
+        "total_tokens": 15104
+      },
+      {
+        "agent": "self_reviewer",
+        "model": "deepseek-flash",
+        "calls": 1,
+        "prompt_tokens": 13946,
+        "completion_tokens": 10090,
+        "total_tokens": 24036
+      }
+    ],
+    "judge_scores": null
+  }
+]
