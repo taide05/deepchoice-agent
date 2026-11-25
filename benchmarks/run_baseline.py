@@ -15,7 +15,10 @@ LEARNED_DOCS_READONLY=1 and RETRIEVAL_CACHE_ENABLED=0, so a case cannot learn a
 term that pollutes a later case. Pass --allow-learning to explicitly allow the
 official-docs cache to learn during a run.
 
-Requires: .env with DEEPSEEK_API_KEY, TAVILY_API_KEY, GITHUB_TOKEN
+Requires: credentials for the LLM endpoint and Tavily. They are loaded exactly as
+the server loads them: `DEEPCHOICE_ENV_FILE` when set (the shared deployment
+layout, e.g. ``D:\\deepchoice-data\\.env``), otherwise the default dotenv
+discovery. GITHUB_TOKEN / STACKEXCHANGE_API_KEY are optional.
 """
 
 from __future__ import annotations
@@ -53,9 +56,22 @@ def _freeze_evaluation_env() -> None:
 
 _freeze_evaluation_env()
 
-from dotenv import load_dotenv
 
-load_dotenv()
+def _load_environment() -> bool:
+    """Load configuration the same way the server does, before deepchoice loads.
+
+    Shared deployments keep one dotenv file outside every checkout and point
+    `DEEPCHOICE_ENV_FILE` at it (see server/env_config.py). A plain
+    `load_dotenv()` ignored that variable, so after the 2026-11-19 migration the
+    benchmark entry point could silently run without credentials from the repo
+    root. Using the server's own loader keeps one configuration path.
+    """
+    from deepchoice.server.env_config import load_environment
+
+    return load_environment()
+
+
+_load_environment()
 
 
 def allow_learning_mode() -> None:

@@ -71,6 +71,32 @@ def test_entry_point_freezes_learned_docs_in_a_fresh_process():
     assert proc.returncode == 0
 
 
+def test_entry_point_loads_the_shared_env_file_in_a_fresh_process(tmp_path):
+    """The benchmark entry point must see the same configuration as the server.
+
+    Shared deployments keep one dotenv file outside every checkout and point
+    DEEPCHOICE_ENV_FILE at it. Before this was pinned, the entry point called a
+    bare `load_dotenv()`, so the documented shared layout silently left the
+    benchmark without credentials. A fresh process proves the import-time load.
+    """
+    env_file = tmp_path / "shared.env"
+    env_file.write_text("RUN_BASELINE_ENV_FILE_PROBE=from_shared_env\n", encoding="utf-8")
+    env = {key: value for key, value in os.environ.items()
+           if key not in ("RUN_BASELINE_ENV_FILE_PROBE", "DEEPCHOICE_ENV_FILE")}
+    env["DEEPCHOICE_ENV_FILE"] = str(env_file)
+    script = (
+        "import os\n"
+        "import benchmarks.run_baseline  # import loads the configured env file\n"
+        "assert os.environ.get('RUN_BASELINE_ENV_FILE_PROBE') == 'from_shared_env'\n"
+    )
+    proc = subprocess.run(
+        [sys.executable, "-c", script], cwd=str(REPO_ROOT), env=env,
+        # No pipes: the sandbox cannot create them here.
+        stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL, timeout=180,
+    )
+    assert proc.returncode == 0
+
+
 def test_import_freeze_does_not_retroactively_freeze_learned_docs():
     """Review finding R5: the import-time env freeze is contained by import order.
 
