@@ -217,3 +217,25 @@ def test_settings_from_env_defaults_and_overrides(monkeypatch):
     assert fallback.max_active == 0
     assert fallback.queue_timeout_s == 600.0
     assert fallback.event_buffer_max == 10
+
+
+@pytest.mark.asyncio
+async def test_operational_details_do_not_leak_task_bodies():
+    ctrl, _ = controller(max_active=1, max_queued=2)
+    ctrl.submit("t1", {"query": "internal question"}, "c1")
+    ctrl.submit("t2", {"query": "internal question"}, "c2")
+
+    active = ctrl.active_details()
+    assert len(active) == 1
+    assert set(active[0]) == {"task_id", "running_s", "resumed", "resume_attempt"}
+    assert active[0]["task_id"] == "t1"
+    assert active[0]["running_s"] >= 0
+
+    queue = ctrl.queue_details()
+    assert len(queue) == 1
+    assert set(queue[0]) == {"task_id", "queue_position", "queue_wait_s",
+                             "resumed", "resume_attempt"}
+    assert queue[0]["task_id"] == "t2"
+    assert queue[0]["queue_position"] == 1
+    assert queue[0]["queue_wait_s"] >= 0
+    assert "task" not in queue[0]

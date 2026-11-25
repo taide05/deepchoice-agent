@@ -205,3 +205,34 @@ uvicorn deepchoice.server.app:app --host 127.0.0.1 --port 8000
 - 未做：B2（证据预算 v2；按裁决在 B2 开始时把 `EVIDENCE_INPUT_BUDGET_CHARS` fallback 统一到 32k）、
   B3（审查 v2；先全离线 pilot）、B4（性能，可选）。
 - 本报告与代码只做本地 commit，**未 push**；下一代性能/质量结论不引用本报告的调度数字。
+
+## 10. Review 跟进（2026-11-24，提交后）
+
+B1 提交后做了一轮自审（计划对照 + 失败路径推演 + 测试/负载复核），发现并处理：
+
+| # | 严重度 | 问题 | 处理 |
+|---|---|---|---|
+| F1 | 中 | `entry["queue"]`（SSE 唤醒队列）无界：每事件一个哨兵，长期无订阅者会积累；计划明确要求不能只限 `entry["events"]` | 已修：有界队列（16）+ `_wake()` 合并旧 tick；终止哨兵先清空再写入，永不丢；新增饱和测试 |
+| F2 | 中 | 名额泄漏：准入通过后、创建 checkpointer/orchestrator 抛异常时全局/客户端名额不释放（POST 与 resume started 两条路径） | 已修：失败路径 `release()`；新增“启动失败后下一次请求可被接纳”测试 |
+| F3 | 低 | 测试重置未取消排队超时的 expiry task（teardown 残留 pending task） | 已修：`reset_for_tests()` 取消 expiry；fixture 多轮 cancel/gather |
+| F4 | 低 | queued 的 SSE 事件里 `queue_position` 是 POST 时刻快照，迟到订阅者看到的位置偏旧 | 已改：POST 不再冻结 queued 事件；`/stream` 在订阅时发实时快照（position/wait/timeout/resume）；测试断言订阅时位置 |
+| F8 | 低 | 缺少准入观测端点 | 已加：`GET /admission` 只读返回 `admission` 计数 + `queue`/`active` 明细（仅 task_id/位置/等待/续跑标记，不含任务正文） |
+| F5 | 低 | `_append_bounded_event` 溢出时每次 O(limit) 拷贝；默认 1000 可接受 | 保留，未改（若 profiling 显示热点再换 deque） |
+| F9 | 说明 | 队列不持久化；进程崩溃丢排队任务（不会给假完成） | 保留，已文档化 |
+
+Review 后的验证（2026-11-24）：
+
+```text
+定向（admission + research routes）：30 passed
+全量：1028 passed, 4 skipped, 0 failed in 152.01s
+pyflakes：exit 0；git diff --check：exit 0
+```
+
+`GET /admission` 的响应形状（默认关闭时仍可调用，返回 enabled=false 与空队列）：
+
+```json
+{"admission": {"enabled": true, "active": 1, "queued": 1, "accepted": 2, "...": "..."},
+ "queue": [{"task_id": "...", "queue_position": 1, "queue_wait_s": 0.42,
+            "resumed": false, "resume_attempt": 1}],
+ "active": [{"task_id": "...", "running_s": 3.1, "resumed": false, "resume_attempt": 1}]}
+```

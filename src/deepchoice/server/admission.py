@@ -211,6 +211,40 @@ class AdmissionController:
             "drained": self.drained,
         }
 
+    def active_details(self) -> list[dict]:
+        """Per-run view of admitted running work (identities and wait times only)."""
+        now = time.monotonic()
+        rows = []
+        for task_id, run in self._active.items():
+            rows.append({
+                "task_id": task_id,
+                "running_s": round(max(0.0, now - (run.started_at or now)), 3),
+                "resumed": run.resumed,
+                "resume_attempt": run.resume_attempt,
+            })
+        return rows
+
+    def queue_details(self) -> list[dict]:
+        """Per-run view of the waiting queue, in dispatch order.
+
+        The body of the research task is never included: this is an operational
+        view (identity, position, wait, resume flag), not a data endpoint.
+        """
+        now = time.monotonic()
+        rows = []
+        for position, task_id in enumerate(self._queue, 1):
+            run = self._pending.get(task_id)
+            if run is None:
+                continue
+            rows.append({
+                "task_id": task_id,
+                "queue_position": position,
+                "queue_wait_s": round(max(0.0, now - run.enqueued_at), 3),
+                "resumed": run.resumed,
+                "resume_attempt": run.resume_attempt,
+            })
+        return rows
+
     # -- admission ---------------------------------------------------
     def submit(self, task_id: str, task: dict, client: str, *,
                resumed: bool = False, resume_attempt: int = 1) -> dict:

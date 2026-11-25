@@ -264,12 +264,15 @@ async def admission(monkeypatch):
     app_module._active_tasks.clear()
     yield make
     # The fake runners are still sleeping on this test's loop; cancel and await
-    # them so the closed loop does not report pending tasks at teardown.
-    pending = [entry.get("task") for entry in app_module._active_tasks.values()]
-    pending = [task for task in pending if task is not None and not task.done()]
-    for task in pending:
-        task.cancel()
-    if pending:
+    # them so the closed loop does not report pending tasks at teardown. Repeat:
+    # cancelling one admitted run can dispatch the next queued one.
+    for _ in range(3):
+        pending = [entry.get("task") for entry in app_module._active_tasks.values()]
+        pending = [task for task in pending if task is not None and not task.done()]
+        if not pending:
+            break
+        for task in pending:
+            task.cancel()
         await asyncio.gather(*pending, return_exceptions=True)
     for controller in created:
         controller.reset_for_tests()
@@ -366,9 +369,33 @@ class TestAdmissionRoutes:
             assert status["queue_timeout_s"] == 600.0
 
             stream = await http.get(f"/research/{task_id}/stream")
-            nodes = [event["node"] for event in _parse_stream(stream.text)]
+            parsed = _parse_stream(stream.text)
+            nodes = [event["node"] for event in parsed]
             assert nodes[0] == "__queued__"
+            # The queued event carries the live subscription-time snapshot.
+            queued_event = parsed[0]["update"]
+            assert queued_event["queue_position"] == 1
+            assert queued_event["queue_wait_s"] is not None
             assert "__done__" in nodes, "the queued stream must continue after start"
+
+    @pytest.mark.asyncio
+    async def test_admission_endpoint_reports_counters_and_queue(self, admission):
+        controller = admission(max_active=1, max_queued=2)
+        async with _asgi_client() as http:
+            started = await _post_research(http, "c1")
+            queued = await _post_research(http, "c2")
+            payload = (await http.get("/admission")).json()
+
+        assert payload["admission"]["active"] == 1
+        assert payload["admission"]["queued"] == 1
+        assert payload["admission"]["accepted"] == 2
+        assert payload["active"][0]["task_id"] == started.json()["task_id"]
+        assert payload["queue"][0]["task_id"] == queued.json()["task_id"]
+        assert payload["queue"][0]["queue_position"] == 1
+        assert payload["queue"][0]["queue_wait_s"] is not None
+        # The operational endpoint must not leak the research task payload.
+        assert "task_body" not in payload["queue"][0]
+        assert controller.snapshot()["queued"] == 1
 
     @pytest.mark.asyncio
     async def test_queue_timeout_is_a_terminal_retryable_failure(self, admission):

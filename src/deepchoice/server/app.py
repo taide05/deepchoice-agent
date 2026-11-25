@@ -101,6 +101,21 @@ async def health():
     return {"status": "ok"}
 
 
+@app.get("/admission")
+async def admission_status():
+    """Read-only admission/queue observability (counters, not task payloads).
+
+    Exposed so operators and the load script can observe saturation without
+    inspecting server memory; the response carries task ids, queue positions and
+    wait times only.
+    """
+    return {
+        "admission": _admission.snapshot(),
+        "queue": _admission.queue_details(),
+        "active": _admission.active_details(),
+    }
+
+
 # Stream wake-up sentinels pushed by _run_research into entry["queue"].
 # Data events live only in entry["events"] (single source, replayable) — the
 # queue carries control signals so subscribers wake up without double-yielding.
@@ -193,10 +208,8 @@ async def start_research(task: dict, request: Request):
     if admitted["status"] == "queued":
         entry = _new_task_entry(task_id, client, status="queued", task=task)
         _active_tasks[task_id] = entry
-        _emit(entry, {"__queued__": {
-            "queue_position": admitted["queue_position"],
-            "queue_timeout_s": _admission.settings.queue_timeout_s,
-        }})
+        # The position is deliberately not frozen into an event here: /stream
+        # emits the live queue snapshot when the subscriber actually attaches.
         return {"task_id": task_id, "status": "queued",
                 "queue_position": admitted["queue_position"]}
 
@@ -612,6 +625,17 @@ async def stream_research(task_id: str):
         raise HTTPException(status_code=404, detail="Task not found")
 
     async def event_generator():
+        # The queue position is only meaningful at subscription time: emit the
+        # live snapshot instead of replaying the position captured at POST.
+        if entry.get("status") == "queued":
+            position = _admission.queue_position(task_id)
+            if position is not None:
+                yield _format_event({"__queued__": {
+                    "queue_position": position,
+                    "queue_wait_s": _admission.queued_seconds(task_id),
+                    "queue_timeout_s": _admission.settings.queue_timeout_s,
+                    "resume": bool(entry.get("resumed")),
+                }})
         idx = 0
         dropped_seen = entry.get("events_dropped_total", 0)
         truncated_announced = False
@@ -842,11 +866,7 @@ async def resume_research(task_id: str, request: Request, body: dict | None = No
                 resume_attempt=attempt)
             queued_entry["resume_lock"] = lock
             _active_tasks[task_id] = queued_entry
-            _emit(queued_entry, {"__queued__": {
-                "queue_position": admitted["queue_position"],
-                "queue_timeout_s": _admission.settings.queue_timeout_s,
-                "resume": True,
-            }})
+            # /stream emits the live queue snapshot when the subscriber attaches.
             queued_admission = True
             print_agent_output(
                 f"Resume of {task_id} queued (attempt {attempt}/"
