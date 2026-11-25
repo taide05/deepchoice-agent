@@ -246,6 +246,8 @@ async def admission(monkeypatch):
     monkeypatch.setattr(app_module, "_run_research", _fake_run)
     monkeypatch.setattr(sys.modules[__name__], "_FAKE", {"seconds": 0.25})
 
+    created = []
+
     def make(**overrides):
         base = dict(max_active=1, max_queued=1, max_active_per_client=10,
                     max_pending_per_client=10, queue_timeout_s=600.0,
@@ -256,6 +258,7 @@ async def admission(monkeypatch):
             dispatcher=app_module._start_admitted,
             on_fail=app_module._fail_queued)
         monkeypatch.setattr(app_module, "_admission", controller)
+        created.append(controller)
         return controller
 
     app_module._active_tasks.clear()
@@ -268,6 +271,8 @@ async def admission(monkeypatch):
         task.cancel()
     if pending:
         await asyncio.gather(*pending, return_exceptions=True)
+    for controller in created:
+        controller.reset_for_tests()
     app_module._active_tasks.clear()
 
 
@@ -475,6 +480,44 @@ class TestAdmissionRoutes:
             # The freed slot accepts the next run instead of leaking it.
             second = await _post_research(http, "c2")
             assert second.json()["status"] == "started"
+
+    @pytest.mark.asyncio
+    async def test_start_failure_releases_the_admission_slot(self, admission,
+                                                             monkeypatch):
+        controller = admission(max_active=1, max_queued=1)
+
+        async def broken_saver():
+            raise RuntimeError("checkpoint store unavailable")
+
+        monkeypatch.setattr(app_module, "_get_sqlite_saver", broken_saver)
+        async with _asgi_client() as http:
+            failed = await _post_research(http, "c1")
+            assert failed.status_code == 500
+            assert controller.snapshot()["active"] == 0
+
+        # The released slot accepts the next run instead of leaking capacity.
+        monkeypatch.setattr(app_module, "_get_sqlite_saver", _no_saver)
+        async with _asgi_client() as http:
+            recovered = await _post_research(http, "c2")
+            assert recovered.json()["status"] == "started"
+
+    @pytest.mark.asyncio
+    async def test_stream_wake_queue_is_bounded_without_a_subscriber(self, admission):
+        admission(max_active=1)
+        entry = app_module._new_task_entry(
+            "wake-task", "client", status="running", task={})
+        app_module._active_tasks["wake-task"] = entry
+        for index in range(100):
+            app_module._emit(entry, {"query_analyzer": {"seq": index}})
+        assert entry["queue"].qsize() <= app_module._STREAM_QUEUE_MAX
+
+        # A terminal wake-up is never dropped even when the queue is saturated.
+        entry["status"] = "complete"
+        app_module._wake(entry, app_module._STREAM_DONE)
+        items = []
+        while not entry["queue"].empty():
+            items.append(entry["queue"].get_nowait())
+        assert app_module._STREAM_DONE in items
 
     @pytest.mark.asyncio
     async def test_event_buffer_is_bounded_and_announces_truncation(self, admission):

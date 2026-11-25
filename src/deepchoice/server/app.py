@@ -108,6 +108,11 @@ _STREAM_TICK = object()
 _STREAM_DONE = object()
 _STREAM_ERROR = object()
 
+# The wake queue carries only control signals (data lives in entry["events"]), so
+# it is bounded: with no subscriber, ticks coalesce instead of accumulating one
+# object per event for the whole run. Terminal sentinels are never dropped.
+_STREAM_QUEUE_MAX = 16
+
 # One lock per task, so a double-click / retried request cannot resume the same
 # task twice. The deployment is a single uvicorn worker, so an in-process lock is
 # sufficient; it is released by _run_research when the resumed attempt ends.
@@ -195,12 +200,21 @@ async def start_research(task: dict, request: Request):
         return {"task_id": task_id, "status": "queued",
                 "queue_position": admitted["queue_position"]}
 
-    checkpointer = await _get_sqlite_saver()
-    orchestrator = ChiefEditorAgent(
-        task,
-        checkpointer=checkpointer,
-        thread_id=task_id,
-    )
+    try:
+        checkpointer = await _get_sqlite_saver()
+        orchestrator = ChiefEditorAgent(
+            task,
+            checkpointer=checkpointer,
+            thread_id=task_id,
+        )
+    except Exception as exc:
+        # The slot was admitted before these resources were created; a failure
+        # here must release it instead of leaking global/client capacity.
+        _admission.release(task_id)
+        raise HTTPException(
+            status_code=500,
+            detail=f"could not start research: {exc}",
+        ) from exc
     entry = _new_task_entry(task_id, client, status="running", task=task)
     entry["orchestrator"] = orchestrator
     _active_tasks[task_id] = entry
@@ -233,7 +247,7 @@ async def cancel_research(task_id: str):
         entry["status"] = "cancelled"
         entry["error"] = "cancelled_while_queued"
         _emit(entry, {"__error__": {"detail": "cancelled_while_queued"}})
-        entry["queue"].put_nowait(_STREAM_ERROR)
+        _wake(entry, _STREAM_ERROR)
         lock = entry.get("resume_lock")
         if lock is not None and lock.locked():
             try:
@@ -273,7 +287,7 @@ async def _fail_before_dispatch(task_id: str, entry: dict, detail: str) -> None:
     entry["status"] = "failed"
     entry["error"] = detail
     _emit(entry, {"__error__": {"detail": detail}})
-    entry["queue"].put_nowait(_STREAM_ERROR)
+    _wake(entry, _STREAM_ERROR)
     print_agent_output(f"{detail} ({task_id})", agent="SERVER")
     # The research task never reaches its finally block: release the admission
     # slot here (a no-op when admission is disabled or the task was untracked).
@@ -345,12 +359,38 @@ def _append_bounded_event(entry: dict, event: dict) -> None:
     entry["events_dropped_total"] = entry.get("events_dropped_total", 0) + dropped
 
 
+def _wake(entry: dict, sentinel=None) -> None:
+    """Wake stream subscribers without letting the control queue grow unbounded.
+
+    A full queue means nobody is currently listening: stale ticks may be
+    coalesced. A terminal sentinel is never dropped — the queue is drained before
+    it is stored so the subscriber is guaranteed to wake once more and observe
+    the terminal status (the data itself is already in entry["events"]).
+    """
+    queue = entry.get("queue")
+    if queue is None:
+        return
+    sentinel = _STREAM_TICK if sentinel is None else sentinel
+    try:
+        queue.put_nowait(sentinel)
+        return
+    except asyncio.QueueFull:
+        pass
+    while True:
+        try:
+            queue.get_nowait()
+        except asyncio.QueueEmpty:
+            break
+    try:
+        queue.put_nowait(sentinel)
+    except asyncio.QueueFull:
+        pass
+
+
 def _emit(entry: dict, event: dict) -> None:
     """Publish one stream event and wake every subscriber."""
     _append_bounded_event(entry, event)
-    queue = entry.get("queue")
-    if queue is not None:
-        queue.put_nowait(_STREAM_TICK)
+    _wake(entry)
 
 
 def _new_task_entry(task_id: str, client: str, *, status: str = "running",
@@ -359,7 +399,7 @@ def _new_task_entry(task_id: str, client: str, *, status: str = "running",
     return {
         "thread_id": task_id,
         "orchestrator": None,
-        "queue": asyncio.Queue(),
+        "queue": asyncio.Queue(maxsize=_STREAM_QUEUE_MAX),
         "events": [],
         "status": status,
         "cancel_requested": False,
@@ -389,7 +429,7 @@ def _fail_queued(task_id: str, code: str) -> None:
     entry["queue_error"] = code
     entry["error"] = code
     _emit(entry, {"__error__": {"detail": code}})
-    entry["queue"].put_nowait(_STREAM_ERROR)
+    _wake(entry, _STREAM_ERROR)
     lock = entry.get("resume_lock")
     if lock is not None and lock.locked():
         try:
@@ -414,7 +454,7 @@ def _start_admitted(run) -> None:
         _active_tasks[run.task_id] = entry
     entry["status"] = "resuming" if run.resumed else "running"
     entry["started_at"] = time.monotonic()
-    entry["queue"].put_nowait(_STREAM_TICK)
+    _wake(entry)
     entry["task"] = asyncio.create_task(_run_admitted(run))
 
 
@@ -438,7 +478,7 @@ async def _run_admitted(run) -> None:
             entry["status"] = "failed"
             entry["error"] = str(exc)
             _emit(entry, {"__error__": {"detail": str(exc)}})
-            entry["queue"].put_nowait(_STREAM_ERROR)
+            _wake(entry, _STREAM_ERROR)
         print_agent_output(f"admitted research {task_id} failed to start: {exc}",
                            agent="SERVER")
     finally:
@@ -487,7 +527,7 @@ async def _run_research(task_id: str, orchestrator: ChiefEditorAgent,
 
         entry["status"] = "complete"
         entry["result"] = result
-        entry["queue"].put_nowait(_STREAM_DONE)
+        _wake(entry, _STREAM_DONE)
         end_state = "complete"
     except asyncio.CancelledError:
         # Normal cancellation (HTTP cancel or stream timer). Recorded as
@@ -506,7 +546,7 @@ async def _run_research(task_id: str, orchestrator: ChiefEditorAgent,
                 agent="SERVER")
         entry["status"] = "cancelled"
         _emit(entry, {"__error__": {"detail": "research cancelled"}})
-        entry["queue"].put_nowait(_STREAM_ERROR)
+        _wake(entry, _STREAM_ERROR)
         end_state = "cancelled"
         raise
     except Exception as e:
@@ -526,7 +566,7 @@ async def _run_research(task_id: str, orchestrator: ChiefEditorAgent,
         entry["status"] = "failed"
         entry["error"] = str(e)
         _emit(entry, {"__error__": {"detail": str(e)}})
-        entry["queue"].put_nowait(_STREAM_ERROR)
+        _wake(entry, _STREAM_ERROR)
         end_state = "failed"
     finally:
         # I6 fix: the per-request sqlite connection must not outlive the task.
@@ -767,6 +807,7 @@ async def resume_research(task_id: str, request: Request, body: dict | None = No
     client = client_identity(request)
     spawned = False
     queued_admission = False
+    admitted_started = False
     checkpointer = None
     try:
         checkpointer = await _get_sqlite_saver()
@@ -821,6 +862,7 @@ async def resume_research(task_id: str, request: Request, body: dict | None = No
                 "checkpoint_step": info["checkpoint_step"],
             })
 
+        admitted_started = True
         orchestrator = ChiefEditorAgent(task, checkpointer=checkpointer,
                                         thread_id=task_id)
         resumed_entry = _new_task_entry(
@@ -846,6 +888,10 @@ async def resume_research(task_id: str, request: Request, body: dict | None = No
         })
     finally:
         if not spawned:
+            if admitted_started and not queued_admission:
+                # The slot was admitted before the run was actually spawned; a
+                # failure here must release it instead of leaking capacity.
+                _admission.release(task_id)
             if checkpointer is not None:
                 conn = getattr(checkpointer, "conn", None)
                 if conn is not None:

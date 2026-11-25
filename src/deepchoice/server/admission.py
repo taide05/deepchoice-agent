@@ -361,6 +361,10 @@ class AdmissionController:
 
     def reset_for_tests(self) -> None:
         """Clear state/counters (tests that reuse one controller across cases)."""
+        for run in list(self._pending.values()):
+            if run.expiry is not None:
+                run.expiry.cancel()
+                run.expiry = None
         self._active.clear()
         self._pending.clear()
         self._queue.clear()
