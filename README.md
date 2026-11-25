@@ -246,7 +246,7 @@ tests/            # test suite (pytest)
 
 ```bash
 pip install -e ".[dev]"
-pytest -q                       # 908 tests
+pytest -q                       # 1008 collected / 1004 passed (3 Windows-only, 1 skip)
 pyflakes src/ tests/            # static check (CI)
 vulture src/                    # dead-code check (CI)
 ```
