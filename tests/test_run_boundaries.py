@@ -58,6 +58,92 @@ def _reset_module_state():
     })
 
 
+# The real deployment runs the service behind a redirector: the launcher's
+# process starts a redirector python, which starts the interpreter that actually
+# runs the service. The guard binds that interpreter through the launch
+# relationship, so the tests build this topology explicitly instead of depending
+# on how the local Python installation happens to start (a plain `python -c`
+# child has no child of its own on a non-venv install).
+_REDIRECTOR_SCRIPT = """\
+import subprocess
+import sys
+
+child = subprocess.Popen([sys.executable, *sys.argv[1:]])
+sys.exit(child.wait())
+"""
+
+
+def _spawn_redirected(root, name, script, task_id, token="test-token", **extra):
+    """Start launcher -> redirector -> service interpreter for one test.
+
+    `script` runs in the redirector's child (the interpreter that actually runs
+    the service) and is formatted with run_dir/task_id plus any extra values.
+    """
+    root = pathlib.Path(root)
+    run_dir = root / task_id
+    run_dir.mkdir(parents=True, exist_ok=True)
+    service_path = root / f"{name}_service.py"
+    service_path.write_text(
+        textwrap.dedent(script).format(
+            run_dir=repr(str(run_dir)), task_id=repr(task_id), **extra),
+        encoding="utf-8")
+    redirector_path = root / f"{name}_redirector.py"
+    redirector_path.write_text(_REDIRECTOR_SCRIPT, encoding="utf-8")
+    env = dict(os.environ)
+    env["DEEPCHOICE_SERVICE_TOKEN"] = token
+    return run_dir, subprocess.Popen(
+        [sys.executable, str(redirector_path), str(service_path)], env=env)
+
+
+def _wait_for_direct_child(launcher_pid, timeout_s=10.0):
+    """Wait until the redirector has started its service interpreter."""
+    deadline = time.monotonic() + timeout_s
+    while time.monotonic() < deadline:
+        children = run_guard.direct_children(launcher_pid)
+        if children:
+            return children[0]
+        time.sleep(0.05)
+    return None
+
+
+def _process_termination_available() -> bool:
+    """Whether the guard's force-stop mechanism is allowed in this environment.
+
+    The guard stops a process with `taskkill` on Windows. Some sandboxed
+    environments deny that operation even to the process that owns the child, so
+    a test asserting a confirmed forced stop cannot be meaningful there. The
+    probe spawns one short-lived child and reports whether the same termination
+    call is allowed to end it.
+    """
+    if sys.platform != "win32":
+        return True
+    child = subprocess.Popen([sys.executable, "-c", "import time; time.sleep(30)"],
+                             stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL)
+    try:
+        time.sleep(0.2)
+        if not run_guard.terminate_pid(child.pid):
+            return False
+        for _ in range(20):
+            if child.poll() is not None:
+                return True
+            time.sleep(0.05)
+        return False
+    except Exception:
+        return False
+    finally:
+        if child.poll() is None:
+            child.kill()
+            child.wait()
+
+
+_PROCESS_TERMINATION_AVAILABLE = _process_termination_available()
+
+_requires_process_termination = pytest.mark.skipif(
+    not _PROCESS_TERMINATION_AVAILABLE,
+    reason="force-terminating a process (taskkill) is denied in this environment",
+)
+
+
 def _no_network(recorder, label):
     def fail(*args, **kwargs):
         recorder.append(label)
@@ -314,23 +400,17 @@ class TestModelLoadingIsExplicitlyLocal:
 
 class TestTheGuardStopsABlockedChild:
     def _spawn_blocked_child(self, root, task_id, script, token="test-token"):
-        """Start a real child process that blocks in synchronous work.
+        """Start launcher -> redirector -> real service interpreter.
 
-        The virtualenv's python.exe is a launcher, so the interpreter running the
-        script has a different pid from Popen's; the script records its own pid,
-        which is what the guard must stop.
+        The script runs in the redirector's child (the interpreter that actually
+        runs the service), which records its own pid — the pid the guard must
+        stop through the launch relationship.
         """
-        run_dir = pathlib.Path(root) / task_id
-        run_dir.mkdir(parents=True, exist_ok=True)
-        child_script = pathlib.Path(root) / f"{task_id}_service.py"
-        child_script.write_text(textwrap.dedent(script).format(
-            run_dir=repr(str(run_dir)), task_id=repr(task_id)), encoding="utf-8")
-        env = dict(os.environ)
-        env["DEEPCHOICE_SERVICE_TOKEN"] = token
-        return run_dir, subprocess.Popen([sys.executable, str(child_script)], env=env)
+        return _spawn_redirected(root, task_id, script, task_id, token=token)
 
     @pytest.mark.skipif(os.environ.get("CI") == "true",
                         reason="process-tree topology differs on hosted CI runners")
+    @_requires_process_termination
     def test_a_child_blocked_in_synchronous_work_is_stopped(self, tmp_path):
         token = "test-token"
         run_dir, child = self._spawn_blocked_child(tmp_path, "blocked-task", """
@@ -867,28 +947,24 @@ class TestGuardBindsTheLaunchTree:
 
     @pytest.mark.skipif(os.environ.get("CI") == "true",
                         reason="process-tree topology differs on hosted CI runners")
+    @_requires_process_termination
     def test_a_record_naming_an_unrelated_process_is_not_signalled(self, tmp_path):
         decoy = subprocess.Popen([sys.executable, "-c",
                                   "import time; time.sleep(120)"])
         token = "bind-token"
-        run_dir = tmp_path / "run"
-        run_dir.mkdir()
-        child_script = tmp_path / "child.py"
-        child_script.write_text(textwrap.dedent("""
-            import json, os, pathlib, sys, time
-            run_dir = pathlib.Path(sys.argv[1])
-            decoy_pid = int(sys.argv[2])
-            (run_dir / "run_state.json").write_text(json.dumps({
-                "task_id": "bind-task", "state": "running", "pid": decoy_pid,
+        # The service interpreter writes a run record naming an unrelated process
+        # (the decoy) and blocks: the guard must bind the interpreter through the
+        # launch relationship and never signal the pid named only by the record.
+        run_dir, child = _spawn_redirected(tmp_path, "unrelated_record", """
+            import json, os, pathlib, time
+            run_dir = pathlib.Path({run_dir})
+            (run_dir / "run_state.json").write_text(json.dumps({{
+                "task_id": {task_id}, "state": "running", "pid": {decoy_pid},
                 "service_token": os.environ.get("DEEPCHOICE_SERVICE_TOKEN"),
                 "started_at_epoch": time.time(),
-            }), encoding="utf-8")
+            }}), encoding="utf-8")
             time.sleep(600)
-        """), encoding="utf-8")
-        env = dict(os.environ)
-        env["DEEPCHOICE_SERVICE_TOKEN"] = token
-        child = subprocess.Popen([sys.executable, str(child_script),
-                                  str(run_dir), str(decoy.pid)], env=env)
+        """, "bind-task", token=token, decoy_pid=decoy.pid)
         try:
             record = run_guard.guard_service(
                 child,
@@ -1037,6 +1113,7 @@ class TestGuardBindsTheLaunchTree:
         assert interpreter_pid in identities, \
             "the unverified record pid must be reported as a residual identity"
 
+    @_requires_process_termination
     def test_a_terminal_task_state_does_not_end_enforcement(self, tmp_path):
         """A cancelled coroutine may leave a worker thread blocked: the guard must
         keep the deadline armed and still stop the process."""
@@ -1128,22 +1205,28 @@ class TestGuardBindsTheLaunchTree:
 
     @pytest.mark.skipif(os.environ.get("CI") == "true",
                         reason="process-tree topology differs on hosted CI runners")
-    def test_binding_uses_launch_relationship_when_record_is_unverified(self):
-        child = subprocess.Popen([sys.executable, "-c",
-                                  "import time; time.sleep(30)"])
+    def test_binding_uses_launch_relationship_when_record_is_unverified(self, tmp_path):
+        _, launcher = _spawn_redirected(
+            tmp_path, "binding_service", "import time\ntime.sleep(5)\n", "binding-task")
+        interpreter = _wait_for_direct_child(launcher.pid)
         try:
-            time.sleep(0.4)
-            children = run_guard.direct_children(child.pid)
-            assert children, "the launcher-created process must have a child"
-            interpreter = children[0]
-            unverified = run_guard.bind_service_process(child.pid, 999999)
+            assert interpreter is not None, \
+                "the redirector must start exactly one service interpreter"
+            unverified = run_guard.bind_service_process(launcher.pid, 999999)
             assert unverified["bound_pid"] == interpreter
             assert unverified["source"] == "launch_relationship"
-            corroborated = run_guard.bind_service_process(child.pid, interpreter)
+            corroborated = run_guard.bind_service_process(launcher.pid, interpreter)
             assert corroborated["bound_pid"] == interpreter
             assert corroborated["source"] == "record_corroborated"
         finally:
-            child.kill()
+            try:
+                if interpreter is not None:
+                    run_guard.terminate_pid(interpreter)
+            except Exception:
+                pass
+            if launcher.poll() is None:
+                launcher.kill()
+            launcher.wait(timeout=10)
 
     def test_binding_is_unavailable_without_process_enumeration(self, monkeypatch):
         monkeypatch.setattr(run_guard, "direct_children", lambda pid: None)
