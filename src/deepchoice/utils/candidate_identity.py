@@ -24,8 +24,13 @@ from urllib.parse import unquote, urlparse
 # when all saved bodies fit the budget, both synthesis and self-review receive
 # the complete saved text. Only a genuinely over-budget package is excerpted,
 # and the ranges/omitted spans are recorded for both consumers.
+#
+# B0 decision (2026-11-24): the code fallback was 24,000 while README and
+# .env.example documented 32,000 and the 2026-11-05/06 200-case batch actually
+# ran at 32,000. Align the fallback with the documented/historical value; B2
+# treats 12k/24k/48k as explicit experiment tiers, not as a lowered default.
 EVIDENCE_INPUT_BUDGET_CHARS = int(
-    os.environ.get("EVIDENCE_INPUT_BUDGET_CHARS", "24000"))
+    os.environ.get("EVIDENCE_INPUT_BUDGET_CHARS", "32000"))
 
 # Decision-relevant anchor words used only when a source body must be excerpted
 # (2026-11-02 R9 work). The full-200 review found that decisive caveats/lifecycle
