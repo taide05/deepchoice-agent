@@ -314,6 +314,36 @@ def _excerpt_spans(content: str, raw_budget: int,
     return selected
 
 
+def _decision_window_hits(content: str,
+                          ranges: list[tuple[int, int]]) -> int:
+    """How many decision-relevant anchor windows the visible ranges retain.
+
+    Counts distinct anchor occurrences whose excerpt window intersects a selected
+    range, capped per source at the same 12 windows the excerpt selector uses.
+    This is a coverage signal only: it says the anchors are visible, not that the
+    model used them or that they are semantically decisive.
+    """
+    if not content or not ranges:
+        return 0
+    haystack = content.lower()
+    hits = 0
+    for term in _DECISION_KEYWORDS:
+        if hits >= 12:
+            break
+        cursor = 0
+        while hits < 12:
+            pos = haystack.find(term, cursor)
+            if pos < 0:
+                break
+            window_start = max(0, pos - 180)
+            window_end = min(len(content), pos + len(term) + 240)
+            if any(window_start < range_end and range_start < window_end
+                   for range_start, range_end in ranges):
+                hits += 1
+            cursor = pos + max(1, len(term))
+    return hits
+
+
 def _render_excerpt(content: str,
                     selected: list[tuple[int, int]]) -> tuple[str, int]:
     pieces: list[str] = []
@@ -472,6 +502,7 @@ def shared_evidence_package(entries: list[dict], *,
     views: dict[int, dict] = {}
     visible_total = 0
     omitted_total = 0
+    decision_hits_total = 0
     for index, (entry, content) in enumerate(zip(entries, contents)):
         key = entry.get("number", index)
         if full_included:
@@ -481,15 +512,25 @@ def shared_evidence_package(entries: list[dict], *,
                 content, max(1, limits[index] if limits else budget), focus_terms,
                 decision_windows)
         view = _evidence_view(entry, content, visible, ranges, omitted,
-                              included)
+                              included, count_decision_windows=decision_windows)
         views[key] = view
         visible_total += view["visible_chars"]
         omitted_total += view["omitted_chars"]
+        decision_hits_total += view["decision_window_hits"]
+    omitted_sources = sum(1 for view in views.values()
+                          if view["omitted_chars"] > 0)
+    fully_included_sources = sum(1 for view in views.values()
+                                 if view["full_included"])
     return {
         "budget_chars": budget,
         "total_stored_chars": total_stored,
         "visible_chars": visible_total,
         "omitted_chars": omitted_total,
+        "visible_ratio": (round(visible_total / total_stored, 4)
+                          if total_stored else 1.0),
+        "omitted_sources": omitted_sources,
+        "fully_included_sources": fully_included_sources,
+        "decision_window_hits": decision_hits_total,
         "full_included": full_included,
         "sources": len(entries),
         "views": views,
@@ -499,7 +540,8 @@ def shared_evidence_package(entries: list[dict], *,
 
 def _evidence_view(source: dict, content: str, visible: str,
                    ranges: list[tuple[int, int]], omitted: int,
-                   full_included: bool) -> dict:
+                   full_included: bool,
+                   count_decision_windows: bool = False) -> dict:
     stored_chars = len(content)
     page_known = "body_page_chars" in source or "body_chars" in source
     if page_known:
@@ -525,6 +567,7 @@ def _evidence_view(source: dict, content: str, visible: str,
         "stored_chars": stored_chars,
         "source_chars": page_chars if page_known else stored_chars,
         "visible_chars": len(visible),
+        "selected_chars": sum(end - start for start, end in ranges),
         "omitted_chars": omitted,
         "selection_ranges": list(ranges),
         "full_included": full_included,
@@ -533,6 +576,8 @@ def _evidence_view(source: dict, content: str, visible: str,
         "visible_truncated": len(visible) < stored_chars,
         "truncated": bool(stored_truncated or len(visible) < stored_chars
                           or page_truncated is True),
+        "decision_window_hits": (_decision_window_hits(content, list(ranges))
+                                 if count_decision_windows else 0),
         "has_body": True,
     }
 

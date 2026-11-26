@@ -184,6 +184,10 @@ def _baseline_state(state: dict, shared: SharedEvidence) -> dict:
         "evidence_full_included": shared.package["full_included"],
         "evidence_sources": shared.package["sources"],
         "evidence_visible_chars": shared.package["visible_chars"],
+        "evidence_visible_ratio": shared.package["visible_ratio"],
+        "evidence_omitted_sources": shared.package["omitted_sources"],
+        "evidence_fully_included_sources": shared.package["fully_included_sources"],
+        "evidence_decision_window_hits": shared.package["decision_window_hits"],
         "candidate_coverage": copy.deepcopy(shared.coverage),
         "arm": "baseline",
     }]

@@ -317,6 +317,7 @@ def _summarize_chains(evidence_chains: list[dict],
                 "page_truncated": source_view["page_truncated"],
                 "stored_truncated": source_view["stored_truncated"],
                 "truncated": source_view["truncated"],
+                "decision_window_hits": source_view.get("decision_window_hits", 0),
             })
             lines.append("")
 
@@ -1329,6 +1330,18 @@ class ConclusionSynthesizerAgent:
             "evidence_visible_chars": sum(a["visible_chars"] for a in evidence_audit),
             "evidence_omitted_chars": sum(
                 a.get("omitted_chars", 0) for a in evidence_audit),
+            # Coverage aggregates (B2): always computed from the shared package,
+            # so reporting and evaluation read the same numbers as the prompt.
+            "evidence_visible_ratio": (
+                round(sum(a["visible_chars"] for a in evidence_audit)
+                      / sum(a["stored_chars"] for a in evidence_audit), 4)
+                if sum(a["stored_chars"] for a in evidence_audit) else 1.0),
+            "evidence_omitted_sources": sum(
+                1 for a in evidence_audit if a.get("omitted_chars", 0) > 0),
+            "evidence_fully_included_sources": sum(
+                1 for a in evidence_audit if a.get("full_included")),
+            "evidence_decision_window_hits": sum(
+                a.get("decision_window_hits", 0) for a in evidence_audit),
             "evidence_source_chars": sum(a["source_chars"] for a in evidence_audit),
             "evidence_page_chars": sum(
                 a["page_chars"] for a in evidence_audit if a["page_chars_known"]),
