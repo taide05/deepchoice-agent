@@ -1,0 +1,33 @@
+{
+ "base_url": "http://127.0.0.1:8123",
+ "task_id": "7e31fd06-efda-4705-9d2f-eed64118d3e7",
+ "checks": {
+  "real_case_terminal": {
+   "ok": true,
+   "detail": {
+    "status": "complete",
+    "confidence": "medium",
+    "error": null
+   }
+  },
+  "snapshot_saved": {
+   "ok": true,
+   "detail": {
+    "report_chars": 32169,
+    "tokens": 87622,
+    "decision_status": "conditional"
+   }
+  },
+  "admission_drained": {
+   "ok": true,
+   "detail": {
+    "active": 0,
+    "queued": 0
+   }
+  }
+ },
+ "passed": 3,
+ "total": 3,
+ "real_case_tokens": 87622,
+ "note": "continuation of the first live-validation run: the admission queue/limit/SSE/cancel checks were reported PASS in that run; this file records the terminal/snapshot/drained checks."
+}

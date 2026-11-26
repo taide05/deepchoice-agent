@@ -412,6 +412,51 @@ class TestSearchKBChromaPath:
         assert "KB collection not found" in out
 
 
+class TestChromaKBPath:
+    """The local knowledge-base path has one source of truth: CHROMA_PATH."""
+
+    @staticmethod
+    def _install_fake_client(monkeypatch):
+        import chromadb
+
+        captured = {}
+
+        class FakeClient:
+            def get_or_create_collection(self, name):
+                return object()
+
+        def fake_persistent(path, **_kwargs):
+            captured["path"] = path
+            return FakeClient()
+
+        monkeypatch.setattr(chromadb, "PersistentClient", fake_persistent)
+        return captured
+
+    def test_chroma_path_env_is_honored(self, monkeypatch, tmp_path):
+        from deepchoice.retrievers.chroma_kb import ChromaKB
+
+        captured = self._install_fake_client(monkeypatch)
+        monkeypatch.setenv("CHROMA_PATH", str(tmp_path))
+        ChromaKB()
+        assert captured["path"] == str(tmp_path)
+
+    def test_default_path_is_used_without_the_env(self, monkeypatch):
+        from deepchoice.retrievers.chroma_kb import ChromaKB
+
+        captured = self._install_fake_client(monkeypatch)
+        monkeypatch.delenv("CHROMA_PATH", raising=False)
+        ChromaKB()
+        assert captured["path"] == "./chroma_kb/chroma_db"
+
+    def test_explicit_path_beats_the_env(self, monkeypatch, tmp_path):
+        from deepchoice.retrievers.chroma_kb import ChromaKB
+
+        captured = self._install_fake_client(monkeypatch)
+        monkeypatch.setenv("CHROMA_PATH", str(tmp_path / "env-db"))
+        ChromaKB(db_path=str(tmp_path / "explicit-db"))
+        assert captured["path"] == str(tmp_path / "explicit-db")
+
+
 class TestMultiRetriever:
     @pytest.mark.asyncio
     async def test_aggregates_all_sources(self):

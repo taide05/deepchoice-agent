@@ -236,3 +236,35 @@ pyflakes：exit 0；git diff --check：exit 0
             "resumed": false, "resume_attempt": 1}],
  "active": [{"task_id": "...", "running_s": 3.1, "resumed": false, "resume_attempt": 1}]}
 ```
+
+## 11. 真实服务端到端验证（2026-11-24，已执行）
+
+用户同意后在真实 uvicorn 上跑了一次端到端验证（不是 ASGI/TestClient 模拟）：
+
+- 服务配置：`DEEPCHOICE_MAX_ACTIVE_RESEARCH=1`、`MAX_QUEUED=2`、`MAX_ACTIVE_PER_CLIENT=1`、
+  `MAX_PENDING_PER_CLIENT=3`、`QUEUE_TIMEOUT_S=120`；`CHROMA_PATH`、`DEEPCHOICE_OUTPUT_DIR`
+  指向 scratch（不写共享 outputs），共享 `.env` 由 profile 的 `DEEPCHOICE_ENV_FILE` 加载。
+- 唯一真实 case：`FastAPI vs Flask for a small REST API`（预计 1 例成本；实际 **87,622 tokens**，
+  decision_status=conditional，confidence=medium，report 32,169 chars）。
+- 协议：1 个真实 case 运行中，另发 2 个请求使其排队 → 第 4 个 `503 queue_full`；
+  同 key 第 2 个请求 `429 client_concurrency`；GET `/admission` 显示 active=1/queued=2；
+  排队任务 status 带 position/wait/timeout；真实 uvicorn SSE 首个事件是 `__queued__`（含实时候位）；
+  取消两个排队任务（不消耗模型调用）；等真实 case 完成；最后 `/admission` active=0/queued=0。
+
+结果（拆成两次记录，合计 13 项）：
+
+- 第一次运行：10/12 项 PASS（started、queued×2、503 queue_full+Retry-After、429 client_concurrency、
+  admission 计数、queued status、真实 SSE queued 事件、取消排队、取消后 status）。
+  随后验证脚本在轮询 status 时被 30s 读超时打断（单 worker 事件循环正在 conflict detection），
+  并非接口缺陷；脚本已改为 120s 超时 + 重试（未来运行可直接一次跑完）。
+- 续跑检查（`b1-live-validation-postcheck.json`）：3/3 PASS —— 真实 case 终态 complete、
+  snapshot/report/token 已写入、`/admission` 已排空。
+- 过程中发现并修掉一个真实配置缺陷：`ChromaKB` 的默认库路径硬编码为 `./chroma_kb/chroma_db`，
+  只有 conflict detector 读 `CHROMA_PATH`，导致共享 `.env` 里的 `CHROMA_PATH` 对本地 KB 检索不生效，
+  在沙箱/只读工作区下直接报 `attempt to write a readonly database`。已改为 `CHROMA_PATH` 统一
+  决定 KB 位置（显式 `db_path` 仍优先），并加 3 个单测。
+- 未覆盖：优雅停机（lifespan draining）真实信号路径未在 live 测（ASGI 测试已覆盖语义）；
+  单 worker 行为，不是多 worker/多实例验证。
+
+证据：`docs/increment/scratch/b1-live-validation.py`、`b1_live_postcheck.py`、
+`b1-live-validation-postcheck.json`；live 服务日志见会话记录（日志级别 warning，未落盘）。

@@ -1,4 +1,5 @@
 import asyncio
+import os
 
 import chromadb
 from chromadb.config import Settings
@@ -20,9 +21,14 @@ EMPTY_NO_RESEARCH_MATERIAL = "no_research_material"
 class ChromaKB(BaseRetriever):
     source = "chroma"
 
-    def __init__(self, db_path: str = "./chroma_kb/chroma_db"):
+    def __init__(self, db_path: str | None = None):
+        # One knowledge-base location for both Chroma consumers: the conflict
+        # detector already honors CHROMA_PATH, so the retriever must not open a
+        # different index just because it used a hard-coded relative default.
+        resolved = db_path or os.environ.get(
+            "CHROMA_PATH", "./chroma_kb/chroma_db")
         self.client = chromadb.PersistentClient(
-            path=db_path,
+            path=resolved,
             settings=Settings(anonymized_telemetry=False),
         )
         self.collection = self.client.get_or_create_collection("tech_kb")
