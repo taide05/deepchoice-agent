@@ -1,0 +1,132 @@
+{
+ "replay": {
+  "runs": 24,
+  "tokens_total": 1763472,
+  "tokens_mean": 73478,
+  "tokens_min": 52104,
+  "tokens_max": 105530,
+  "visible_ratio_mean": 0.849,
+  "visible_ratio_min": 0.545,
+  "fully_included_runs": 7,
+  "omitted_sources_mean": 2.2,
+  "decision_status": {
+   "conditional": 21,
+   "insufficient_evidence": 3
+  },
+  "confidence": {
+   "low": 20,
+   "medium": 4
+  },
+  "report_chars_mean": 22882.4,
+  "citations_mean": 54.8,
+  "truncated_cases": [
+   {
+    "case_id": "F200-138",
+    "visible_ratio": 0.7696
+   },
+   {
+    "case_id": "F200-023",
+    "visible_ratio": 0.9122
+   },
+   {
+    "case_id": "F200-102",
+    "visible_ratio": 0.5447
+   },
+   {
+    "case_id": "F200-103",
+    "visible_ratio": 0.5502
+   },
+   {
+    "case_id": "F200-195",
+    "visible_ratio": 0.6827
+   },
+   {
+    "case_id": "F200-166",
+    "visible_ratio": 0.8798
+   },
+   {
+    "case_id": "F200-167",
+    "visible_ratio": 0.8264
+   },
+   {
+    "case_id": "F200-050",
+    "visible_ratio": 0.8814
+   },
+   {
+    "case_id": "F200-051",
+    "visible_ratio": 0.8686
+   },
+   {
+    "case_id": "F200-118",
+    "visible_ratio": 0.8753
+   },
+   {
+    "case_id": "F200-119",
+    "visible_ratio": 0.7639
+   },
+   {
+    "case_id": "F200-126",
+    "visible_ratio": 0.6554
+   },
+   {
+    "case_id": "F200-127",
+    "visible_ratio": 0.9239
+   },
+   {
+    "case_id": "F200-178",
+    "visible_ratio": 0.8592
+   },
+   {
+    "case_id": "F200-179",
+    "visible_ratio": 0.8589
+   },
+   {
+    "case_id": "F200-158",
+    "visible_ratio": 0.7722
+   },
+   {
+    "case_id": "F200-159",
+    "visible_ratio": 0.7537
+   }
+  ]
+ },
+ "review": {
+  "pass1": {
+   "n": 24,
+   "judged": 24,
+   "evidence_calibrated_rate": 0.625,
+   "c4_rate": 0.292,
+   "mean_unsupported_claims": 0.83,
+   "answers_question_rate": 1.0,
+   "conditions_rate": 1.0,
+   "structural_grade": {
+    "A": 23,
+    "B": 1
+   }
+  },
+  "pass2": {
+   "n": 24,
+   "judged": 24,
+   "evidence_calibrated_rate": 0.667,
+   "c4_rate": 0.333,
+   "mean_unsupported_claims": 0.83,
+   "answers_question_rate": 1.0,
+   "conditions_rate": 1.0,
+   "structural_grade": {
+    "A": 23,
+    "B": 1
+   }
+  },
+  "agreement": {
+   "paired_reports": 24,
+   "calibrated_agree": 13,
+   "c4_agree": 17,
+   "unsupported_equal": 11,
+   "judge_tokens_pass1": 335629,
+   "judge_tokens_pass2": 325738,
+   "calibrated_agreement_rate": 0.542,
+   "c4_agreement_rate": 0.708,
+   "unsupported_equal_rate": 0.458
+  }
+ }
+}
