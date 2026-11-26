@@ -1,8 +1,10 @@
 # DeepChoice B2 · 证据预算 v2 与离线重放（2026-11-24）
 
 > 分支：`feat/dc-b2-evidence-budget`（从 `main` 的 B1 合并点 `54fe794` 起）。
-> 状态：**B2 代码、coverage v2 字段、离线重放 harness 完成；12 例 × 4 档全量实验已执行
-> （48/48 case-run，实际 3,140,459 tokens）；结果与限制见第 3/4/4.5/5 节。质量层评审指标与重复运行待下一步。**
+> 状态：**B2 完成（代码 + coverage v2 + 离线重放 harness + 12×4 全量实验 + 3 次重复运行 + 48 份
+> AI 辅助评审）。实际总消耗 3,140,459（全量）+ 734,243（重复）+ 653,045（评审）tokens。
+> 结论：默认预算保持 32,000；覆盖指标为主指标；成本/质量不做断言。B2 遗留的 24–30 例确认集
+> 与多次评审在 B3 之后补。**
 > 本轮未 push；未重跑 200 例；未改简历/TEE/200 例题集。
 
 ## 1. 口径与裁决
@@ -139,6 +141,76 @@ F200-177: 12k/24k/48k conditional | 32k recommended（winner=uv）
 少量长文 case 有额外覆盖收益；**没有证据支持把默认从 32k 降低**；也没有证据支持把默认升到 48k。
 质量层结论必须等下一步的评审化指标与重复运行，当前不下“预算 A 优于 B”的质量断言。
 
+## 4.6 重复运行：分离模型/服务端随机性（2026-11-24）
+
+单次分档比较的主要威胁是同一证据在不同次运行也可能给出不同 decision_status。用相同代码与存档，
+对两个关键 case × 两档（12k/32k）× 3 次重复共 **12 次 run，实际 734,243 tokens**：
+
+```powershell
+python scripts/eval_evidence_budget.py --live --cases F200-001,F200-101 \
+  --budgets 12000,32000 --repeats 3 --concurrency 3 --token-cap 1200000 \
+  --output docs\increment\scratch\b2-repeat-cells.json
+```
+
+| case | budget | 3 次 decision_status | tokens min/mean/max | 可见比 |
+|---|---:|---|---:|---:|
+| F200-001 | 12,000 | conditional, conditional, **insufficient_evidence** | 44,644 / 48,874 / 54,325 | 0.41 |
+| F200-001 | 32,000 | conditional, conditional, **insufficient_evidence** | 51,925 / 66,634 / **89,168** | 1.00 |
+| F200-101 | 12,000 | conditional ×3 | 49,578 / 56,357 / 60,367 | 0.16 |
+| F200-101 | 32,000 | conditional ×3 | 62,920 / 72,883 / 80,512 | 0.54 |
+
+- **4 个 cell 中 2 个出现同 cell 状态翻转**（F200-001 在两档都出现），说明即使
+  `temperature=0`，服务端/解码也非确定；单次运行里 12k 与 32k 的决策差异**不能**归因于预算。
+- 同 cell token 波动可达 **1.72×**（51,925→89,168）；上一节的“每档 token 均值”因此只是描述量，
+  不能用于成本结论。证据覆盖（visible_ratio/omitted_sources）在同 cell 内完全一致，是确定性量。
+- 结论：质量/成本比较至少需要 **每 cell ≥3 次重复**或按 agent 拆分 prompt/completion token；
+  默认仍保持 32k（覆盖更稳），不基于本次重复做降档/升档决定。
+
+## 4.7 AI 辅助评审：48 份报告的 rubric 打分（2026-11-24）
+
+对 48 份全量报告做了一次 AI 辅助评审（deepseek-flash，temperature 0，JSON 输出；只看报告+任务+
+存档引用标题，不看完整正文），并做确定性结构检查与引用解析：
+
+```powershell
+python scripts/review_budget_reports.py --live --concurrency 4 --token-cap 600000 \
+  --input docs/increment/scratch/b2-evidence-budget-full.json \
+  --output docs\increment\scratch\b2-report-review.json
+```
+
+**48/48 份完成评审，评审调用消耗 653,045 tokens**（cap 在调用前检查，最后一批在飞行的调用使实际值
+略高于 600k 软上限；记录实际值）。
+
+| budget | 评审份数 | answers | conditions | evidence_calibrated | C4 错误率 | unsupported 均值 | 结构 A/B |
+|---:|---:|---:|---:|---:|---:|---:|---|
+| 12,000 | 12 | 1.00 | 1.00 | 0.75 | 0.25 | 0.67 | A 12 |
+| 24,000 | 12 | 1.00 | 1.00 | 0.75 | 0.167 | 0.50 | A 11 / B 1 |
+| **32,000** | 12 | 1.00 | 1.00 | 0.75 | **0.417** | 0.83 | A 11 / B 1 |
+| 48,000 | 12 | 1.00 | 1.00 | 0.667 | 0.25 | 0.67 | A 11 / B 1 |
+
+- 四个档在 answers/conditions 上全为 1.0（结构化检查全部 A/B，判别力不足）；
+  evidence_calibrated、C4 错误率、unsupported claim 数**没有随预算单调改善**。
+- 32k 的 C4 错误率在本轮最高（5/12），但这是 **n=12、单评审、单次报告** 的结果，不能作为“32k 更差”
+  的证据；同样 24k 最低也不能作为“24k 更好”。评审是 AI 辅助，不是人工验收记录。
+- 引用解析（修正计数口径后）：48 份报告共 **2,755 个引用标签，匹配 2,711 个（98.4%）**。
+  方括号 `[Source: ...]` 形式全部可解析到存档 registry 标题；残余 44 个未匹配几乎全部来自
+  裸 `Source: ...` 内联形式（标签与中文叙述粘连导致解析歧义），不是可确认的错引。
+  另有 **2/48 份报告完全没有引用标签**（F200-021 32k、F200-117 48k，二者 decision_status 仍是
+  conditional），属于报告渲染/模型输出不一致的观察，需在 B3 前决定是否接受。
+- 结论：本评审不支持“48k 更好”或“12k/24k 更差”的质量断言；它只提供 B2 的**描述性**质量画像，
+  并确认引用标签基本可解析（方括号形式 100%）。
+
+## 4.8 B2 补充后的结论
+
+1. **默认 32,000 保持不变**（B0 裁决维持）：32k 覆盖 0.902 且 7/12 完全包含，12k/24k 覆盖明显更低；
+   48k 仅对少量长文 case 有额外覆盖收益，不足以支撑全局升档。
+2. **覆盖指标是 B2 的可靠主指标**（确定性）：`visible_ratio`、`omitted_sources`、
+   `fully_included_sources`、`decision_window_hits` 在重复运行中不变，可直接用于报告与后续 B3。
+3. **成本结论不成立**：单次总 token 波动（同 cell 达 1.72×）远大于 prompt 证据差；如后续要做降本，
+   必须按 agent 拆分 token 并每 cell 重复 ≥3 次。
+4. **质量结论不成立**：AI 辅助评审没有稳定档位差异；C4 需要多次评审/多人复核；本次不作质量断言。
+5. B2 仍未完成的确认工作：24–30 个 disjoint case 的确认集（默认 32k）+ 重复评审；按用户决定先进入 B3，
+   该确认集在 B3 之后补。
+
 ## 5. 已知限制（对外表述必须带）
 
 - 证据来自存档 `stored body`：B0 统计 22.3% 的 body source 有 stored 截断（官方页默认 8,000 chars），
@@ -149,15 +221,20 @@ F200-177: 12k/24k/48k conditional | 32k recommended（winner=uv）
 - 12 例 pilot 不是独立样本、不做显著性声明；完成后需要 24–30 个 disjoint 同池 case 的确认集才能谈泛化。
 - 脚本只记录结构化信号（decision_status/confidence/report 长度/coverage/token），不替代人工/AI 评审；
   C4 只作 guardrail，不作为主指标。
+- **同 cell 非确定性**：重复运行显示同一 case+budget 的 decision_status 可翻转、总 token 可差 1.72×；
+  因此本报告所有跨档质量/成本差异都是描述性的，不作因果或显著性结论。
+- **评审是 AI 辅助**（单评审、n=12/档），不是人工验收；引用统计中裸 `Source:` 形式存在解析歧义，
+  且发现 2/48 份报告零引用标签——这是渲染/输出一致性观察，不是预算效应。
 
 ## 6. 下一步
 
-1. **全量实验已完成**（本节 4.5）。下一步把 48 份报告做评审化指标（unsupported claim / 引用不匹配 /
-   条件与缺口保留 / C4 guardrail），并在关键格（12k vs 32k）做 2–3 次重复以分离模型随机性；
-   当前 48 份报告全文保存在本地 `b2-evidence-budget-full.json`（未入库）。
-2. 按计划做同池 24–30 个 disjoint case 的确认集（默认预算 32k 不动）。
-3. B1 的真实服务端到端 1 例验证**已完成**（见 B1 报告第 11 节；真实 case 87,622 tokens）。
-4. B3 先全离线 pilot（已裁决）；本 B2 的 coverage 字段可直接作为 B3 报告的结构化输入。
+1. **B2 全量实验已完成**（第 3/4/4.5/4.6/4.7 节）：覆盖、重复运行、AI 辅助评审三类证据已齐；
+   质量层结论保持“无显著差异”，默认 32k 不变。
+2. **B3 启动**（用户决定优先进入 B3）：全离线 pilot；B2 的 coverage 字段与引用解析器可直接复用。
+   B2 未完成的 24–30 个 disjoint 确认集与多次评审，放在 B3 之后补。
+3. B2 可直接复用的资产：`scripts/eval_evidence_budget.py`（--repeats/--concurrency）、
+   `scripts/review_budget_reports.py`（结构检查 + AI rubric）、`shared_evidence_package` 覆盖字段、
+   引用标签解析（方括号 + 裸 Source 两种形式）。
 
 ## 7. 复现命令
 

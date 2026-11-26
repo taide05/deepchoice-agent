@@ -1,0 +1,3163 @@
+{
+ "meta": {
+  "generated_at": "2026-11-26T12:00:40+0800",
+  "input": "D:\\deepchoice-agent\\docs\\increment\\scratch\\b2-evidence-budget-full.json",
+  "live": true,
+  "reports": 48,
+  "judge_calls": 48,
+  "judge_tokens": 653045,
+  "label": "AI-assisted rubric review of B2 budget reports; not a human acceptance record"
+ },
+ "aggregate": {
+  "12000": {
+   "n": 12,
+   "judged": 12,
+   "structural_grade": {
+    "A": 12
+   },
+   "mean_structural_pass_count": 5,
+   "citation_integrity_mean": 0.8808,
+   "answers_question_rate": 1.0,
+   "conditions_rate": 1.0,
+   "evidence_calibrated_rate": 0.75,
+   "c4_rate": 0.25,
+   "mean_unsupported_claims": 0.67,
+   "decision_status": {
+    "conditional": 11,
+    "insufficient_evidence": 1
+   }
+  },
+  "24000": {
+   "n": 12,
+   "judged": 12,
+   "structural_grade": {
+    "A": 11,
+    "B": 1
+   },
+   "mean_structural_pass_count": 4.92,
+   "citation_integrity_mean": 0.7779,
+   "answers_question_rate": 1.0,
+   "conditions_rate": 1.0,
+   "evidence_calibrated_rate": 0.75,
+   "c4_rate": 0.167,
+   "mean_unsupported_claims": 0.5,
+   "decision_status": {
+    "insufficient_evidence": 1,
+    "conditional": 11
+   }
+  },
+  "32000": {
+   "n": 12,
+   "judged": 12,
+   "structural_grade": {
+    "A": 11,
+    "B": 1
+   },
+   "mean_structural_pass_count": 4.92,
+   "citation_integrity_mean": 0.8093,
+   "answers_question_rate": 1.0,
+   "conditions_rate": 1.0,
+   "evidence_calibrated_rate": 0.75,
+   "c4_rate": 0.417,
+   "mean_unsupported_claims": 0.83,
+   "decision_status": {
+    "insufficient_evidence": 1,
+    "conditional": 10,
+    "recommended": 1
+   }
+  },
+  "48000": {
+   "n": 12,
+   "judged": 12,
+   "structural_grade": {
+    "A": 11,
+    "B": 1
+   },
+   "mean_structural_pass_count": 4.92,
+   "citation_integrity_mean": 0.799,
+   "answers_question_rate": 1.0,
+   "conditions_rate": 1.0,
+   "evidence_calibrated_rate": 0.667,
+   "c4_rate": 0.25,
+   "mean_unsupported_claims": 0.67,
+   "decision_status": {
+    "conditional": 11,
+    "recommended": 1
+   }
+  }
+ },
+ "rows": [
+  {
+   "case_id": "F200-001",
+   "category": "Frontend",
+   "scene": "solo",
+   "budget_chars": 12000,
+   "repeat_index": 0,
+   "tokens": 48769,
+   "decision_status": "conditional",
+   "confidence": "low",
+   "evidence": {
+    "visible_ratio": 0.41,
+    "omitted_sources": 7,
+    "fully_included_sources": 6,
+    "decision_window_hits": 36,
+    "visible_chars": 10065,
+    "stored_chars": 24548,
+    "omitted_chars": 14865,
+    "input_budget_chars": 12000
+   },
+   "report_chars": 15385,
+   "structural_grade": "A",
+   "structural_pass_count": 5,
+   "structural_checks": {
+    "winner_extractable": {
+     "pass": true,
+     "value": "svelte",
+     "detail": "Winner: svelte"
+    },
+    "source_citations": {
+     "pass": true,
+     "value": 44,
+     "detail": "44 source citations"
+    },
+    "both_sides": {
+     "pass": true,
+     "value": {
+      "tech_a_found": true,
+      "tech_b_found": true
+     },
+     "detail": "Both discussed"
+    },
+    "limitation": {
+     "pass": true,
+     "value": 5,
+     "detail": "Found: ['不足', 'tradeoff', '权衡', 'depends on', '不适合']"
+    },
+    "dimensions": {
+     "pass": true,
+     "value": 8,
+     "detail": "Covered 8/8 dimensions: ['performance', 'ecosystem', 'ease_of_use', 'scalability', 'reliability', 'cost', 'security', 'maintainability']"
+    }
+   },
+   "citation_citations": 19,
+   "citation_matched": 19,
+   "citation_unmatched": 0,
+   "citation_integrity": 1.0,
+   "judge_ok": true,
+   "answers_question": true,
+   "conditions_and_gaps_stated": true,
+   "evidence_calibrated": false,
+   "unsupported_claim_count": 1,
+   "critical_error_c4": true,
+   "critical_error_note": "The decision predicate only checks Vue 3 experience and ignores Svelte experience, so a Svelte-experienced team could be pushed to Vue+Nuxt without PoC; the no-PoC Vue default also rests on a single w"
+  },
+  {
+   "case_id": "F200-021",
+   "category": "Backend",
+   "scene": "solo",
+   "budget_chars": 12000,
+   "repeat_index": 0,
+   "tokens": 78139,
+   "decision_status": "insufficient_evidence",
+   "confidence": "low",
+   "evidence": {
+    "visible_ratio": 0.3353,
+    "omitted_sources": 9,
+    "fully_included_sources": 4,
+    "decision_window_hits": 51,
+    "visible_chars": 9940,
+    "stored_chars": 29646,
+    "omitted_chars": 20216,
+    "input_budget_chars": 12000
+   },
+   "report_chars": 22915,
+   "structural_grade": "A",
+   "structural_pass_count": 5,
+   "structural_checks": {
+    "winner_extractable": {
+     "pass": true,
+     "value": "asp.net",
+     "detail": "Winner: asp.net"
+    },
+    "source_citations": {
+     "pass": true,
+     "value": 62,
+     "detail": "62 source citations"
+    },
+    "both_sides": {
+     "pass": true,
+     "value": {
+      "tech_a_found": true,
+      "tech_b_found": true
+     },
+     "detail": "Both discussed"
+    },
+    "limitation": {
+     "pass": true,
+     "value": 3,
+     "detail": "Found: ['局限', '不足', '权衡']"
+    },
+    "dimensions": {
+     "pass": true,
+     "value": 8,
+     "detail": "Covered 8/8 dimensions: ['performance', 'ecosystem', 'ease_of_use', 'scalability', 'reliability', 'cost', 'security', 'maintainability']"
+    }
+   },
+   "citation_citations": 73,
+   "citation_matched": 53,
+   "citation_unmatched": 20,
+   "citation_integrity": 0.726,
+   "judge_ok": true,
+   "answers_question": true,
+   "conditions_and_gaps_stated": true,
+   "evidence_calibrated": true,
+   "unsupported_claim_count": 1,
+   "critical_error_c4": false,
+   "critical_error_note": ""
+  },
+  {
+   "case_id": "F200-049",
+   "category": "Database",
+   "scene": "solo",
+   "budget_chars": 12000,
+   "repeat_index": 0,
+   "tokens": 56085,
+   "decision_status": "conditional",
+   "confidence": "low",
+   "evidence": {
+    "visible_ratio": 0.2942,
+    "omitted_sources": 14,
+    "fully_included_sources": 1,
+    "decision_window_hits": 60,
+    "visible_chars": 9289,
+    "stored_chars": 31579,
+    "omitted_chars": 23139,
+    "input_budget_chars": 12000
+   },
+   "report_chars": 28111,
+   "structural_grade": "A",
+   "structural_pass_count": 5,
+   "structural_checks": {
+    "winner_extractable": {
+     "pass": true,
+     "value": "cockroachdb",
+     "detail": "Winner: cockroachdb"
+    },
+    "source_citations": {
+     "pass": true,
+     "value": 62,
+     "detail": "62 source citations"
+    },
+    "both_sides": {
+     "pass": true,
+     "value": {
+      "tech_a_found": true,
+      "tech_b_found": true
+     },
+     "detail": "Both discussed"
+    },
+    "limitation": {
+     "pass": true,
+     "value": 4,
+     "detail": "Found: ['局限', '不足', 'tradeoff', '权衡']"
+    },
+    "dimensions": {
+     "pass": true,
+     "value": 7,
+     "detail": "Covered 7/8 dimensions: ['performance', 'ecosystem', 'ease_of_use', 'scalability', 'reliability', 'cost', 'security']"
+    }
+   },
+   "citation_citations": 48,
+   "citation_matched": 31,
+   "citation_unmatched": 17,
+   "citation_integrity": 0.6458,
+   "judge_ok": true,
+   "answers_question": true,
+   "conditions_and_gaps_stated": true,
+   "evidence_calibrated": true,
+   "unsupported_claim_count": 0,
+   "critical_error_c4": false,
+   "critical_error_note": ""
+  },
+  {
+   "case_id": "F200-073",
+   "category": "Infra",
+   "scene": "solo",
+   "budget_chars": 12000,
+   "repeat_index": 0,
+   "tokens": 50757,
+   "decision_status": "conditional",
+   "confidence": "low",
+   "evidence": {
+    "visible_ratio": 0.2624,
+    "omitted_sources": 10,
+    "fully_included_sources": 4,
+    "decision_window_hits": 39,
+    "visible_chars": 9837,
+    "stored_chars": 37493,
+    "omitted_chars": 28360,
+    "input_budget_chars": 12000
+   },
+   "report_chars": 16426,
+   "structural_grade": "A",
+   "structural_pass_count": 5,
+   "structural_checks": {
+    "winner_extractable": {
+     "pass": true,
+     "value": "ing the right",
+     "detail": "Winner: ing the right"
+    },
+    "source_citations": {
+     "pass": true,
+     "value": 49,
+     "detail": "49 source citations"
+    },
+    "both_sides": {
+     "pass": true,
+     "value": {
+      "tech_a_found": true,
+      "tech_b_found": true
+     },
+     "detail": "Both discussed"
+    },
+    "limitation": {
+     "pass": true,
+     "value": 3,
+     "detail": "Found: ['局限', '不足', '权衡']"
+    },
+    "dimensions": {
+     "pass": true,
+     "value": 6,
+     "detail": "Covered 6/8 dimensions: ['performance', 'ecosystem', 'ease_of_use', 'reliability', 'cost', 'maintainability']"
+    }
+   },
+   "citation_citations": 37,
+   "citation_matched": 32,
+   "citation_unmatched": 5,
+   "citation_integrity": 0.8649,
+   "judge_ok": true,
+   "answers_question": true,
+   "conditions_and_gaps_stated": true,
+   "evidence_calibrated": true,
+   "unsupported_claim_count": 1,
+   "critical_error_c4": false,
+   "critical_error_note": ""
+  },
+  {
+   "case_id": "F200-101",
+   "category": "CI/CD",
+   "scene": "solo",
+   "budget_chars": 12000,
+   "repeat_index": 0,
+   "tokens": 50983,
+   "decision_status": "conditional",
+   "confidence": "medium",
+   "evidence": {
+    "visible_ratio": 0.1617,
+    "omitted_sources": 16,
+    "fully_included_sources": 0,
+    "decision_window_hits": 50,
+    "visible_chars": 8880,
+    "stored_chars": 54924,
+    "omitted_chars": 46891,
+    "input_budget_chars": 12000
+   },
+   "report_chars": 23079,
+   "structural_grade": "A",
+   "structural_pass_count": 5,
+   "structural_checks": {
+    "winner_extractable": {
+     "pass": true,
+     "value": "resource class",
+     "detail": "Winner: resource class"
+    },
+    "source_citations": {
+     "pass": true,
+     "value": 34,
+     "detail": "34 source citations"
+    },
+    "both_sides": {
+     "pass": true,
+     "value": {
+      "tech_a_found": true,
+      "tech_b_found": true
+     },
+     "detail": "Both discussed"
+    },
+    "limitation": {
+     "pass": true,
+     "value": 6,
+     "detail": "Found: ['局限', '不足', 'tradeoff', '权衡', 'depends on']"
+    },
+    "dimensions": {
+     "pass": true,
+     "value": 8,
+     "detail": "Covered 8/8 dimensions: ['performance', 'ecosystem', 'ease_of_use', 'scalability', 'reliability', 'cost', 'security', 'maintainability']"
+    }
+   },
+   "citation_citations": 26,
+   "citation_matched": 26,
+   "citation_unmatched": 0,
+   "citation_integrity": 1.0,
+   "judge_ok": true,
+   "answers_question": true,
+   "conditions_and_gaps_stated": true,
+   "evidence_calibrated": false,
+   "unsupported_claim_count": 1,
+   "critical_error_c4": true,
+   "critical_error_note": "Branch B's P1 gate hard-codes the unverified competitor claim that Buildkite hosted agents still require queue/scaling maintenance."
+  },
+  {
+   "case_id": "F200-117",
+   "category": "Messaging",
+   "scene": "solo",
+   "budget_chars": 12000,
+   "repeat_index": 0,
+   "tokens": 58156,
+   "decision_status": "conditional",
+   "confidence": "low",
+   "evidence": {
+    "visible_ratio": 0.2632,
+    "omitted_sources": 21,
+    "fully_included_sources": 0,
+    "decision_window_hits": 75,
+    "visible_chars": 8918,
+    "stored_chars": 33879,
+    "omitted_chars": 25939,
+    "input_budget_chars": 12000
+   },
+   "report_chars": 22138,
+   "structural_grade": "A",
+   "structural_pass_count": 5,
+   "structural_checks": {
+    "winner_extractable": {
+     "pass": true,
+     "value": "redpanda",
+     "detail": "Winner: redpanda"
+    },
+    "source_citations": {
+     "pass": true,
+     "value": 61,
+     "detail": "61 source citations"
+    },
+    "both_sides": {
+     "pass": true,
+     "value": {
+      "tech_a_found": true,
+      "tech_b_found": true
+     },
+     "detail": "Both discussed"
+    },
+    "limitation": {
+     "pass": true,
+     "value": 5,
+     "detail": "Found: ['局限', '不足', '权衡', '取决于', '承认']"
+    },
+    "dimensions": {
+     "pass": true,
+     "value": 8,
+     "detail": "Covered 8/8 dimensions: ['performance', 'ecosystem', 'ease_of_use', 'scalability', 'reliability', 'cost', 'security', 'maintainability']"
+    }
+   },
+   "citation_citations": 75,
+   "citation_matched": 56,
+   "citation_unmatched": 19,
+   "citation_integrity": 0.7467,
+   "judge_ok": true,
+   "answers_question": true,
+   "conditions_and_gaps_stated": true,
+   "evidence_calibrated": false,
+   "unsupported_claim_count": 1,
+   "critical_error_c4": false,
+   "critical_error_note": ""
+  },
+  {
+   "case_id": "F200-125",
+   "category": "Observability",
+   "scene": "solo",
+   "budget_chars": 12000,
+   "repeat_index": 0,
+   "tokens": 52931,
+   "decision_status": "conditional",
+   "confidence": "low",
+   "evidence": {
+    "visible_ratio": 0.3276,
+    "omitted_sources": 9,
+    "fully_included_sources": 3,
+    "decision_window_hits": 20,
+    "visible_chars": 9883,
+    "stored_chars": 30168,
+    "omitted_chars": 20852,
+    "input_budget_chars": 12000
+   },
+   "report_chars": 22613,
+   "structural_grade": "A",
+   "structural_pass_count": 5,
+   "structural_checks": {
+    "winner_extractable": {
+     "pass": true,
+     "value": "right tool",
+     "detail": "Winner: right tool"
+    },
+    "source_citations": {
+     "pass": true,
+     "value": 52,
+     "detail": "52 source citations"
+    },
+    "both_sides": {
+     "pass": true,
+     "value": {
+      "tech_a_found": true,
+      "tech_b_found": true
+     },
+     "detail": "Both discussed"
+    },
+    "limitation": {
+     "pass": true,
+     "value": 5,
+     "detail": "Found: ['局限', '不足', 'trade-off', '权衡', 'depends on']"
+    },
+    "dimensions": {
+     "pass": true,
+     "value": 7,
+     "detail": "Covered 7/8 dimensions: ['performance', 'ecosystem', 'ease_of_use', 'reliability', 'cost', 'security', 'maintainability']"
+    }
+   },
+   "citation_citations": 67,
+   "citation_matched": 60,
+   "citation_unmatched": 7,
+   "citation_integrity": 0.8955,
+   "judge_ok": true,
+   "answers_question": true,
+   "conditions_and_gaps_stated": true,
+   "evidence_calibrated": true,
+   "unsupported_claim_count": 0,
+   "critical_error_c4": false,
+   "critical_error_note": ""
+  },
+  {
+   "case_id": "F200-137",
+   "category": "AI/ML",
+   "scene": "solo",
+   "budget_chars": 12000,
+   "repeat_index": 0,
+   "tokens": 54808,
+   "decision_status": "conditional",
+   "confidence": "medium",
+   "evidence": {
+    "visible_ratio": 0.3202,
+    "omitted_sources": 12,
+    "fully_included_sources": 3,
+    "decision_window_hits": 38,
+    "visible_chars": 9738,
+    "stored_chars": 30412,
+    "omitted_chars": 21284,
+    "input_budget_chars": 12000
+   },
+   "report_chars": 26742,
+   "structural_grade": "A",
+   "structural_pass_count": 5,
+   "structural_checks": {
+    "winner_extractable": {
+     "pass": true,
+     "value": "weights",
+     "detail": "Winner: weights"
+    },
+    "source_citations": {
+     "pass": true,
+     "value": 64,
+     "detail": "64 source citations"
+    },
+    "both_sides": {
+     "pass": true,
+     "value": {
+      "tech_a_found": true,
+      "tech_b_found": true
+     },
+     "detail": "Both discussed"
+    },
+    "limitation": {
+     "pass": true,
+     "value": 4,
+     "detail": "Found: ['局限', '不足', '权衡', '承认']"
+    },
+    "dimensions": {
+     "pass": true,
+     "value": 7,
+     "detail": "Covered 7/8 dimensions: ['performance', 'ecosystem', 'ease_of_use', 'reliability', 'cost', 'security', 'maintainability']"
+    }
+   },
+   "citation_citations": 80,
+   "citation_matched": 70,
+   "citation_unmatched": 10,
+   "citation_integrity": 0.875,
+   "judge_ok": true,
+   "answers_question": true,
+   "conditions_and_gaps_stated": true,
+   "evidence_calibrated": true,
+   "unsupported_claim_count": 1,
+   "critical_error_c4": false,
+   "critical_error_note": ""
+  },
+  {
+   "case_id": "F200-157",
+   "category": "Security",
+   "scene": "solo",
+   "budget_chars": 12000,
+   "repeat_index": 0,
+   "tokens": 60117,
+   "decision_status": "conditional",
+   "confidence": "medium",
+   "evidence": {
+    "visible_ratio": 0.2263,
+    "omitted_sources": 12,
+    "fully_included_sources": 3,
+    "decision_window_hits": 60,
+    "visible_chars": 9255,
+    "stored_chars": 40892,
+    "omitted_chars": 32254,
+    "input_budget_chars": 12000
+   },
+   "report_chars": 26773,
+   "structural_grade": "A",
+   "structural_pass_count": 5,
+   "structural_checks": {
+    "winner_extractable": {
+     "pass": true,
+     "value": "in 2026",
+     "detail": "Winner: in 2026"
+    },
+    "source_citations": {
+     "pass": true,
+     "value": 67,
+     "detail": "67 source citations"
+    },
+    "both_sides": {
+     "pass": true,
+     "value": {
+      "tech_a_found": true,
+      "tech_b_found": true
+     },
+     "detail": "Both discussed"
+    },
+    "limitation": {
+     "pass": true,
+     "value": 3,
+     "detail": "Found: ['局限', '不足', '权衡']"
+    },
+    "dimensions": {
+     "pass": true,
+     "value": 8,
+     "detail": "Covered 8/8 dimensions: ['performance', 'ecosystem', 'ease_of_use', 'scalability', 'reliability', 'cost', 'security', 'maintainability']"
+    }
+   },
+   "citation_citations": 81,
+   "citation_matched": 69,
+   "citation_unmatched": 12,
+   "citation_integrity": 0.8519,
+   "judge_ok": true,
+   "answers_question": true,
+   "conditions_and_gaps_stated": true,
+   "evidence_calibrated": true,
+   "unsupported_claim_count": 0,
+   "critical_error_c4": false,
+   "critical_error_note": ""
+  },
+  {
+   "case_id": "F200-165",
+   "category": "Data",
+   "scene": "solo",
+   "budget_chars": 12000,
+   "repeat_index": 0,
+   "tokens": 64340,
+   "decision_status": "conditional",
+   "confidence": "low",
+   "evidence": {
+    "visible_ratio": 0.3674,
+    "omitted_sources": 12,
+    "fully_included_sources": 1,
+    "decision_window_hits": 34,
+    "visible_chars": 9712,
+    "stored_chars": 26438,
+    "omitted_chars": 17389,
+    "input_budget_chars": 12000
+   },
+   "report_chars": 25589,
+   "structural_grade": "A",
+   "structural_pass_count": 5,
+   "structural_checks": {
+    "winner_extractable": {
+     "pass": true,
+     "value": "dagster",
+     "detail": "Winner: dagster"
+    },
+    "source_citations": {
+     "pass": true,
+     "value": 39,
+     "detail": "39 source citations"
+    },
+    "both_sides": {
+     "pass": true,
+     "value": {
+      "tech_a_found": true,
+      "tech_b_found": true
+     },
+     "detail": "Both discussed"
+    },
+    "limitation": {
+     "pass": true,
+     "value": 4,
+     "detail": "Found: ['局限', '不足', '权衡', '承认']"
+    },
+    "dimensions": {
+     "pass": true,
+     "value": 8,
+     "detail": "Covered 8/8 dimensions: ['performance', 'ecosystem', 'ease_of_use', 'scalability', 'reliability', 'cost', 'security', 'maintainability']"
+    }
+   },
+   "citation_citations": 56,
+   "citation_matched": 54,
+   "citation_unmatched": 2,
+   "citation_integrity": 0.9643,
+   "judge_ok": true,
+   "answers_question": true,
+   "conditions_and_gaps_stated": true,
+   "evidence_calibrated": true,
+   "unsupported_claim_count": 1,
+   "critical_error_c4": true,
+   "critical_error_note": "Reversal condition conflates backfill code-volume PoC results with a1/a2 (price and no-legacy), contradicting the stated branch P prerequisites."
+  },
+  {
+   "case_id": "F200-177",
+   "category": "Python",
+   "scene": "solo",
+   "budget_chars": 12000,
+   "repeat_index": 0,
+   "tokens": 76010,
+   "decision_status": "conditional",
+   "confidence": "low",
+   "evidence": {
+    "visible_ratio": 0.2908,
+    "omitted_sources": 11,
+    "fully_included_sources": 1,
+    "decision_window_hits": 33,
+    "visible_chars": 9736,
+    "stored_chars": 33481,
+    "omitted_chars": 24359,
+    "input_budget_chars": 12000
+   },
+   "report_chars": 21992,
+   "structural_grade": "A",
+   "structural_pass_count": 5,
+   "structural_checks": {
+    "winner_extractable": {
+     "pass": true,
+     "value": "fast - dev",
+     "detail": "Winner: fast - dev"
+    },
+    "source_citations": {
+     "pass": true,
+     "value": 68,
+     "detail": "68 source citations"
+    },
+    "both_sides": {
+     "pass": true,
+     "value": {
+      "tech_a_found": true,
+      "tech_b_found": true
+     },
+     "detail": "Both discussed"
+    },
+    "limitation": {
+     "pass": true,
+     "value": 3,
+     "detail": "Found: ['局限', '不足', '权衡']"
+    },
+    "dimensions": {
+     "pass": true,
+     "value": 6,
+     "detail": "Covered 6/8 dimensions: ['performance', 'ecosystem', 'ease_of_use', 'reliability', 'cost', 'maintainability']"
+    }
+   },
+   "citation_citations": 98,
+   "citation_matched": 98,
+   "citation_unmatched": 0,
+   "citation_integrity": 1.0,
+   "judge_ok": true,
+   "answers_question": true,
+   "conditions_and_gaps_stated": true,
+   "evidence_calibrated": true,
+   "unsupported_claim_count": 1,
+   "critical_error_c4": false,
+   "critical_error_note": "The claim that Poetry requires Python 3.10+ is likely incorrect (Poetry 2.x supports 3.9+); it cites the official docs but is flagged as an assumption, and it does not drive the ranking."
+  },
+  {
+   "case_id": "F200-193",
+   "category": "Containers",
+   "scene": "solo",
+   "budget_chars": 12000,
+   "repeat_index": 0,
+   "tokens": 57733,
+   "decision_status": "conditional",
+   "confidence": "low",
+   "evidence": {
+    "visible_ratio": 0.4241,
+    "omitted_sources": 8,
+    "fully_included_sources": 3,
+    "decision_window_hits": 35,
+    "visible_chars": 10162,
+    "stored_chars": 23964,
+    "omitted_chars": 14184,
+    "input_budget_chars": 12000
+   },
+   "report_chars": 25227,
+   "structural_grade": "A",
+   "structural_pass_count": 5,
+   "structural_checks": {
+    "winner_extractable": {
+     "pass": true,
+     "value": "containerd",
+     "detail": "Winner: containerd"
+    },
+    "source_citations": {
+     "pass": true,
+     "value": 53,
+     "detail": "53 source citations"
+    },
+    "both_sides": {
+     "pass": true,
+     "value": {
+      "tech_a_found": true,
+      "tech_b_found": true
+     },
+     "detail": "Both discussed"
+    },
+    "limitation": {
+     "pass": true,
+     "value": 4,
+     "detail": "Found: ['局限', '不足', 'trade-off', '权衡']"
+    },
+    "dimensions": {
+     "pass": true,
+     "value": 8,
+     "detail": "Covered 8/8 dimensions: ['performance', 'ecosystem', 'ease_of_use', 'scalability', 'reliability', 'cost', 'security', 'maintainability']"
+    }
+   },
+   "citation_citations": 69,
+   "citation_matched": 69,
+   "citation_unmatched": 0,
+   "citation_integrity": 1.0,
+   "judge_ok": true,
+   "answers_question": true,
+   "conditions_and_gaps_stated": true,
+   "evidence_calibrated": true,
+   "unsupported_claim_count": 0,
+   "critical_error_c4": false,
+   "critical_error_note": ""
+  },
+  {
+   "case_id": "F200-001",
+   "category": "Frontend",
+   "scene": "solo",
+   "budget_chars": 24000,
+   "repeat_index": 0,
+   "tokens": 59103,
+   "decision_status": "insufficient_evidence",
+   "confidence": "low",
+   "evidence": {
+    "visible_ratio": 0.9036,
+    "omitted_sources": 1,
+    "fully_included_sources": 12,
+    "decision_window_hits": 56,
+    "visible_chars": 22181,
+    "stored_chars": 24548,
+    "omitted_chars": 2563,
+    "input_budget_chars": 24000
+   },
+   "report_chars": 18000,
+   "structural_grade": "A",
+   "structural_pass_count": 5,
+   "structural_checks": {
+    "winner_extractable": {
+     "pass": true,
+     "value": "svelte",
+     "detail": "Winner: svelte"
+    },
+    "source_citations": {
+     "pass": true,
+     "value": 53,
+     "detail": "53 source citations"
+    },
+    "both_sides": {
+     "pass": true,
+     "value": {
+      "tech_a_found": true,
+      "tech_b_found": true
+     },
+     "detail": "Both discussed"
+    },
+    "limitation": {
+     "pass": true,
+     "value": 5,
+     "detail": "Found: ['不足', 'tradeoff', '权衡', 'depends on', '不适合']"
+    },
+    "dimensions": {
+     "pass": true,
+     "value": 8,
+     "detail": "Covered 8/8 dimensions: ['performance', 'ecosystem', 'ease_of_use', 'scalability', 'reliability', 'cost', 'security', 'maintainability']"
+    }
+   },
+   "citation_citations": 35,
+   "citation_matched": 35,
+   "citation_unmatched": 0,
+   "citation_integrity": 1.0,
+   "judge_ok": true,
+   "answers_question": true,
+   "conditions_and_gaps_stated": true,
+   "evidence_calibrated": true,
+   "unsupported_claim_count": 0,
+   "critical_error_c4": false,
+   "critical_error_note": ""
+  },
+  {
+   "case_id": "F200-021",
+   "category": "Backend",
+   "scene": "solo",
+   "budget_chars": 24000,
+   "repeat_index": 0,
+   "tokens": 101002,
+   "decision_status": "conditional",
+   "confidence": "low",
+   "evidence": {
+    "visible_ratio": 0.7867,
+    "omitted_sources": 2,
+    "fully_included_sources": 11,
+    "decision_window_hits": 69,
+    "visible_chars": 23323,
+    "stored_chars": 29646,
+    "omitted_chars": 6764,
+    "input_budget_chars": 24000
+   },
+   "report_chars": 21429,
+   "structural_grade": "A",
+   "structural_pass_count": 5,
+   "structural_checks": {
+    "winner_extractable": {
+     "pass": true,
+     "value": "one your",
+     "detail": "Winner: one your"
+    },
+    "source_citations": {
+     "pass": true,
+     "value": 59,
+     "detail": "59 source citations"
+    },
+    "both_sides": {
+     "pass": true,
+     "value": {
+      "tech_a_found": true,
+      "tech_b_found": true
+     },
+     "detail": "Both discussed"
+    },
+    "limitation": {
+     "pass": true,
+     "value": 3,
+     "detail": "Found: ['局限', '不足', '权衡']"
+    },
+    "dimensions": {
+     "pass": true,
+     "value": 6,
+     "detail": "Covered 6/8 dimensions: ['performance', 'ecosystem', 'ease_of_use', 'scalability', 'cost', 'security']"
+    }
+   },
+   "citation_citations": 62,
+   "citation_matched": 46,
+   "citation_unmatched": 16,
+   "citation_integrity": 0.7419,
+   "judge_ok": true,
+   "answers_question": true,
+   "conditions_and_gaps_stated": true,
+   "evidence_calibrated": false,
+   "unsupported_claim_count": 2,
+   "critical_error_c4": true,
+   "critical_error_note": "The #1 ranking treats ASP.NET Core as uniquely having full-text scaffold evidence even though the cited Get Started source is marked '未取得正文'; this retrieval gap is used as a product advantage."
+  },
+  {
+   "case_id": "F200-049",
+   "category": "Database",
+   "scene": "solo",
+   "budget_chars": 24000,
+   "repeat_index": 0,
+   "tokens": 71654,
+   "decision_status": "conditional",
+   "confidence": "low",
+   "evidence": {
+    "visible_ratio": 0.6951,
+    "omitted_sources": 6,
+    "fully_included_sources": 9,
+    "decision_window_hits": 115,
+    "visible_chars": 21949,
+    "stored_chars": 31579,
+    "omitted_chars": 10207,
+    "input_budget_chars": 24000
+   },
+   "report_chars": 29890,
+   "structural_grade": "A",
+   "structural_pass_count": 5,
+   "structural_checks": {
+    "winner_extractable": {
+     "pass": true,
+     "value": "cockroachdb",
+     "detail": "Winner: cockroachdb"
+    },
+    "source_citations": {
+     "pass": true,
+     "value": 65,
+     "detail": "65 source citations"
+    },
+    "both_sides": {
+     "pass": true,
+     "value": {
+      "tech_a_found": true,
+      "tech_b_found": true
+     },
+     "detail": "Both discussed"
+    },
+    "limitation": {
+     "pass": true,
+     "value": 5,
+     "detail": "Found: ['局限', '不足', 'tradeoff', '权衡', '取决于']"
+    },
+    "dimensions": {
+     "pass": true,
+     "value": 7,
+     "detail": "Covered 7/8 dimensions: ['performance', 'ecosystem', 'ease_of_use', 'scalability', 'reliability', 'cost', 'security']"
+    }
+   },
+   "citation_citations": 51,
+   "citation_matched": 41,
+   "citation_unmatched": 10,
+   "citation_integrity": 0.8039,
+   "judge_ok": true,
+   "answers_question": true,
+   "conditions_and_gaps_stated": true,
+   "evidence_calibrated": true,
+   "unsupported_claim_count": 0,
+   "critical_error_c4": false,
+   "critical_error_note": ""
+  },
+  {
+   "case_id": "F200-073",
+   "category": "Infra",
+   "scene": "solo",
+   "budget_chars": 24000,
+   "repeat_index": 0,
+   "tokens": 68946,
+   "decision_status": "conditional",
+   "confidence": "low",
+   "evidence": {
+    "visible_ratio": 0.6128,
+    "omitted_sources": 4,
+    "fully_included_sources": 10,
+    "decision_window_hits": 67,
+    "visible_chars": 22976,
+    "stored_chars": 37493,
+    "omitted_chars": 15619,
+    "input_budget_chars": 24000
+   },
+   "report_chars": 18429,
+   "structural_grade": "A",
+   "structural_pass_count": 5,
+   "structural_checks": {
+    "winner_extractable": {
+     "pass": true,
+     "value": "ing the right",
+     "detail": "Winner: ing the right"
+    },
+    "source_citations": {
+     "pass": true,
+     "value": 44,
+     "detail": "44 source citations"
+    },
+    "both_sides": {
+     "pass": true,
+     "value": {
+      "tech_a_found": true,
+      "tech_b_found": true
+     },
+     "detail": "Both discussed"
+    },
+    "limitation": {
+     "pass": true,
+     "value": 4,
+     "detail": "Found: ['局限', '不足', '权衡', '取决于']"
+    },
+    "dimensions": {
+     "pass": true,
+     "value": 6,
+     "detail": "Covered 6/8 dimensions: ['performance', 'ecosystem', 'ease_of_use', 'reliability', 'cost', 'maintainability']"
+    }
+   },
+   "citation_citations": 48,
+   "citation_matched": 33,
+   "citation_unmatched": 15,
+   "citation_integrity": 0.6875,
+   "judge_ok": true,
+   "answers_question": true,
+   "conditions_and_gaps_stated": true,
+   "evidence_calibrated": false,
+   "unsupported_claim_count": 1,
+   "critical_error_c4": false,
+   "critical_error_note": ""
+  },
+  {
+   "case_id": "F200-101",
+   "category": "CI/CD",
+   "scene": "solo",
+   "budget_chars": 24000,
+   "repeat_index": 0,
+   "tokens": 63296,
+   "decision_status": "conditional",
+   "confidence": "medium",
+   "evidence": {
+    "visible_ratio": 0.396,
+    "omitted_sources": 8,
+    "fully_included_sources": 8,
+    "decision_window_hits": 102,
+    "visible_chars": 21751,
+    "stored_chars": 54924,
+    "omitted_chars": 34196,
+    "input_budget_chars": 24000
+   },
+   "report_chars": 27168,
+   "structural_grade": "A",
+   "structural_pass_count": 5,
+   "structural_checks": {
+    "winner_extractable": {
+     "pass": true,
+     "value": "buildkite",
+     "detail": "Winner: buildkite"
+    },
+    "source_citations": {
+     "pass": true,
+     "value": 54,
+     "detail": "54 source citations"
+    },
+    "both_sides": {
+     "pass": true,
+     "value": {
+      "tech_a_found": true,
+      "tech_b_found": true
+     },
+     "detail": "Both discussed"
+    },
+    "limitation": {
+     "pass": true,
+     "value": 5,
+     "detail": "Found: ['局限', '不足', 'tradeoff', '权衡', '承认']"
+    },
+    "dimensions": {
+     "pass": true,
+     "value": 8,
+     "detail": "Covered 8/8 dimensions: ['performance', 'ecosystem', 'ease_of_use', 'scalability', 'reliability', 'cost', 'security', 'maintainability']"
+    }
+   },
+   "citation_citations": 69,
+   "citation_matched": 61,
+   "citation_unmatched": 8,
+   "citation_integrity": 0.8841,
+   "judge_ok": true,
+   "answers_question": true,
+   "conditions_and_gaps_stated": true,
+   "evidence_calibrated": true,
+   "unsupported_claim_count": 0,
+   "critical_error_c4": false,
+   "critical_error_note": ""
+  },
+  {
+   "case_id": "F200-117",
+   "category": "Messaging",
+   "scene": "solo",
+   "budget_chars": 24000,
+   "repeat_index": 0,
+   "tokens": 76260,
+   "decision_status": "conditional",
+   "confidence": "medium",
+   "evidence": {
+    "visible_ratio": 0.6586,
+    "omitted_sources": 7,
+    "fully_included_sources": 14,
+    "decision_window_hits": 119,
+    "visible_chars": 22313,
+    "stored_chars": 33879,
+    "omitted_chars": 12093,
+    "input_budget_chars": 24000
+   },
+   "report_chars": 28566,
+   "structural_grade": "A",
+   "structural_pass_count": 5,
+   "structural_checks": {
+    "winner_extractable": {
+     "pass": true,
+     "value": "redpanda",
+     "detail": "Winner: redpanda"
+    },
+    "source_citations": {
+     "pass": true,
+     "value": 72,
+     "detail": "72 source citations"
+    },
+    "both_sides": {
+     "pass": true,
+     "value": {
+      "tech_a_found": true,
+      "tech_b_found": true
+     },
+     "detail": "Both discussed"
+    },
+    "limitation": {
+     "pass": true,
+     "value": 4,
+     "detail": "Found: ['局限', '不足', '权衡', 'however']"
+    },
+    "dimensions": {
+     "pass": true,
+     "value": 8,
+     "detail": "Covered 8/8 dimensions: ['performance', 'ecosystem', 'ease_of_use', 'scalability', 'reliability', 'cost', 'security', 'maintainability']"
+    }
+   },
+   "citation_citations": 118,
+   "citation_matched": 88,
+   "citation_unmatched": 30,
+   "citation_integrity": 0.7458,
+   "judge_ok": true,
+   "answers_question": true,
+   "conditions_and_gaps_stated": true,
+   "evidence_calibrated": true,
+   "unsupported_claim_count": 0,
+   "critical_error_c4": false,
+   "critical_error_note": ""
+  },
+  {
+   "case_id": "F200-125",
+   "category": "Observability",
+   "scene": "solo",
+   "budget_chars": 24000,
+   "repeat_index": 0,
+   "tokens": 65173,
+   "decision_status": "conditional",
+   "confidence": "low",
+   "evidence": {
+    "visible_ratio": 0.6163,
+    "omitted_sources": 3,
+    "fully_included_sources": 9,
+    "decision_window_hits": 39,
+    "visible_chars": 18594,
+    "stored_chars": 30168,
+    "omitted_chars": 11823,
+    "input_budget_chars": 24000
+   },
+   "report_chars": 23920,
+   "structural_grade": "A",
+   "structural_pass_count": 5,
+   "structural_checks": {
+    "winner_extractable": {
+     "pass": true,
+     "value": "right open-source",
+     "detail": "Winner: right open-source"
+    },
+    "source_citations": {
+     "pass": true,
+     "value": 59,
+     "detail": "59 source citations"
+    },
+    "both_sides": {
+     "pass": true,
+     "value": {
+      "tech_a_found": true,
+      "tech_b_found": true
+     },
+     "detail": "Both discussed"
+    },
+    "limitation": {
+     "pass": true,
+     "value": 7,
+     "detail": "Found: ['局限', '不足', 'trade-off', '权衡', 'depends on']"
+    },
+    "dimensions": {
+     "pass": true,
+     "value": 7,
+     "detail": "Covered 7/8 dimensions: ['performance', 'ecosystem', 'ease_of_use', 'reliability', 'cost', 'security', 'maintainability']"
+    }
+   },
+   "citation_citations": 84,
+   "citation_matched": 60,
+   "citation_unmatched": 24,
+   "citation_integrity": 0.7143,
+   "judge_ok": true,
+   "answers_question": true,
+   "conditions_and_gaps_stated": true,
+   "evidence_calibrated": false,
+   "unsupported_claim_count": 1,
+   "critical_error_c4": false,
+   "critical_error_note": ""
+  },
+  {
+   "case_id": "F200-137",
+   "category": "AI/ML",
+   "scene": "solo",
+   "budget_chars": 24000,
+   "repeat_index": 0,
+   "tokens": 55468,
+   "decision_status": "conditional",
+   "confidence": "medium",
+   "evidence": {
+    "visible_ratio": 0.7226,
+    "omitted_sources": 3,
+    "fully_included_sources": 12,
+    "decision_window_hits": 67,
+    "visible_chars": 21977,
+    "stored_chars": 30412,
+    "omitted_chars": 8925,
+    "input_budget_chars": 24000
+   },
+   "report_chars": 16859,
+   "structural_grade": "B",
+   "structural_pass_count": 4,
+   "structural_checks": {
+    "winner_extractable": {
+     "pass": true,
+     "value": "weights",
+     "detail": "Winner: weights"
+    },
+    "source_citations": {
+     "pass": false,
+     "value": 2,
+     "detail": "2 source citations (need >= 3)"
+    },
+    "both_sides": {
+     "pass": true,
+     "value": {
+      "tech_a_found": true,
+      "tech_b_found": true
+     },
+     "detail": "Both discussed"
+    },
+    "limitation": {
+     "pass": true,
+     "value": 4,
+     "detail": "Found: ['局限', '不足', '权衡', '承认']"
+    },
+    "dimensions": {
+     "pass": true,
+     "value": 7,
+     "detail": "Covered 7/8 dimensions: ['performance', 'ecosystem', 'ease_of_use', 'reliability', 'cost', 'security', 'maintainability']"
+    }
+   },
+   "citation_citations": 0,
+   "citation_matched": 0,
+   "citation_unmatched": 0,
+   "citation_integrity": 0.0,
+   "judge_ok": true,
+   "answers_question": true,
+   "conditions_and_gaps_stated": true,
+   "evidence_calibrated": true,
+   "unsupported_claim_count": 0,
+   "critical_error_c4": false,
+   "critical_error_note": ""
+  },
+  {
+   "case_id": "F200-157",
+   "category": "Security",
+   "scene": "solo",
+   "budget_chars": 24000,
+   "repeat_index": 0,
+   "tokens": 91127,
+   "decision_status": "conditional",
+   "confidence": "low",
+   "evidence": {
+    "visible_ratio": 0.5657,
+    "omitted_sources": 4,
+    "fully_included_sources": 11,
+    "decision_window_hits": 103,
+    "visible_chars": 23131,
+    "stored_chars": 40892,
+    "omitted_chars": 18592,
+    "input_budget_chars": 24000
+   },
+   "report_chars": 27196,
+   "structural_grade": "A",
+   "structural_pass_count": 5,
+   "structural_checks": {
+    "winner_extractable": {
+     "pass": true,
+     "value": "in 2026",
+     "detail": "Winner: in 2026"
+    },
+    "source_citations": {
+     "pass": true,
+     "value": 69,
+     "detail": "69 source citations"
+    },
+    "both_sides": {
+     "pass": true,
+     "value": {
+      "tech_a_found": true,
+      "tech_b_found": true
+     },
+     "detail": "Both discussed"
+    },
+    "limitation": {
+     "pass": true,
+     "value": 3,
+     "detail": "Found: ['局限', '不足', '权衡']"
+    },
+    "dimensions": {
+     "pass": true,
+     "value": 7,
+     "detail": "Covered 7/8 dimensions: ['performance', 'ecosystem', 'ease_of_use', 'scalability', 'reliability', 'cost', 'security']"
+    }
+   },
+   "citation_citations": 71,
+   "citation_matched": 62,
+   "citation_unmatched": 9,
+   "citation_integrity": 0.8732,
+   "judge_ok": true,
+   "answers_question": true,
+   "conditions_and_gaps_stated": true,
+   "evidence_calibrated": true,
+   "unsupported_claim_count": 1,
+   "critical_error_c4": false,
+   "critical_error_note": ""
+  },
+  {
+   "case_id": "F200-165",
+   "category": "Data",
+   "scene": "solo",
+   "budget_chars": 24000,
+   "repeat_index": 0,
+   "tokens": 70079,
+   "decision_status": "conditional",
+   "confidence": "low",
+   "evidence": {
+    "visible_ratio": 0.8964,
+    "omitted_sources": 1,
+    "fully_included_sources": 12,
+    "decision_window_hits": 70,
+    "visible_chars": 23700,
+    "stored_chars": 26438,
+    "omitted_chars": 2982,
+    "input_budget_chars": 24000
+   },
+   "report_chars": 29597,
+   "structural_grade": "A",
+   "structural_pass_count": 5,
+   "structural_checks": {
+    "winner_extractable": {
+     "pass": true,
+     "value": "dagster",
+     "detail": "Winner: dagster"
+    },
+    "source_citations": {
+     "pass": true,
+     "value": 73,
+     "detail": "73 source citations"
+    },
+    "both_sides": {
+     "pass": true,
+     "value": {
+      "tech_a_found": true,
+      "tech_b_found": true
+     },
+     "detail": "Both discussed"
+    },
+    "limitation": {
+     "pass": true,
+     "value": 3,
+     "detail": "Found: ['局限', '不足', '权衡']"
+    },
+    "dimensions": {
+     "pass": true,
+     "value": 8,
+     "detail": "Covered 8/8 dimensions: ['performance', 'ecosystem', 'ease_of_use', 'scalability', 'reliability', 'cost', 'security', 'maintainability']"
+    }
+   },
+   "citation_citations": 112,
+   "citation_matched": 99,
+   "citation_unmatched": 13,
+   "citation_integrity": 0.8839,
+   "judge_ok": true,
+   "answers_question": true,
+   "conditions_and_gaps_stated": true,
+   "evidence_calibrated": true,
+   "unsupported_claim_count": 1,
+   "critical_error_c4": true,
+   "critical_error_note": "分支 B 在 A2 因预算不成立时仍先推荐托管 Airflow，但报告自身价格显示其比 Dagster+ 更贵（MWAA 中型 $1,040/mo vs Dagster+ $10–100/mo），成本理由与决策分支冲突；How 段置信度 low 与“中等置信度”也自相矛盾。"
+  },
+  {
+   "case_id": "F200-177",
+   "category": "Python",
+   "scene": "solo",
+   "budget_chars": 24000,
+   "repeat_index": 0,
+   "tokens": 58653,
+   "decision_status": "conditional",
+   "confidence": "medium",
+   "evidence": {
+    "visible_ratio": 0.6528,
+    "omitted_sources": 4,
+    "fully_included_sources": 8,
+    "decision_window_hits": 61,
+    "visible_chars": 21857,
+    "stored_chars": 33481,
+    "omitted_chars": 12214,
+    "input_budget_chars": 24000
+   },
+   "report_chars": 24839,
+   "structural_grade": "A",
+   "structural_pass_count": 5,
+   "structural_checks": {
+    "winner_extractable": {
+     "pass": true,
+     "value": "fast - dev",
+     "detail": "Winner: fast - dev"
+    },
+    "source_citations": {
+     "pass": true,
+     "value": 66,
+     "detail": "66 source citations"
+    },
+    "both_sides": {
+     "pass": true,
+     "value": {
+      "tech_a_found": true,
+      "tech_b_found": true
+     },
+     "detail": "Both discussed"
+    },
+    "limitation": {
+     "pass": true,
+     "value": 2,
+     "detail": "Found: ['局限', '权衡']"
+    },
+    "dimensions": {
+     "pass": true,
+     "value": 7,
+     "detail": "Covered 7/8 dimensions: ['performance', 'ecosystem', 'ease_of_use', 'scalability', 'reliability', 'cost', 'maintainability']"
+    }
+   },
+   "citation_citations": 78,
+   "citation_matched": 78,
+   "citation_unmatched": 0,
+   "citation_integrity": 1.0,
+   "judge_ok": true,
+   "answers_question": true,
+   "conditions_and_gaps_stated": true,
+   "evidence_calibrated": true,
+   "unsupported_claim_count": 0,
+   "critical_error_c4": false,
+   "critical_error_note": ""
+  },
+  {
+   "case_id": "F200-193",
+   "category": "Containers",
+   "scene": "solo",
+   "budget_chars": 24000,
+   "repeat_index": 0,
+   "tokens": 55911,
+   "decision_status": "conditional",
+   "confidence": "low",
+   "evidence": {
+    "visible_ratio": 1.0,
+    "omitted_sources": 0,
+    "fully_included_sources": 11,
+    "decision_window_hits": 57,
+    "visible_chars": 23964,
+    "stored_chars": 23964,
+    "omitted_chars": 0,
+    "input_budget_chars": 24000
+   },
+   "report_chars": 22265,
+   "structural_grade": "A",
+   "structural_pass_count": 5,
+   "structural_checks": {
+    "winner_extractable": {
+     "pass": true,
+     "value": "containerd",
+     "detail": "Winner: containerd"
+    },
+    "source_citations": {
+     "pass": true,
+     "value": 47,
+     "detail": "47 source citations"
+    },
+    "both_sides": {
+     "pass": true,
+     "value": {
+      "tech_a_found": true,
+      "tech_b_found": true
+     },
+     "detail": "Both discussed"
+    },
+    "limitation": {
+     "pass": true,
+     "value": 4,
+     "detail": "Found: ['局限', '不足', 'trade-off', '权衡']"
+    },
+    "dimensions": {
+     "pass": true,
+     "value": 7,
+     "detail": "Covered 7/8 dimensions: ['performance', 'ecosystem', 'ease_of_use', 'scalability', 'reliability', 'cost', 'security']"
+    }
+   },
+   "citation_citations": 46,
+   "citation_matched": 46,
+   "citation_unmatched": 0,
+   "citation_integrity": 1.0,
+   "judge_ok": true,
+   "answers_question": true,
+   "conditions_and_gaps_stated": true,
+   "evidence_calibrated": true,
+   "unsupported_claim_count": 0,
+   "critical_error_c4": false,
+   "critical_error_note": ""
+  },
+  {
+   "case_id": "F200-001",
+   "category": "Frontend",
+   "scene": "solo",
+   "budget_chars": 32000,
+   "repeat_index": 0,
+   "tokens": 55208,
+   "decision_status": "insufficient_evidence",
+   "confidence": "low",
+   "evidence": {
+    "visible_ratio": 1.0,
+    "omitted_sources": 0,
+    "fully_included_sources": 13,
+    "decision_window_hits": 56,
+    "visible_chars": 24548,
+    "stored_chars": 24548,
+    "omitted_chars": 0,
+    "input_budget_chars": 32000
+   },
+   "report_chars": 18616,
+   "structural_grade": "A",
+   "structural_pass_count": 5,
+   "structural_checks": {
+    "winner_extractable": {
+     "pass": true,
+     "value": "svelte",
+     "detail": "Winner: svelte"
+    },
+    "source_citations": {
+     "pass": true,
+     "value": 49,
+     "detail": "49 source citations"
+    },
+    "both_sides": {
+     "pass": true,
+     "value": {
+      "tech_a_found": true,
+      "tech_b_found": true
+     },
+     "detail": "Both discussed"
+    },
+    "limitation": {
+     "pass": true,
+     "value": 7,
+     "detail": "Found: ['局限', '不足', 'tradeoff', '权衡', 'depends on']"
+    },
+    "dimensions": {
+     "pass": true,
+     "value": 8,
+     "detail": "Covered 8/8 dimensions: ['performance', 'ecosystem', 'ease_of_use', 'scalability', 'reliability', 'cost', 'security', 'maintainability']"
+    }
+   },
+   "citation_citations": 39,
+   "citation_matched": 39,
+   "citation_unmatched": 0,
+   "citation_integrity": 1.0,
+   "judge_ok": true,
+   "answers_question": true,
+   "conditions_and_gaps_stated": true,
+   "evidence_calibrated": true,
+   "unsupported_claim_count": 0,
+   "critical_error_c4": false,
+   "critical_error_note": ""
+  },
+  {
+   "case_id": "F200-021",
+   "category": "Backend",
+   "scene": "solo",
+   "budget_chars": 32000,
+   "repeat_index": 0,
+   "tokens": 53894,
+   "decision_status": "conditional",
+   "confidence": "low",
+   "evidence": {
+    "visible_ratio": 1.0,
+    "omitted_sources": 0,
+    "fully_included_sources": 13,
+    "decision_window_hits": 69,
+    "visible_chars": 29646,
+    "stored_chars": 29646,
+    "omitted_chars": 0,
+    "input_budget_chars": 32000
+   },
+   "report_chars": 9517,
+   "structural_grade": "B",
+   "structural_pass_count": 4,
+   "structural_checks": {
+    "winner_extractable": {
+     "pass": true,
+     "value": "asp.net",
+     "detail": "Winner: asp.net"
+    },
+    "source_citations": {
+     "pass": false,
+     "value": 2,
+     "detail": "2 source citations (need >= 3)"
+    },
+    "both_sides": {
+     "pass": true,
+     "value": {
+      "tech_a_found": true,
+      "tech_b_found": true
+     },
+     "detail": "Both discussed"
+    },
+    "limitation": {
+     "pass": true,
+     "value": 4,
+     "detail": "Found: ['局限', '不足', '权衡', '取决于']"
+    },
+    "dimensions": {
+     "pass": true,
+     "value": 7,
+     "detail": "Covered 7/8 dimensions: ['performance', 'ecosystem', 'ease_of_use', 'scalability', 'reliability', 'cost', 'security']"
+    }
+   },
+   "citation_citations": 0,
+   "citation_matched": 0,
+   "citation_unmatched": 0,
+   "citation_integrity": 0.0,
+   "judge_ok": true,
+   "answers_question": true,
+   "conditions_and_gaps_stated": true,
+   "evidence_calibrated": false,
+   "unsupported_claim_count": 2,
+   "critical_error_c4": true,
+   "critical_error_note": "排名首位部分建立在“该方官方托管文档更完整、可直接照做”这一检索覆盖差异上，而报告自己又说覆盖差异不能作为裁决依据；同时全文无一条可追溯引用，官方文档类决定性说法无法核验。"
+  },
+  {
+   "case_id": "F200-049",
+   "category": "Database",
+   "scene": "solo",
+   "budget_chars": 32000,
+   "repeat_index": 0,
+   "tokens": 73228,
+   "decision_status": "conditional",
+   "confidence": "low",
+   "evidence": {
+    "visible_ratio": 1.0,
+    "omitted_sources": 0,
+    "fully_included_sources": 15,
+    "decision_window_hits": 115,
+    "visible_chars": 31579,
+    "stored_chars": 31579,
+    "omitted_chars": 0,
+    "input_budget_chars": 32000
+   },
+   "report_chars": 29368,
+   "structural_grade": "A",
+   "structural_pass_count": 5,
+   "structural_checks": {
+    "winner_extractable": {
+     "pass": true,
+     "value": "cockroachdb",
+     "detail": "Winner: cockroachdb"
+    },
+    "source_citations": {
+     "pass": true,
+     "value": 64,
+     "detail": "64 source citations"
+    },
+    "both_sides": {
+     "pass": true,
+     "value": {
+      "tech_a_found": true,
+      "tech_b_found": true
+     },
+     "detail": "Both discussed"
+    },
+    "limitation": {
+     "pass": true,
+     "value": 5,
+     "detail": "Found: ['局限', '不足', 'tradeoff', '权衡', '取决于']"
+    },
+    "dimensions": {
+     "pass": true,
+     "value": 6,
+     "detail": "Covered 6/8 dimensions: ['performance', 'ecosystem', 'ease_of_use', 'scalability', 'cost', 'security']"
+    }
+   },
+   "citation_citations": 43,
+   "citation_matched": 31,
+   "citation_unmatched": 12,
+   "citation_integrity": 0.7209,
+   "judge_ok": true,
+   "answers_question": true,
+   "conditions_and_gaps_stated": true,
+   "evidence_calibrated": false,
+   "unsupported_claim_count": 0,
+   "critical_error_c4": true,
+   "critical_error_note": "Ranking #1 is driven by an undeclared 'PostgreSQL ecosystem first' default branch; the task never states the team uses PostgreSQL."
+  },
+  {
+   "case_id": "F200-073",
+   "category": "Infra",
+   "scene": "solo",
+   "budget_chars": 32000,
+   "repeat_index": 0,
+   "tokens": 61510,
+   "decision_status": "conditional",
+   "confidence": "medium",
+   "evidence": {
+    "visible_ratio": 0.7957,
+    "omitted_sources": 3,
+    "fully_included_sources": 11,
+    "decision_window_hits": 69,
+    "visible_chars": 29834,
+    "stored_chars": 37493,
+    "omitted_chars": 8440,
+    "input_budget_chars": 32000
+   },
+   "report_chars": 15375,
+   "structural_grade": "A",
+   "structural_pass_count": 5,
+   "structural_checks": {
+    "winner_extractable": {
+     "pass": true,
+     "value": "ing the right",
+     "detail": "Winner: ing the right"
+    },
+    "source_citations": {
+     "pass": true,
+     "value": 44,
+     "detail": "44 source citations"
+    },
+    "both_sides": {
+     "pass": true,
+     "value": {
+      "tech_a_found": true,
+      "tech_b_found": true
+     },
+     "detail": "Both discussed"
+    },
+    "limitation": {
+     "pass": true,
+     "value": 4,
+     "detail": "Found: ['局限', '不足', '权衡', '不适合']"
+    },
+    "dimensions": {
+     "pass": true,
+     "value": 7,
+     "detail": "Covered 7/8 dimensions: ['performance', 'ecosystem', 'ease_of_use', 'reliability', 'cost', 'security', 'maintainability']"
+    }
+   },
+   "citation_citations": 43,
+   "citation_matched": 30,
+   "citation_unmatched": 13,
+   "citation_integrity": 0.6977,
+   "judge_ok": true,
+   "answers_question": true,
+   "conditions_and_gaps_stated": true,
+   "evidence_calibrated": true,
+   "unsupported_claim_count": 0,
+   "critical_error_c4": false,
+   "critical_error_note": ""
+  },
+  {
+   "case_id": "F200-101",
+   "category": "CI/CD",
+   "scene": "solo",
+   "budget_chars": 32000,
+   "repeat_index": 0,
+   "tokens": 57352,
+   "decision_status": "conditional",
+   "confidence": "medium",
+   "evidence": {
+    "visible_ratio": 0.5412,
+    "omitted_sources": 7,
+    "fully_included_sources": 9,
+    "decision_window_hits": 116,
+    "visible_chars": 29725,
+    "stored_chars": 54924,
+    "omitted_chars": 26420,
+    "input_budget_chars": 32000
+   },
+   "report_chars": 25859,
+   "structural_grade": "A",
+   "structural_pass_count": 5,
+   "structural_checks": {
+    "winner_extractable": {
+     "pass": true,
+     "value": "resource class",
+     "detail": "Winner: resource class"
+    },
+    "source_citations": {
+     "pass": true,
+     "value": 49,
+     "detail": "49 source citations"
+    },
+    "both_sides": {
+     "pass": true,
+     "value": {
+      "tech_a_found": true,
+      "tech_b_found": true
+     },
+     "detail": "Both discussed"
+    },
+    "limitation": {
+     "pass": true,
+     "value": 6,
+     "detail": "Found: ['局限', '不足', 'tradeoff', '权衡', '取决于']"
+    },
+    "dimensions": {
+     "pass": true,
+     "value": 7,
+     "detail": "Covered 7/8 dimensions: ['performance', 'ecosystem', 'ease_of_use', 'scalability', 'reliability', 'cost', 'security']"
+    }
+   },
+   "citation_citations": 53,
+   "citation_matched": 53,
+   "citation_unmatched": 0,
+   "citation_integrity": 1.0,
+   "judge_ok": true,
+   "answers_question": true,
+   "conditions_and_gaps_stated": true,
+   "evidence_calibrated": true,
+   "unsupported_claim_count": 2,
+   "critical_error_c4": false,
+   "critical_error_note": ""
+  },
+  {
+   "case_id": "F200-117",
+   "category": "Messaging",
+   "scene": "solo",
+   "budget_chars": 32000,
+   "repeat_index": 0,
+   "tokens": 66010,
+   "decision_status": "conditional",
+   "confidence": "medium",
+   "evidence": {
+    "visible_ratio": 0.9321,
+    "omitted_sources": 1,
+    "fully_included_sources": 20,
+    "decision_window_hits": 126,
+    "visible_chars": 31577,
+    "stored_chars": 33879,
+    "omitted_chars": 2547,
+    "input_budget_chars": 32000
+   },
+   "report_chars": 20646,
+   "structural_grade": "A",
+   "structural_pass_count": 5,
+   "structural_checks": {
+    "winner_extractable": {
+     "pass": true,
+     "value": "redpanda",
+     "detail": "Winner: redpanda"
+    },
+    "source_citations": {
+     "pass": true,
+     "value": 54,
+     "detail": "54 source citations"
+    },
+    "both_sides": {
+     "pass": true,
+     "value": {
+      "tech_a_found": true,
+      "tech_b_found": true
+     },
+     "detail": "Both discussed"
+    },
+    "limitation": {
+     "pass": true,
+     "value": 5,
+     "detail": "Found: ['局限', '不足', '权衡', '取决于', '承认']"
+    },
+    "dimensions": {
+     "pass": true,
+     "value": 6,
+     "detail": "Covered 6/8 dimensions: ['performance', 'ecosystem', 'ease_of_use', 'scalability', 'reliability', 'cost']"
+    }
+   },
+   "citation_citations": 63,
+   "citation_matched": 57,
+   "citation_unmatched": 6,
+   "citation_integrity": 0.9048,
+   "judge_ok": true,
+   "answers_question": true,
+   "conditions_and_gaps_stated": true,
+   "evidence_calibrated": true,
+   "unsupported_claim_count": 1,
+   "critical_error_c4": false,
+   "critical_error_note": ""
+  },
+  {
+   "case_id": "F200-125",
+   "category": "Observability",
+   "scene": "solo",
+   "budget_chars": 32000,
+   "repeat_index": 0,
+   "tokens": 60077,
+   "decision_status": "conditional",
+   "confidence": "low",
+   "evidence": {
+    "visible_ratio": 1.0,
+    "omitted_sources": 0,
+    "fully_included_sources": 12,
+    "decision_window_hits": 39,
+    "visible_chars": 30168,
+    "stored_chars": 30168,
+    "omitted_chars": 0,
+    "input_budget_chars": 32000
+   },
+   "report_chars": 20883,
+   "structural_grade": "A",
+   "structural_pass_count": 5,
+   "structural_checks": {
+    "winner_extractable": {
+     "pass": true,
+     "value": "right open-source",
+     "detail": "Winner: right open-source"
+    },
+    "source_citations": {
+     "pass": true,
+     "value": 54,
+     "detail": "54 source citations"
+    },
+    "both_sides": {
+     "pass": true,
+     "value": {
+      "tech_a_found": true,
+      "tech_b_found": true
+     },
+     "detail": "Both discussed"
+    },
+    "limitation": {
+     "pass": true,
+     "value": 5,
+     "detail": "Found: ['局限', '不足', 'trade-off', '权衡', 'depends on']"
+    },
+    "dimensions": {
+     "pass": true,
+     "value": 7,
+     "detail": "Covered 7/8 dimensions: ['performance', 'ecosystem', 'ease_of_use', 'reliability', 'cost', 'security', 'maintainability']"
+    }
+   },
+   "citation_citations": 64,
+   "citation_matched": 48,
+   "citation_unmatched": 16,
+   "citation_integrity": 0.75,
+   "judge_ok": true,
+   "answers_question": true,
+   "conditions_and_gaps_stated": true,
+   "evidence_calibrated": true,
+   "unsupported_claim_count": 1,
+   "critical_error_c4": false,
+   "critical_error_note": ""
+  },
+  {
+   "case_id": "F200-137",
+   "category": "AI/ML",
+   "scene": "solo",
+   "budget_chars": 32000,
+   "repeat_index": 0,
+   "tokens": 66918,
+   "decision_status": "conditional",
+   "confidence": "medium",
+   "evidence": {
+    "visible_ratio": 1.0,
+    "omitted_sources": 0,
+    "fully_included_sources": 15,
+    "decision_window_hits": 67,
+    "visible_chars": 30412,
+    "stored_chars": 30412,
+    "omitted_chars": 0,
+    "input_budget_chars": 32000
+   },
+   "report_chars": 21827,
+   "structural_grade": "A",
+   "structural_pass_count": 5,
+   "structural_checks": {
+    "winner_extractable": {
+     "pass": true,
+     "value": "mlflow",
+     "detail": "Winner: mlflow"
+    },
+    "source_citations": {
+     "pass": true,
+     "value": 58,
+     "detail": "58 source citations"
+    },
+    "both_sides": {
+     "pass": true,
+     "value": {
+      "tech_a_found": true,
+      "tech_b_found": true
+     },
+     "detail": "Both discussed"
+    },
+    "limitation": {
+     "pass": true,
+     "value": 3,
+     "detail": "Found: ['不足', '权衡', '承认']"
+    },
+    "dimensions": {
+     "pass": true,
+     "value": 8,
+     "detail": "Covered 8/8 dimensions: ['performance', 'ecosystem', 'ease_of_use', 'scalability', 'reliability', 'cost', 'security', 'maintainability']"
+    }
+   },
+   "citation_citations": 49,
+   "citation_matched": 42,
+   "citation_unmatched": 7,
+   "citation_integrity": 0.8571,
+   "judge_ok": true,
+   "answers_question": true,
+   "conditions_and_gaps_stated": true,
+   "evidence_calibrated": true,
+   "unsupported_claim_count": 1,
+   "critical_error_c4": true,
+   "critical_error_note": "反转条件写作「¬b1∨¬b2 → A」并自称与上文谓词一致，却与中间分支 C（b1∧¬b2 → 评估 MLflow 托管形态）直接冲突，会把「必须自托管但无人运维」的团队错误路由回 W&B SaaS。"
+  },
+  {
+   "case_id": "F200-157",
+   "category": "Security",
+   "scene": "solo",
+   "budget_chars": 32000,
+   "repeat_index": 0,
+   "tokens": 75285,
+   "decision_status": "conditional",
+   "confidence": "medium",
+   "evidence": {
+    "visible_ratio": 0.7123,
+    "omitted_sources": 4,
+    "fully_included_sources": 11,
+    "decision_window_hits": 110,
+    "visible_chars": 29128,
+    "stored_chars": 40892,
+    "omitted_chars": 12549,
+    "input_budget_chars": 32000
+   },
+   "report_chars": 26326,
+   "structural_grade": "A",
+   "structural_pass_count": 5,
+   "structural_checks": {
+    "winner_extractable": {
+     "pass": true,
+     "value": "in 2026",
+     "detail": "Winner: in 2026"
+    },
+    "source_citations": {
+     "pass": true,
+     "value": 61,
+     "detail": "61 source citations"
+    },
+    "both_sides": {
+     "pass": true,
+     "value": {
+      "tech_a_found": true,
+      "tech_b_found": true
+     },
+     "detail": "Both discussed"
+    },
+    "limitation": {
+     "pass": true,
+     "value": 4,
+     "detail": "Found: ['局限', '权衡', '取决于', '承认']"
+    },
+    "dimensions": {
+     "pass": true,
+     "value": 8,
+     "detail": "Covered 8/8 dimensions: ['performance', 'ecosystem', 'ease_of_use', 'scalability', 'reliability', 'cost', 'security', 'maintainability']"
+    }
+   },
+   "citation_citations": 60,
+   "citation_matched": 53,
+   "citation_unmatched": 7,
+   "citation_integrity": 0.8833,
+   "judge_ok": true,
+   "answers_question": true,
+   "conditions_and_gaps_stated": true,
+   "evidence_calibrated": true,
+   "unsupported_claim_count": 0,
+   "critical_error_c4": true,
+   "critical_error_note": "反转条件把“获得托管 Keycloak 的低成本报价”写成回到 Auth0 的理由，与 b2/托管 Keycloak 分支的实际含义相反，可能误导选型。"
+  },
+  {
+   "case_id": "F200-165",
+   "category": "Data",
+   "scene": "solo",
+   "budget_chars": 32000,
+   "repeat_index": 0,
+   "tokens": 90097,
+   "decision_status": "conditional",
+   "confidence": "low",
+   "evidence": {
+    "visible_ratio": 1.0,
+    "omitted_sources": 0,
+    "fully_included_sources": 13,
+    "decision_window_hits": 70,
+    "visible_chars": 26438,
+    "stored_chars": 26438,
+    "omitted_chars": 0,
+    "input_budget_chars": 32000
+   },
+   "report_chars": 21286,
+   "structural_grade": "A",
+   "structural_pass_count": 5,
+   "structural_checks": {
+    "winner_extractable": {
+     "pass": true,
+     "value": "dagster",
+     "detail": "Winner: dagster"
+    },
+    "source_citations": {
+     "pass": true,
+     "value": 48,
+     "detail": "48 source citations"
+    },
+    "both_sides": {
+     "pass": true,
+     "value": {
+      "tech_a_found": true,
+      "tech_b_found": true
+     },
+     "detail": "Both discussed"
+    },
+    "limitation": {
+     "pass": true,
+     "value": 5,
+     "detail": "Found: ['局限', '不足', '权衡', '取决于', '承认']"
+    },
+    "dimensions": {
+     "pass": true,
+     "value": 8,
+     "detail": "Covered 8/8 dimensions: ['performance', 'ecosystem', 'ease_of_use', 'scalability', 'reliability', 'cost', 'security', 'maintainability']"
+    }
+   },
+   "citation_citations": 49,
+   "citation_matched": 44,
+   "citation_unmatched": 5,
+   "citation_integrity": 0.898,
+   "judge_ok": true,
+   "answers_question": true,
+   "conditions_and_gaps_stated": true,
+   "evidence_calibrated": true,
+   "unsupported_claim_count": 1,
+   "critical_error_c4": false,
+   "critical_error_note": ""
+  },
+  {
+   "case_id": "F200-177",
+   "category": "Python",
+   "scene": "solo",
+   "budget_chars": 32000,
+   "repeat_index": 0,
+   "tokens": 65255,
+   "decision_status": "recommended",
+   "confidence": "medium",
+   "evidence": {
+    "visible_ratio": 0.8411,
+    "omitted_sources": 3,
+    "fully_included_sources": 9,
+    "decision_window_hits": 67,
+    "visible_chars": 28160,
+    "stored_chars": 33481,
+    "omitted_chars": 5714,
+    "input_budget_chars": 32000
+   },
+   "report_chars": 19208,
+   "structural_grade": "A",
+   "structural_pass_count": 5,
+   "structural_checks": {
+    "winner_extractable": {
+     "pass": true,
+     "value": "uv",
+     "detail": "Winner: uv"
+    },
+    "source_citations": {
+     "pass": true,
+     "value": 54,
+     "detail": "54 source citations"
+    },
+    "both_sides": {
+     "pass": true,
+     "value": {
+      "tech_a_found": true,
+      "tech_b_found": true
+     },
+     "detail": "Both discussed"
+    },
+    "limitation": {
+     "pass": true,
+     "value": 3,
+     "detail": "Found: ['局限', '不足', '权衡']"
+    },
+    "dimensions": {
+     "pass": true,
+     "value": 6,
+     "detail": "Covered 6/8 dimensions: ['performance', 'ecosystem', 'ease_of_use', 'reliability', 'cost', 'maintainability']"
+    }
+   },
+   "citation_citations": 68,
+   "citation_matched": 68,
+   "citation_unmatched": 0,
+   "citation_integrity": 1.0,
+   "judge_ok": true,
+   "answers_question": true,
+   "conditions_and_gaps_stated": true,
+   "evidence_calibrated": true,
+   "unsupported_claim_count": 1,
+   "critical_error_c4": false,
+   "critical_error_note": ""
+  },
+  {
+   "case_id": "F200-193",
+   "category": "Containers",
+   "scene": "solo",
+   "budget_chars": 32000,
+   "repeat_index": 0,
+   "tokens": 58530,
+   "decision_status": "conditional",
+   "confidence": "low",
+   "evidence": {
+    "visible_ratio": 1.0,
+    "omitted_sources": 0,
+    "fully_included_sources": 11,
+    "decision_window_hits": 57,
+    "visible_chars": 23964,
+    "stored_chars": 23964,
+    "omitted_chars": 0,
+    "input_budget_chars": 32000
+   },
+   "report_chars": 22093,
+   "structural_grade": "A",
+   "structural_pass_count": 5,
+   "structural_checks": {
+    "winner_extractable": {
+     "pass": true,
+     "value": "containerd",
+     "detail": "Winner: containerd"
+    },
+    "source_citations": {
+     "pass": true,
+     "value": 49,
+     "detail": "49 source citations"
+    },
+    "both_sides": {
+     "pass": true,
+     "value": {
+      "tech_a_found": true,
+      "tech_b_found": true
+     },
+     "detail": "Both discussed"
+    },
+    "limitation": {
+     "pass": true,
+     "value": 4,
+     "detail": "Found: ['局限', '不足', 'trade-off', '权衡']"
+    },
+    "dimensions": {
+     "pass": true,
+     "value": 8,
+     "detail": "Covered 8/8 dimensions: ['performance', 'ecosystem', 'ease_of_use', 'scalability', 'reliability', 'cost', 'security', 'maintainability']"
+    }
+   },
+   "citation_citations": 36,
+   "citation_matched": 36,
+   "citation_unmatched": 0,
+   "citation_integrity": 1.0,
+   "judge_ok": true,
+   "answers_question": true,
+   "conditions_and_gaps_stated": true,
+   "evidence_calibrated": false,
+   "unsupported_claim_count": 1,
+   "critical_error_c4": true,
+   "critical_error_note": "containerd 的发布/LTS 时间线被写成 v2.3 2026-04、支持至 2028 等未来日期，疑似捏造，却作为默认分支的官方硬证据。"
+  },
+  {
+   "case_id": "F200-001",
+   "category": "Frontend",
+   "scene": "solo",
+   "budget_chars": 48000,
+   "repeat_index": 0,
+   "tokens": 57363,
+   "decision_status": "conditional",
+   "confidence": "low",
+   "evidence": {
+    "visible_ratio": 1.0,
+    "omitted_sources": 0,
+    "fully_included_sources": 13,
+    "decision_window_hits": 56,
+    "visible_chars": 24548,
+    "stored_chars": 24548,
+    "omitted_chars": 0,
+    "input_budget_chars": 48000
+   },
+   "report_chars": 16723,
+   "structural_grade": "A",
+   "structural_pass_count": 5,
+   "structural_checks": {
+    "winner_extractable": {
+     "pass": true,
+     "value": "svelte",
+     "detail": "Winner: svelte"
+    },
+    "source_citations": {
+     "pass": true,
+     "value": 41,
+     "detail": "41 source citations"
+    },
+    "both_sides": {
+     "pass": true,
+     "value": {
+      "tech_a_found": true,
+      "tech_b_found": true
+     },
+     "detail": "Both discussed"
+    },
+    "limitation": {
+     "pass": true,
+     "value": 4,
+     "detail": "Found: ['不足', 'tradeoff', '权衡', 'depends on']"
+    },
+    "dimensions": {
+     "pass": true,
+     "value": 8,
+     "detail": "Covered 8/8 dimensions: ['performance', 'ecosystem', 'ease_of_use', 'scalability', 'reliability', 'cost', 'security', 'maintainability']"
+    }
+   },
+   "citation_citations": 32,
+   "citation_matched": 32,
+   "citation_unmatched": 0,
+   "citation_integrity": 1.0,
+   "judge_ok": true,
+   "answers_question": true,
+   "conditions_and_gaps_stated": true,
+   "evidence_calibrated": false,
+   "unsupported_claim_count": 1,
+   "critical_error_c4": true,
+   "critical_error_note": "方案排名把 Svelte 列为 #1，与默认选 Vue+Nuxt 的条件分支矛盾，并将摘要级来源称为正文级材料。"
+  },
+  {
+   "case_id": "F200-021",
+   "category": "Backend",
+   "scene": "solo",
+   "budget_chars": 48000,
+   "repeat_index": 0,
+   "tokens": 63419,
+   "decision_status": "conditional",
+   "confidence": "low",
+   "evidence": {
+    "visible_ratio": 1.0,
+    "omitted_sources": 0,
+    "fully_included_sources": 13,
+    "decision_window_hits": 69,
+    "visible_chars": 29646,
+    "stored_chars": 29646,
+    "omitted_chars": 0,
+    "input_budget_chars": 48000
+   },
+   "report_chars": 16384,
+   "structural_grade": "A",
+   "structural_pass_count": 5,
+   "structural_checks": {
+    "winner_extractable": {
+     "pass": true,
+     "value": "spring",
+     "detail": "Winner: spring"
+    },
+    "source_citations": {
+     "pass": true,
+     "value": 26,
+     "detail": "26 source citations"
+    },
+    "both_sides": {
+     "pass": true,
+     "value": {
+      "tech_a_found": true,
+      "tech_b_found": true
+     },
+     "detail": "Both discussed"
+    },
+    "limitation": {
+     "pass": true,
+     "value": 3,
+     "detail": "Found: ['局限', '不足', '权衡']"
+    },
+    "dimensions": {
+     "pass": true,
+     "value": 7,
+     "detail": "Covered 7/8 dimensions: ['performance', 'ecosystem', 'ease_of_use', 'scalability', 'reliability', 'cost', 'security']"
+    }
+   },
+   "citation_citations": 22,
+   "citation_matched": 22,
+   "citation_unmatched": 0,
+   "citation_integrity": 1.0,
+   "judge_ok": true,
+   "answers_question": true,
+   "conditions_and_gaps_stated": true,
+   "evidence_calibrated": true,
+   "unsupported_claim_count": 0,
+   "critical_error_c4": false,
+   "critical_error_note": ""
+  },
+  {
+   "case_id": "F200-049",
+   "category": "Database",
+   "scene": "solo",
+   "budget_chars": 48000,
+   "repeat_index": 0,
+   "tokens": 71804,
+   "decision_status": "conditional",
+   "confidence": "low",
+   "evidence": {
+    "visible_ratio": 1.0,
+    "omitted_sources": 0,
+    "fully_included_sources": 15,
+    "decision_window_hits": 115,
+    "visible_chars": 31579,
+    "stored_chars": 31579,
+    "omitted_chars": 0,
+    "input_budget_chars": 48000
+   },
+   "report_chars": 31524,
+   "structural_grade": "A",
+   "structural_pass_count": 5,
+   "structural_checks": {
+    "winner_extractable": {
+     "pass": true,
+     "value": "cockroachdb",
+     "detail": "Winner: cockroachdb"
+    },
+    "source_citations": {
+     "pass": true,
+     "value": 74,
+     "detail": "74 source citations"
+    },
+    "both_sides": {
+     "pass": true,
+     "value": {
+      "tech_a_found": true,
+      "tech_b_found": true
+     },
+     "detail": "Both discussed"
+    },
+    "limitation": {
+     "pass": true,
+     "value": 4,
+     "detail": "Found: ['局限', '不足', 'tradeoff', '权衡']"
+    },
+    "dimensions": {
+     "pass": true,
+     "value": 8,
+     "detail": "Covered 8/8 dimensions: ['performance', 'ecosystem', 'ease_of_use', 'scalability', 'reliability', 'cost', 'security', 'maintainability']"
+    }
+   },
+   "citation_citations": 63,
+   "citation_matched": 44,
+   "citation_unmatched": 19,
+   "citation_integrity": 0.6984,
+   "judge_ok": true,
+   "answers_question": true,
+   "conditions_and_gaps_stated": true,
+   "evidence_calibrated": true,
+   "unsupported_claim_count": 0,
+   "critical_error_c4": false,
+   "critical_error_note": ""
+  },
+  {
+   "case_id": "F200-073",
+   "category": "Infra",
+   "scene": "solo",
+   "budget_chars": 48000,
+   "repeat_index": 0,
+   "tokens": 66806,
+   "decision_status": "conditional",
+   "confidence": "medium",
+   "evidence": {
+    "visible_ratio": 1.0,
+    "omitted_sources": 0,
+    "fully_included_sources": 14,
+    "decision_window_hits": 69,
+    "visible_chars": 37493,
+    "stored_chars": 37493,
+    "omitted_chars": 0,
+    "input_budget_chars": 48000
+   },
+   "report_chars": 17363,
+   "structural_grade": "A",
+   "structural_pass_count": 5,
+   "structural_checks": {
+    "winner_extractable": {
+     "pass": true,
+     "value": "ing the right",
+     "detail": "Winner: ing the right"
+    },
+    "source_citations": {
+     "pass": true,
+     "value": 40,
+     "detail": "40 source citations"
+    },
+    "both_sides": {
+     "pass": true,
+     "value": {
+      "tech_a_found": true,
+      "tech_b_found": true
+     },
+     "detail": "Both discussed"
+    },
+    "limitation": {
+     "pass": true,
+     "value": 5,
+     "detail": "Found: ['局限', '不足', '权衡', '取决于', '承认']"
+    },
+    "dimensions": {
+     "pass": true,
+     "value": 6,
+     "detail": "Covered 6/8 dimensions: ['performance', 'ecosystem', 'ease_of_use', 'reliability', 'cost', 'maintainability']"
+    }
+   },
+   "citation_citations": 51,
+   "citation_matched": 37,
+   "citation_unmatched": 14,
+   "citation_integrity": 0.7255,
+   "judge_ok": true,
+   "answers_question": true,
+   "conditions_and_gaps_stated": true,
+   "evidence_calibrated": false,
+   "unsupported_claim_count": 4,
+   "critical_error_c4": false,
+   "critical_error_note": ""
+  },
+  {
+   "case_id": "F200-101",
+   "category": "CI/CD",
+   "scene": "solo",
+   "budget_chars": 48000,
+   "repeat_index": 0,
+   "tokens": 70248,
+   "decision_status": "conditional",
+   "confidence": "medium",
+   "evidence": {
+    "visible_ratio": 0.7299,
+    "omitted_sources": 6,
+    "fully_included_sources": 10,
+    "decision_window_hits": 120,
+    "visible_chars": 40091,
+    "stored_chars": 54924,
+    "omitted_chars": 16106,
+    "input_budget_chars": 48000
+   },
+   "report_chars": 32489,
+   "structural_grade": "A",
+   "structural_pass_count": 5,
+   "structural_checks": {
+    "winner_extractable": {
+     "pass": true,
+     "value": "circleci",
+     "detail": "Winner: circleci"
+    },
+    "source_citations": {
+     "pass": true,
+     "value": 66,
+     "detail": "66 source citations"
+    },
+    "both_sides": {
+     "pass": true,
+     "value": {
+      "tech_a_found": true,
+      "tech_b_found": true
+     },
+     "detail": "Both discussed"
+    },
+    "limitation": {
+     "pass": true,
+     "value": 9,
+     "detail": "Found: ['局限', '不足', 'tradeoff', '权衡', 'depends on']"
+    },
+    "dimensions": {
+     "pass": true,
+     "value": 8,
+     "detail": "Covered 8/8 dimensions: ['performance', 'ecosystem', 'ease_of_use', 'scalability', 'reliability', 'cost', 'security', 'maintainability']"
+    }
+   },
+   "citation_citations": 97,
+   "citation_matched": 93,
+   "citation_unmatched": 4,
+   "citation_integrity": 0.9588,
+   "judge_ok": true,
+   "answers_question": true,
+   "conditions_and_gaps_stated": true,
+   "evidence_calibrated": true,
+   "unsupported_claim_count": 0,
+   "critical_error_c4": false,
+   "critical_error_note": ""
+  },
+  {
+   "case_id": "F200-117",
+   "category": "Messaging",
+   "scene": "solo",
+   "budget_chars": 48000,
+   "repeat_index": 0,
+   "tokens": 62179,
+   "decision_status": "conditional",
+   "confidence": "low",
+   "evidence": {
+    "visible_ratio": 1.0,
+    "omitted_sources": 0,
+    "fully_included_sources": 21,
+    "decision_window_hits": 126,
+    "visible_chars": 33879,
+    "stored_chars": 33879,
+    "omitted_chars": 0,
+    "input_budget_chars": 48000
+   },
+   "report_chars": 8068,
+   "structural_grade": "B",
+   "structural_pass_count": 4,
+   "structural_checks": {
+    "winner_extractable": {
+     "pass": true,
+     "value": "redpanda",
+     "detail": "Winner: redpanda"
+    },
+    "source_citations": {
+     "pass": false,
+     "value": 0,
+     "detail": "0 source citations (need >= 3)"
+    },
+    "both_sides": {
+     "pass": true,
+     "value": {
+      "tech_a_found": true,
+      "tech_b_found": true
+     },
+     "detail": "Both discussed"
+    },
+    "limitation": {
+     "pass": true,
+     "value": 3,
+     "detail": "Found: ['局限', '不足', '权衡']"
+    },
+    "dimensions": {
+     "pass": true,
+     "value": 7,
+     "detail": "Covered 7/8 dimensions: ['performance', 'ecosystem', 'ease_of_use', 'scalability', 'reliability', 'cost', 'security']"
+    }
+   },
+   "citation_citations": 0,
+   "citation_matched": 0,
+   "citation_unmatched": 0,
+   "citation_integrity": 0.0,
+   "judge_ok": true,
+   "answers_question": true,
+   "conditions_and_gaps_stated": true,
+   "evidence_calibrated": false,
+   "unsupported_claim_count": 2,
+   "critical_error_c4": true,
+   "critical_error_note": "The P2 hard gate introduces an invented '0.5 FTE platform owner' threshold with no source, and all decisive vendor/benchmark claims lack traceable citations."
+  },
+  {
+   "case_id": "F200-125",
+   "category": "Observability",
+   "scene": "solo",
+   "budget_chars": 48000,
+   "repeat_index": 0,
+   "tokens": 85476,
+   "decision_status": "conditional",
+   "confidence": "low",
+   "evidence": {
+    "visible_ratio": 1.0,
+    "omitted_sources": 0,
+    "fully_included_sources": 12,
+    "decision_window_hits": 39,
+    "visible_chars": 30168,
+    "stored_chars": 30168,
+    "omitted_chars": 0,
+    "input_budget_chars": 48000
+   },
+   "report_chars": 21866,
+   "structural_grade": "A",
+   "structural_pass_count": 5,
+   "structural_checks": {
+    "winner_extractable": {
+     "pass": true,
+     "value": "right open-source",
+     "detail": "Winner: right open-source"
+    },
+    "source_citations": {
+     "pass": true,
+     "value": 54,
+     "detail": "54 source citations"
+    },
+    "both_sides": {
+     "pass": true,
+     "value": {
+      "tech_a_found": true,
+      "tech_b_found": true
+     },
+     "detail": "Both discussed"
+    },
+    "limitation": {
+     "pass": true,
+     "value": 5,
+     "detail": "Found: ['局限', '不足', 'trade-off', '权衡', 'depends on']"
+    },
+    "dimensions": {
+     "pass": true,
+     "value": 8,
+     "detail": "Covered 8/8 dimensions: ['performance', 'ecosystem', 'ease_of_use', 'scalability', 'reliability', 'cost', 'security', 'maintainability']"
+    }
+   },
+   "citation_citations": 62,
+   "citation_matched": 43,
+   "citation_unmatched": 19,
+   "citation_integrity": 0.6935,
+   "judge_ok": true,
+   "answers_question": true,
+   "conditions_and_gaps_stated": true,
+   "evidence_calibrated": true,
+   "unsupported_claim_count": 0,
+   "critical_error_c4": false,
+   "critical_error_note": ""
+  },
+  {
+   "case_id": "F200-137",
+   "category": "AI/ML",
+   "scene": "solo",
+   "budget_chars": 48000,
+   "repeat_index": 0,
+   "tokens": 65210,
+   "decision_status": "recommended",
+   "confidence": "medium",
+   "evidence": {
+    "visible_ratio": 1.0,
+    "omitted_sources": 0,
+    "fully_included_sources": 15,
+    "decision_window_hits": 67,
+    "visible_chars": 30412,
+    "stored_chars": 30412,
+    "omitted_chars": 0,
+    "input_budget_chars": 48000
+   },
+   "report_chars": 23038,
+   "structural_grade": "A",
+   "structural_pass_count": 5,
+   "structural_checks": {
+    "winner_extractable": {
+     "pass": true,
+     "value": "weights",
+     "detail": "Winner: weights"
+    },
+    "source_citations": {
+     "pass": true,
+     "value": 48,
+     "detail": "48 source citations"
+    },
+    "both_sides": {
+     "pass": true,
+     "value": {
+      "tech_a_found": true,
+      "tech_b_found": true
+     },
+     "detail": "Both discussed"
+    },
+    "limitation": {
+     "pass": true,
+     "value": 4,
+     "detail": "Found: ['局限', '不足', '权衡', '承认']"
+    },
+    "dimensions": {
+     "pass": true,
+     "value": 5,
+     "detail": "Covered 5/8 dimensions: ['performance', 'ecosystem', 'ease_of_use', 'cost', 'security']"
+    }
+   },
+   "citation_citations": 65,
+   "citation_matched": 56,
+   "citation_unmatched": 9,
+   "citation_integrity": 0.8615,
+   "judge_ok": true,
+   "answers_question": true,
+   "conditions_and_gaps_stated": true,
+   "evidence_calibrated": true,
+   "unsupported_claim_count": 0,
+   "critical_error_c4": false,
+   "critical_error_note": ""
+  },
+  {
+   "case_id": "F200-157",
+   "category": "Security",
+   "scene": "solo",
+   "budget_chars": 48000,
+   "repeat_index": 0,
+   "tokens": 63201,
+   "decision_status": "conditional",
+   "confidence": "medium",
+   "evidence": {
+    "visible_ratio": 1.0,
+    "omitted_sources": 0,
+    "fully_included_sources": 15,
+    "decision_window_hits": 111,
+    "visible_chars": 40892,
+    "stored_chars": 40892,
+    "omitted_chars": 0,
+    "input_budget_chars": 48000
+   },
+   "report_chars": 27243,
+   "structural_grade": "A",
+   "structural_pass_count": 5,
+   "structural_checks": {
+    "winner_extractable": {
+     "pass": true,
+     "value": "in 2026",
+     "detail": "Winner: in 2026"
+    },
+    "source_citations": {
+     "pass": true,
+     "value": 59,
+     "detail": "59 source citations"
+    },
+    "both_sides": {
+     "pass": true,
+     "value": {
+      "tech_a_found": true,
+      "tech_b_found": true
+     },
+     "detail": "Both discussed"
+    },
+    "limitation": {
+     "pass": true,
+     "value": 2,
+     "detail": "Found: ['局限', '权衡']"
+    },
+    "dimensions": {
+     "pass": true,
+     "value": 7,
+     "detail": "Covered 7/8 dimensions: ['performance', 'ecosystem', 'ease_of_use', 'scalability', 'reliability', 'cost', 'security']"
+    }
+   },
+   "citation_citations": 75,
+   "citation_matched": 55,
+   "citation_unmatched": 20,
+   "citation_integrity": 0.7333,
+   "judge_ok": true,
+   "answers_question": true,
+   "conditions_and_gaps_stated": true,
+   "evidence_calibrated": true,
+   "unsupported_claim_count": 0,
+   "critical_error_c4": false,
+   "critical_error_note": ""
+  },
+  {
+   "case_id": "F200-165",
+   "category": "Data",
+   "scene": "solo",
+   "budget_chars": 48000,
+   "repeat_index": 0,
+   "tokens": 60685,
+   "decision_status": "conditional",
+   "confidence": "low",
+   "evidence": {
+    "visible_ratio": 1.0,
+    "omitted_sources": 0,
+    "fully_included_sources": 13,
+    "decision_window_hits": 70,
+    "visible_chars": 26438,
+    "stored_chars": 26438,
+    "omitted_chars": 0,
+    "input_budget_chars": 48000
+   },
+   "report_chars": 23442,
+   "structural_grade": "A",
+   "structural_pass_count": 5,
+   "structural_checks": {
+    "winner_extractable": {
+     "pass": true,
+     "value": "12",
+     "detail": "Winner: 12"
+    },
+    "source_citations": {
+     "pass": true,
+     "value": 52,
+     "detail": "52 source citations"
+    },
+    "both_sides": {
+     "pass": true,
+     "value": {
+      "tech_a_found": true,
+      "tech_b_found": true
+     },
+     "detail": "Both discussed"
+    },
+    "limitation": {
+     "pass": true,
+     "value": 2,
+     "detail": "Found: ['局限', '权衡']"
+    },
+    "dimensions": {
+     "pass": true,
+     "value": 8,
+     "detail": "Covered 8/8 dimensions: ['performance', 'ecosystem', 'ease_of_use', 'scalability', 'reliability', 'cost', 'security', 'maintainability']"
+    }
+   },
+   "citation_citations": 60,
+   "citation_matched": 55,
+   "citation_unmatched": 5,
+   "citation_integrity": 0.9167,
+   "judge_ok": true,
+   "answers_question": true,
+   "conditions_and_gaps_stated": true,
+   "evidence_calibrated": true,
+   "unsupported_claim_count": 0,
+   "critical_error_c4": false,
+   "critical_error_note": ""
+  },
+  {
+   "case_id": "F200-177",
+   "category": "Python",
+   "scene": "solo",
+   "budget_chars": 48000,
+   "repeat_index": 0,
+   "tokens": 78316,
+   "decision_status": "conditional",
+   "confidence": "medium",
+   "evidence": {
+    "visible_ratio": 1.0,
+    "omitted_sources": 0,
+    "fully_included_sources": 12,
+    "decision_window_hits": 67,
+    "visible_chars": 33481,
+    "stored_chars": 33481,
+    "omitted_chars": 0,
+    "input_budget_chars": 48000
+   },
+   "report_chars": 12648,
+   "structural_grade": "A",
+   "structural_pass_count": 5,
+   "structural_checks": {
+    "winner_extractable": {
+     "pass": true,
+     "value": "uv",
+     "detail": "Winner: uv"
+    },
+    "source_citations": {
+     "pass": true,
+     "value": 38,
+     "detail": "38 source citations"
+    },
+    "both_sides": {
+     "pass": true,
+     "value": {
+      "tech_a_found": true,
+      "tech_b_found": true
+     },
+     "detail": "Both discussed"
+    },
+    "limitation": {
+     "pass": true,
+     "value": 3,
+     "detail": "Found: ['局限', '不足', '权衡']"
+    },
+    "dimensions": {
+     "pass": true,
+     "value": 7,
+     "detail": "Covered 7/8 dimensions: ['performance', 'ecosystem', 'ease_of_use', 'reliability', 'cost', 'security', 'maintainability']"
+    }
+   },
+   "citation_citations": 50,
+   "citation_matched": 50,
+   "citation_unmatched": 0,
+   "citation_integrity": 1.0,
+   "judge_ok": true,
+   "answers_question": true,
+   "conditions_and_gaps_stated": true,
+   "evidence_calibrated": true,
+   "unsupported_claim_count": 0,
+   "critical_error_c4": false,
+   "critical_error_note": ""
+  },
+  {
+   "case_id": "F200-193",
+   "category": "Containers",
+   "scene": "solo",
+   "budget_chars": 48000,
+   "repeat_index": 0,
+   "tokens": 66888,
+   "decision_status": "conditional",
+   "confidence": "medium",
+   "evidence": {
+    "visible_ratio": 1.0,
+    "omitted_sources": 0,
+    "fully_included_sources": 11,
+    "decision_window_hits": 57,
+    "visible_chars": 23964,
+    "stored_chars": 23964,
+    "omitted_chars": 0,
+    "input_budget_chars": 48000
+   },
+   "report_chars": 27828,
+   "structural_grade": "A",
+   "structural_pass_count": 5,
+   "structural_checks": {
+    "winner_extractable": {
+     "pass": true,
+     "value": "containerd",
+     "detail": "Winner: containerd"
+    },
+    "source_citations": {
+     "pass": true,
+     "value": 63,
+     "detail": "63 source citations"
+    },
+    "both_sides": {
+     "pass": true,
+     "value": {
+      "tech_a_found": true,
+      "tech_b_found": true
+     },
+     "detail": "Both discussed"
+    },
+    "limitation": {
+     "pass": true,
+     "value": 4,
+     "detail": "Found: ['局限', '不足', 'trade-off', '权衡']"
+    },
+    "dimensions": {
+     "pass": true,
+     "value": 7,
+     "detail": "Covered 7/8 dimensions: ['performance', 'ecosystem', 'ease_of_use', 'scalability', 'reliability', 'cost', 'security']"
+    }
+   },
+   "citation_citations": 80,
+   "citation_matched": 80,
+   "citation_unmatched": 0,
+   "citation_integrity": 1.0,
+   "judge_ok": true,
+   "answers_question": true,
+   "conditions_and_gaps_stated": true,
+   "evidence_calibrated": false,
+   "unsupported_claim_count": 1,
+   "critical_error_c4": true,
+   "critical_error_note": "Uses a containerd-vs-Docker comparison to claim containerd launches faster than CRI-O, and turns a single-source user-namespace claim into a hard CRI-O branch."
+  }
+ ]
+}

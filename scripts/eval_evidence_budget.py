@@ -222,18 +222,24 @@ async def run_replay(args) -> dict:
         snapshots[case["id"]] = json.loads(path.read_text(encoding="utf-8"))
 
     budgets = [int(item) for item in args.budgets.split(",") if item.strip()]
-    plan = [(case, budget) for case in selected for budget in budgets]
+    repeats = max(1, int(args.repeats))
+    plan = [(case, budget, repeat_index)
+            for case in selected
+            for budget in budgets
+            for repeat_index in range(repeats)]
     if args.limit:
         plan = plan[:args.limit]
-    print(f"planned {len(plan)} case-runs; live={bool(args.live)} "
-          f"concurrency={max(1, args.concurrency)}", flush=True)
+    print(f"planned {len(plan)} case-runs ({repeats} repeat(s)/cell); "
+          f"live={bool(args.live)} concurrency={max(1, args.concurrency)}",
+          flush=True)
 
     runs: list[dict] = []
     spent_tokens = 0
     stopped = None
     semaphore = asyncio.Semaphore(max(1, args.concurrency))
 
-    async def run_one(position: int, case: dict, budget: int) -> None:
+    async def run_one(position: int, case: dict, budget: int,
+                      repeat_index: int) -> None:
         nonlocal spent_tokens, stopped
         async with semaphore:
             if args.live and spent_tokens >= args.token_cap:
@@ -247,22 +253,23 @@ async def run_replay(args) -> dict:
                 "scene": case.get("scene"),
                 "snapshot": index[_compact(case["task"]["query"])],
                 "budget_chars": budget,
+                "repeat_index": repeat_index,
                 "dry_run": not args.live,
             }
+            label = f"{case['id']} budget={budget} repeat={repeat_index}"
             if args.live:
                 result = await _live_replay(base, budget)
                 spent_tokens += result["tokens"]
                 row.update(result)
-                print(f"  [{position + 1}/{len(plan)}] {case['id']} "
-                      f"budget={budget} tokens={result['tokens']} "
+                print(f"  [{position + 1}/{len(plan)}] {label} "
+                      f"tokens={result['tokens']} "
                       f"visible_ratio={result['evidence'].get('visible_ratio')} "
                       f"status={result.get('decision_status')} "
                       f"elapsed={result['elapsed_s']}s (spent={spent_tokens})",
                       flush=True)
             else:
                 row["evidence"] = _package_metrics(base, budget)
-                print(f"  [{position + 1}/{len(plan)}] {case['id']} "
-                      f"budget={budget} "
+                print(f"  [{position + 1}/{len(plan)}] {label} "
                       f"visible_ratio={row['evidence']['visible_ratio']} "
                       f"omitted_sources={row['evidence']['omitted_sources']} "
                       f"decision_hits={row['evidence']['decision_window_hits']}",
@@ -271,15 +278,15 @@ async def run_replay(args) -> dict:
             runs.append(row)
 
     await asyncio.gather(*[
-        run_one(position, case, budget)
-        for position, (case, budget) in enumerate(plan)
+        run_one(position, case, budget, repeat_index)
+        for position, (case, budget, repeat_index) in enumerate(plan)
     ])
     # Completion order varies under concurrency; keep the planned order stable.
-    order = {(row["case_id"], row["budget_chars"]): position
-             for position, (case, budget) in enumerate(plan)
-             for row in [{"case_id": case["id"], "budget_chars": budget}]}
+    order = {(case["id"], budget, repeat_index): position
+             for position, (case, budget, repeat_index) in enumerate(plan)}
     runs.sort(key=lambda row: order.get(
-        (row["case_id"], row["budget_chars"]), len(plan)))
+        (row["case_id"], row["budget_chars"], row.get("repeat_index", 0)),
+        len(plan)))
 
     return {
         "meta": {
@@ -316,6 +323,8 @@ def main() -> int:
                         help="call the real LLM (costs money); default is coverage-only")
     parser.add_argument("--concurrency", type=int, default=1,
                         help="parallel case-runs (default 1; each is an independent replay)")
+    parser.add_argument("--repeats", type=int, default=1,
+                        help="repeat each (case, budget) cell N times (same code/data)")
     parser.add_argument("--token-cap", type=int, default=400_000)
     args = parser.parse_args()
 

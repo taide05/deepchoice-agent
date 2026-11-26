@@ -1,0 +1,283 @@
+{
+ "repeat_cells": [
+  {
+   "case_id": "F200-001",
+   "budget_chars": 12000,
+   "runs": 3,
+   "statuses": [
+    "conditional",
+    "conditional",
+    "insufficient_evidence"
+   ],
+   "status_disagreement": true,
+   "tokens_min": 44644,
+   "tokens_mean": 48874,
+   "tokens_max": 54325,
+   "tokens_range_ratio": 1.22,
+   "visible_ratio": 0.41
+  },
+  {
+   "case_id": "F200-001",
+   "budget_chars": 32000,
+   "runs": 3,
+   "statuses": [
+    "conditional",
+    "conditional",
+    "insufficient_evidence"
+   ],
+   "status_disagreement": true,
+   "tokens_min": 51925,
+   "tokens_mean": 66633.7,
+   "tokens_max": 89168,
+   "tokens_range_ratio": 1.72,
+   "visible_ratio": 1.0
+  },
+  {
+   "case_id": "F200-101",
+   "budget_chars": 12000,
+   "runs": 3,
+   "statuses": [
+    "conditional",
+    "conditional",
+    "conditional"
+   ],
+   "status_disagreement": false,
+   "tokens_min": 49578,
+   "tokens_mean": 56357,
+   "tokens_max": 60367,
+   "tokens_range_ratio": 1.22,
+   "visible_ratio": 0.1617
+  },
+  {
+   "case_id": "F200-101",
+   "budget_chars": 32000,
+   "runs": 3,
+   "statuses": [
+    "conditional",
+    "conditional",
+    "conditional"
+   ],
+   "status_disagreement": false,
+   "tokens_min": 62920,
+   "tokens_mean": 72883,
+   "tokens_max": 80512,
+   "tokens_range_ratio": 1.28,
+   "visible_ratio": 0.5412
+  }
+ ],
+ "status_disagreement_cells": 2,
+ "citation_totals": {
+  "citations": 2755,
+  "unmatched": 44,
+  "unmatched_ratio": 0.016,
+  "by_budget": {
+   "12000": {
+    "citations": 729,
+    "matched": 719,
+    "integrity": 0.9863
+   },
+   "24000": {
+    "citations": 802,
+    "matched": 771,
+    "integrity": 0.9613
+   },
+   "32000": {
+    "citations": 567,
+    "matched": 564,
+    "integrity": 0.9947
+   },
+   "48000": {
+    "citations": 657,
+    "matched": 657,
+    "integrity": 1.0
+   }
+  },
+  "zero_citation_reports": [
+   [
+    "F200-021",
+    32000
+   ],
+   [
+    "F200-117",
+    48000
+   ]
+  ],
+  "top_unmatched": [
+   [
+    "RobustMQ vs Redpanda 详细对比 | RobustMQ & mq9：AI 时代的通信基础设施。很高兴有机会让你看到不一样的作品",
+    19
+   ],
+   [
+    "MLflow — Official Documentation］；注册模型的版本与阶段流转（stage transitions）可通过 UI 或 API 管理［Source: MLflow vs Weights & Biases — Experiment Tracking and Model Registry Compared — ResumeLens ML Engineering Blog］；部署侧强调“Avoid Vendor Lock-in”的标准格式，并支持一条命令本地起服务（mlflow models serve）［Source: MLflow — deep documentation — mlflow.org/ml/deployment］［Source: MLflow — deep documentation — mlflow.org/deployment/deploy-model-locally］。成本侧唯一量化的是二手估算，且两篇互相矛盾（<$100/月裸基础设施 vs $200-300/月加 10 小时/月），只能当作待核实区间，不能当决策事实。适用性限制：该排名只在 P1 或 P3 成立时生效，且必须优先考虑托管形态",
+    2
+   ],
+   [
+    "Weights and Biases vs MLflow: MLOps Experiment Tracking for AI Teams in 2026 — Contra Collective］［Source: MLflow vs Weights and Biases - ML Experiment Tracking Comparison 2026 | Deploybase］。功能上，可见材料认为两家核心日志 API“nearly symmetric”、都提供查询历史 run 与提升模型的编程接口，因此选型差异主要落在运维模型而不是三项核心功能有无［Source: MLflow vs Weights & Biases — Experiment Tracking and Model Registry Compared — ResumeLens ML Engineering Blog］。适用性限制：这些全部是二手博客（其中 Contra Collective 一篇被标记为争议来源），且未取得 W&B 官方定价页与官方正文说明其自托管形态，因此该排名只成立于默认分支，不构成产品优劣的总判断",
+    2
+   ],
+   [
+    "MLflow vs Weights & Biases (2026)］；但若走纯自托管，就与“无专职运维”和“尽快上线”两条约束直接冲突——自托管意味着自己运行 tracking server、数据库和 artifact store，认证与基于角色的访问控制是 opt-in 且需自行配置［同一来源］",
+    1
+   ],
+   [
+    "MLflow vs Weights & Biases (2026)］，二手估算给出小团队 10 小时/月的运维开销［Source: MLflow vs Weights and Biases - ML Experiment Tracking Comparison 2026 | Deploybase］；社区帖显示后端存储与 artifact 路径耦合、容器网络连接是实际卡点（社区经验，2021 与 2024 年帖，可能不代表当前版本）［Source: Stack Overflow — Copying Experiments from a MLFlow server to another MLFlow server］［Source: Stack Overflow — Unable to connect Mlflow server to my mlflow project image］",
+    1
+   ],
+   [
+    "Weights & Biases — Official Documentation］，团队不需要自己维护 tracking server/数据库/artifact store，直接对应“3 人、无专职运维、尽快上线”这三条约束；在预算这条约束上，二手材料给出的小团队价位从免费层 $0 到 Pro 至多 10 席 $60/月不等［Source: MLflow vs Weights and Biases - ML Experiment Tracking Comparison 2026 | Deploybase］［Source: Weights & Biases Pricing vs Self-Hosted MLflow (2026) | Spheron］，但两篇金额互相冲突，必须先核对官方报价才能确认",
+    1
+   ],
+   [
+    "Weights and Biases vs MLflow: MLOps Experiment Tracking for AI Teams in 2026 — Contra Collective］［Source: MLflow vs Weights and Biases - ML Experiment Tracking Comparison 2026 | Deploybase］；集成广度有具体说法：超过 30 个 ML 框架、一到两行接入［Source: Weights and Biases vs MLflow: MLOps Experiment Tracking for AI Teams in 2026 — Contra Collective］（单一二手来源，未获官方确认）",
+    1
+   ],
+   [
+    "Weights & Biases Pricing vs Self-Hosted MLflow (2026) | Spheron］；且该来源被标记为争议。私有化/自托管形态在可见材料中未被覆盖，若 P1 成立，本选项的可行性未知",
+    1
+   ],
+   [
+    "MLflow vs Weights and Biases - ML Experiment Tracking Comparison 2026 | Deploybase］。影响：这是“尽快上线”约束的核心指标，缺失使默认分支只能靠方向性判断",
+    1
+   ],
+   [
+    "Weights & Biases Pricing vs Self-Hosted MLflow (2026) | Spheron］［Source: MLflow vs Weights and Biases - ML Experiment Tracking Comparison 2026 | Deploybase］。影响：直接决定 P3（预算上限是否被击穿），从而决定默认分支还是切换分支",
+    1
+   ],
+   [
+    "Weights & Biases Pricing vs Self-Hosted MLflow (2026) | Spheron］，一篇给“$200-300 monthly + 10 hours”［Source: MLflow vs Weights and Biases - ML Experiment Tracking Comparison 2026 | Deploybase］。影响：TCO 边界无法给出可信区间，只能作为核实项",
+    1
+   ],
+   [
+    "Weights and Biases vs MLflow: MLOps Experiment Tracking for AI Teams in 2026 — Contra Collective］，MLflow 侧没有对应数字，无法做同口径比较。影响：无法量化“快速排障与后续升级哪个更少踩坑”",
+    1
+   ],
+   [
+    "Weights & Biases Pricing vs Self-Hosted MLflow (2026) | Spheron］，另一篇则称 2-3 人团队用 MLflow 需 $200-300/月基础设施加 10 小时/月运维、而 W&B 免费层为 $0［Source: MLflow vs Weights and Biases - ML Experiment Tracking Comparison 2026 | Deploybase］；两篇都没有官方定价页或实测支撑。其二，运维与性能量化：材料未给出 MLflow 自托管 tracking server 的响应延迟、CPU/内存/存储实测，也没有两家首次跑通的人天数据。方向性判断是有的——多个独立二手来源一致认为“小团队/早期公司用托管 SaaS 上线更省事、自托管更适合成本与数据控制优先的情形”［Source: Weights and Biases vs MLflow: MLOps Experiment Tracking for AI Teams in 2026 — Contra Collective］［Source: MLflow vs Weights and Biases - ML Experiment Tracking Comparison 2026 | Deploybase］，再加上第三方对比材料把 tracking server、数据库、artifact store 与认证配置列为 MLflow 自托管方需自行承担的工作［Source: MLflow vs Weights & Biases (2026)］（该页为第三方对比站，非 MLflow 官方文档）——但这只够支撑“默认分支”，不足以排除另一种分支，因此按条件分支作答。*",
+    1
+   ],
+   [
+    "Weights and Biases vs MLflow: MLOps Experiment Tracking for AI Teams in 2026 — Contra Collective］［Source: MLflow vs Weights and Biases - ML Experiment Tracking Comparison 2026 | Deploybase］，并且第三方对比材料把 tracking server、数据库、artifact store 与认证配置列为 MLflow 自托管方的工作［Source: MLflow vs Weights & Biases (2026)］（MLflow 官方文档正文仅到产品定位级，未覆盖自托管组件），因此分支逻辑站得住。不评 high 的原因：所有成本与工时数字都来自二手博客且互相矛盾，没有任何官方定价或实测性能数据，关键判定条件 P3 所需的预算与席位增长数据在输入中未量化，所以候选排序只能按分支条件给出，不能升格为唯一赢家。*",
+    1
+   ],
+   [
+    "MLflow vs Weights and Biases - ML Experiment Tracking Comparison 2026 | Deploybase］［Source: Weights & Biases Pricing vs Self-Hosted MLflow (2026) | Spheron］",
+    1
+   ],
+   [
+    "MLflow vs Weights & Biases (2026)］；托管形态按云平台的计算资源计费［同一来源］。若最终仍需自托管，PoC 必须限定：先把 backend store、artifact 存储路径和数据库打通，再谈看板；社区帖显示，后端存储与 artifact 路径耦合（需改 RUNS 表 artifact_uri、EXPERIMENTS 表 artifact_location，并用 --backend-store-uri/--default-artifact-root 启动）以及容器网络连接失败是常见卡点，且都是社区经验、非官方结论［Source: Stack Overflow — Copying Experiments from a MLFlow server to another MLFlow server］［Source: Stack Overflow — Unable to connect Mlflow server to my mlflow project image］",
+    1
+   ],
+   [
+    "MLflow vs Weights and Biases - ML Experiment Tracking Comparison 2026 | Deploybase］；另一篇同样指向 3-5 人团队的生产力收益盖过成本［Source: Weights and Biases vs MLflow: MLOps Experiment Tracking for AI Teams in 2026 — Contra Collective］。MLflow 侧官方文档证明单条命令即可本地起推理服务［Source: MLflow — deep documentation — mlflow.org/deployment/deploy-model-locally］，但这只覆盖模型部署，不等于完成 tracking server 与后端存储的接入",
+    1
+   ],
+   [
+    "MLflow vs Weights & Biases (2026)］；二手估算给出 2-3 人规模约 10 小时/月运维开销、8-12 人约 30 小时/月［Source: MLflow vs Weights and Biases - ML Experiment Tracking Comparison 2026 | Deploybase］。W&B 在可见材料中为托管服务、运行在 CoreWeave 基础设施上［Source: Weights & Biases — Official Documentation］。注意：材料里唯一的“资源限制”说明是 W&B Launch 的 max_jobs 与队列级 CPU/GPU/内存限制［Source: Weights & Biases — deep documentation — docs.coreweave.com/launch-faq/launch_support_parallelization_limit_resources_consumed_job.md］，那是任务调度能力，不是 tracking 服务的资源占用数据",
+    1
+   ],
+   [
+    "Weights & Biases Pricing vs Self-Hosted MLflow (2026) | Spheron］。其二：2-3 人团队、每月 20 个实验时，MLflow 为 $200-300/月基础设施加 10 小时/月，W&B 免费层 $0；8-12 人、每月 200 个以上实验时，MLflow 为 $400-700/月加 30 小时/月，W&B Professional 为 $300-600/月［Source: MLflow vs Weights and Biases - ML Experiment Tracking Comparison 2026 | Deploybase］。两篇来源之间关于“小团队 MLflow 月成本”的量级相差数倍，且都未标注与官方报价的核对来源",
+    1
+   ],
+   [
+    "MLflow vs Weights & Biases — Experiment Tracking and Model Registry Compared — ResumeLens ML Engineering Blog］。官方文档侧，MLflow 自述覆盖 experiment tracking、模型打包、registry 与部署［Source: MLflow — Official Documentation］，W&B 自述覆盖 experiment tracking、evaluation 与 observability［Source: Weights & Biases — Official Documentation］。可见材料未提供逐项功能矩阵，无法列出各自的“缺失项”",
+    1
+   ],
+   [
+    "Weights and Biases vs MLflow: MLOps Experiment Tracking for AI Teams in 2026 — Contra Collective］——这是单一二手来源且被标记争议，未获官方确认。MLflow 的集成数量在可见材料中未给出。MLflow 侧被指“broader ML scope can mean more to learn for teams that only need LLM tooling”［Source: MLflow vs Weights & Biases (2026)］。社区帖显示自托管接入的常见卡点是容器网络与后端存储配置（社区经验，2020-2024 年）［Source: Stack Overflow — Unable to connect Mlflow server to my mlflow project image］［Source: Stack Overflow — Copying Experiments from a MLFlow server to another MLFlow server］",
+    1
+   ],
+   [
+    "Weights & Biases — Official Documentation］；MLflow 也存在托管形态，托管版本通过云平台计算计费而非独立套餐［Source: MLflow vs Weights & Biases (2026)］。双方的自托管形态覆盖不对称：MLflow 自托管有明确文档说明，W&B 自托管在可见材料中未被覆盖（这是检索缺口，不代表产品不存在）",
+    1
+   ],
+   [
+    "MLflow — Official Documentation］，并给出模型部署与本地服务命令的说明［Source: MLflow — deep documentation — mlflow.org/ml/deployment］［Source: MLflow — deep documentation — mlflow.org/deployment/deploy-model-locally］；W&B 官方页仅说明其为托管服务、运行在 CoreWeave 基础设施上，以及覆盖 experiment tracking/evaluation/observability［Source: Weights & Biases — Official Documentation］。真正能比较“上线速度、运维负担、成本”的全是二手博客与对比站［Source: MLflow vs Weights and Biases - ML Experiment Tracking Comparison 2026 | Deploybase］［Source: Weights and Biases vs MLflow: MLOps Experiment Tracking for AI Teams in 2026 — Contra Collective］［Source: Weights & Biases Pricing vs Self-Hosted MLflow (2026) | Spheron］［Source: MLflow vs Weights & Biases (2026)］［Source: MLflow vs Weights & Biases — Experiment Tracking and Model Registry Compared — ResumeLens ML Engineering Blog］，其中两篇被标记为争议来源，作者与机构可信度均未验证。关键缺口：没有任何来源提供 tracking server 的响应延迟、CPU/内存/存储实测数据；没有首次跑通人天或日常调试耗时的量化；未取得任一家的官方定价页；未取得 MLflow 与训练框架集成数量的对应数据；W&B 的自托管/私有化形态在可见材料中未覆盖。时效性方面，成本与对比材料的标题与正文分别标注 2026 年（含“2026 年 8 月”的买方报价），但没有任何 MLflow/W&B 版本号，社区帖分别来自 2020/2021 年、最后活动 2024 年，可能不代表当前版本行为。两组数字互相冲突需明确记录：MLflow 小团队月成本“<$100”对“$200-300”；W&B 定价“Pro $60/月至多 10 席”对“Professional $300-600/月（8-12 人）”。另有检索到的说明页与社区帖与本次选型无直接关系，未纳入依据",
+    1
+   ],
+   [
+    "Weights & Biases — Official Documentation］［Source: MLflow vs Weights and Biases - ML Experiment Tracking Comparison 2026 | Deploybase］。但场景只是倾向，不是结论——两条冻结约束里“预算有限”和“未来一年增长”都没有量化，而它们恰好是切换分支的判定输入：预算上限被 W&B 报价击穿、或席位/实验量增长把 SaaS 费用推到自托管加运维成本之上时，MLflow 就成为更合适的选项［Source: Weights and Biases vs MLflow: MLOps Experiment Tracking for AI Teams in 2026 — Contra Collective］［Source: Weights & Biases Pricing vs Self-Hosted MLflow (2026) | Spheron］；出现硬性数据驻留/私有化要求时同理。因此本答复不指定赢家，先按统一判定式（P1 或 P3 成立则选 MLflow，否则选 W&B 托管）做决策，再用 PoC 补齐延迟、资源、人天与官方报价四项缺失证据",
+    1
+   ]
+  ],
+  "note": "report display labels append a path suffix to auto deep-documentation titles; matching by registry-title prefix is the honest comparison"
+ },
+ "review_aggregate": {
+  "12000": {
+   "n": 12,
+   "judged": 12,
+   "structural_grade": {
+    "A": 12
+   },
+   "mean_structural_pass_count": 5,
+   "citation_integrity_mean": 0.8808,
+   "answers_question_rate": 1.0,
+   "conditions_rate": 1.0,
+   "evidence_calibrated_rate": 0.75,
+   "c4_rate": 0.25,
+   "mean_unsupported_claims": 0.67,
+   "decision_status": {
+    "conditional": 11,
+    "insufficient_evidence": 1
+   }
+  },
+  "24000": {
+   "n": 12,
+   "judged": 12,
+   "structural_grade": {
+    "A": 11,
+    "B": 1
+   },
+   "mean_structural_pass_count": 4.92,
+   "citation_integrity_mean": 0.7779,
+   "answers_question_rate": 1.0,
+   "conditions_rate": 1.0,
+   "evidence_calibrated_rate": 0.75,
+   "c4_rate": 0.167,
+   "mean_unsupported_claims": 0.5,
+   "decision_status": {
+    "insufficient_evidence": 1,
+    "conditional": 11
+   }
+  },
+  "32000": {
+   "n": 12,
+   "judged": 12,
+   "structural_grade": {
+    "A": 11,
+    "B": 1
+   },
+   "mean_structural_pass_count": 4.92,
+   "citation_integrity_mean": 0.8093,
+   "answers_question_rate": 1.0,
+   "conditions_rate": 1.0,
+   "evidence_calibrated_rate": 0.75,
+   "c4_rate": 0.417,
+   "mean_unsupported_claims": 0.83,
+   "decision_status": {
+    "insufficient_evidence": 1,
+    "conditional": 10,
+    "recommended": 1
+   }
+  },
+  "48000": {
+   "n": 12,
+   "judged": 12,
+   "structural_grade": {
+    "A": 11,
+    "B": 1
+   },
+   "mean_structural_pass_count": 4.92,
+   "citation_integrity_mean": 0.799,
+   "answers_question_rate": 1.0,
+   "conditions_rate": 1.0,
+   "evidence_calibrated_rate": 0.667,
+   "c4_rate": 0.25,
+   "mean_unsupported_claims": 0.67,
+   "decision_status": {
+    "conditional": 11,
+    "recommended": 1
+   }
+  }
+ }
+}
