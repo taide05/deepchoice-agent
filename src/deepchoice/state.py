@@ -23,6 +23,10 @@ class ResearchState(TypedDict):
     # orchestrator._timed_node. Deliberately no `Annotated` reducer: the graph
     # must not append a node's own signal twice when that node replays.
     quality_signals: list[dict]
+    # B3 v2 add-on review findings: accepted, precision-gated items from the two
+    # focused review agents. Empty unless REVIEW_V2_AGENTS is enabled. Declared
+    # here so the graph persists it in the run snapshot.
+    review_findings: list[dict]
     current_phase: str
     agent_timing: dict
     token_usage: list[dict]

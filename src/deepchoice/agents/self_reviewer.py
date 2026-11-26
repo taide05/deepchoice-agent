@@ -1,3 +1,4 @@
+import asyncio
 import os
 
 from ..utils.decision import decision_view, withdraw_decision
@@ -528,9 +529,126 @@ def _skipped_review_result(research_state: dict, reason: str) -> dict:
             "corrections_rejected": 0,
             "corrected_fields": [],
             "report_rerendered": False,
+            **_v2_disabled_signal(),
         }],
+        "review_findings": list(research_state.get("review_findings") or []),
         "token_usage": list(research_state.get("token_usage") or []),
     }
+
+
+def _review_v2_enabled() -> bool:
+    """Opt-in flag for the B3 add-on review agents (default off)."""
+    return os.environ.get("REVIEW_V2_AGENTS", "").strip().lower() in (
+        "1", "true", "yes", "on")
+
+
+# Findings that are known to be noisy in the B3 precision review stay advisory:
+# they are surfaced as rejected counts, never promoted to the persisted findings.
+_V2_ADVISORY_KINDS = {"citation_mismatch"}
+_V2_ACCEPTED_MAX = 3
+
+
+def _precision_gate(findings: list[dict]) -> tuple[list[dict], list[dict]]:
+    """Deterministically gate v2 findings before they reach persisted state.
+
+    The B3 pilot showed high recall but ~0.8 precision (weaker for
+    citation_mismatch) and frequent findings on clean reports. The gate accepts at
+    most three medium/high-confidence findings that carry an evidence reference
+    and a claim, rejects citation-mismatch findings as advisory, and records why
+    everything else was rejected. It is a rule gate, not a second judge.
+    """
+    accepted: list[dict] = []
+    rejected: list[dict] = []
+    seen: set[tuple[str, str]] = set()
+    for finding in findings:
+        if not isinstance(finding, dict):
+            continue
+        kind = str(finding.get("kind") or "")
+        claim = str(finding.get("claim") or "").strip()
+        ref = str(finding.get("evidence_ref") or "").strip()
+        confidence = str(finding.get("confidence") or "medium").lower()
+        reason = None
+        if kind in _V2_ADVISORY_KINDS:
+            reason = "advisory_kind"
+        elif confidence == "low":
+            reason = "low_confidence"
+        elif not ref:
+            reason = "missing_evidence_ref"
+        elif not claim:
+            reason = "empty_claim"
+        elif (kind, claim.lower()) in seen:
+            reason = "duplicate"
+        elif len(accepted) >= _V2_ACCEPTED_MAX:
+            reason = "cap_reached"
+        if reason:
+            rejected.append({"kind": kind, "reason": reason})
+            continue
+        seen.add((kind, claim.lower()))
+        accepted.append({
+            "kind": kind,
+            "claim": claim,
+            "evidence_ref": ref,
+            "why": str(finding.get("why") or "").strip(),
+            "confidence": confidence,
+            "agent": str(finding.get("agent") or ""),
+        })
+    return accepted, rejected
+
+
+def _v2_disabled_signal() -> dict:
+    return {
+        "review_v2_enabled": _review_v2_enabled(),
+        "review_v2_ran": False,
+        "review_v2_skipped_reason": None,
+        "review_v2_raw_findings": 0,
+        "review_v2_accepted": 0,
+        "review_v2_rejected": 0,
+        "review_v2_accepted_kinds": [],
+        "review_v2_rejected_reasons": {},
+    }
+
+
+async def _run_review_v2(research_state: dict,
+                         report: str) -> tuple[list[dict], list[dict], dict]:
+    """Run the two focused v2 agents and gate their findings.
+
+    Returns (accepted_findings, token_usage_rows, quality_signal). The v1 review
+    remains the rewriting pass; v2 only adds gated findings to state.
+    """
+    from . import review_v2 as rv
+
+    evidence_state = dict(research_state)
+    decision_state = dict(research_state)
+    evidence_state["report"] = report
+    decision_state["report"] = report
+    evidence_state["token_usage"] = []
+    decision_state["token_usage"] = []
+    evidence, decision = await asyncio.gather(
+        rv.EvidenceGapReviewerAgent().run(evidence_state),
+        rv.DecisionConsistencyReviewerAgent().run(decision_state),
+    )
+    raw: list[dict] = []
+    for finding in evidence.get("findings") or []:
+        raw.append({**finding, "agent": rv.EvidenceGapReviewerAgent.tag})
+    for finding in decision.get("findings") or []:
+        raw.append({**finding, "agent": rv.DecisionConsistencyReviewerAgent.tag})
+    accepted, rejected = _precision_gate(raw)
+    usage = (evidence.get("token_usage") or []) + (decision.get("token_usage") or [])
+    reasons: dict[str, int] = {}
+    for item in rejected:
+        reason = str(item.get("reason") or "unknown")
+        reasons[reason] = reasons.get(reason, 0) + 1
+    signal = {
+        "review_v2_enabled": True,
+        "review_v2_ran": True,
+        "review_v2_skipped_reason": None,
+        "review_v2_raw_findings": len(raw),
+        "review_v2_accepted": len(accepted),
+        "review_v2_rejected": len(rejected),
+        "review_v2_accepted_kinds": [item["kind"] for item in accepted],
+        "review_v2_rejected_reasons": reasons,
+    }
+    return accepted, usage, signal
 
 
 def _source_register_text(registry: dict, with_audit: bool = False,
@@ -1021,6 +1139,20 @@ if so, downgrade it to a PoC hypothesis or remove the ordering claim.
         reviewed_state["knowledge_gaps"] = reported_gaps
         final_report, _ = render_report(reviewed_state)
 
+        # B3 add-on review (default off): two focused agents propose findings and
+        # a deterministic precision gate decides which ones persist. They never
+        # rewrite the recommendation; v1 remains the rewriting pass.
+        v2_findings: list[dict] = list(research_state.get("review_findings") or [])
+        v2_usage: list[dict] = []
+        v2_signal = _v2_disabled_signal()
+        if _review_v2_enabled():
+            if review_usable:
+                v2_findings, v2_usage, v2_signal = await _run_review_v2(
+                    reviewed_state, final_report)
+            else:
+                v2_signal = {**_v2_disabled_signal(),
+                             "review_v2_skipped_reason": "v1_review_unavailable"}
+
         return {
             "report": final_report,
             "final_recommendation": recommendation,
@@ -1074,7 +1206,10 @@ if so, downgrade it to a PoC hypothesis or remove the ordering claim.
                     1 for a in evidence_audit if a["page_truncated"] is None),
                 "evidence_stored_truncated_sources": sum(
                     1 for a in evidence_audit if a["stored_truncated"]),
+                **v2_signal,
             }],
+            "review_findings": v2_findings,
             "token_usage": research_state.get("token_usage", [])
-            + [summarize_usage("self_reviewer", local_usage)],
+            + [summarize_usage("self_reviewer", local_usage)]
+            + v2_usage,
         }
