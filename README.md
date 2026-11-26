@@ -279,7 +279,7 @@ tests/            # test suite (pytest)
 
 ```bash
 pip install -e ".[dev]"
-pytest -q                       # 1044 collected / 1040 passed / 4 skipped
+pytest -q                       # 1054 collected / 1050 passed / 4 skipped
                                 #   (3 process-guard tests skip in sandboxed shells; they run on a normal Windows shell)
 pyflakes src/ tests/            # static check (CI)
 vulture src/                    # dead-code check (CI)

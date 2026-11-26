@@ -80,3 +80,14 @@
 - 48 份 pilot 是构造集：注入错误是人工/规则注入，不等同于真实错误分布；结论不外推到全部 200 例。
 - 审查层质量用 detection/correction/false-positive 描述，不做显著性声明；clean 只有 12 份。
 - 模型/服务端在 temperature 0 下也非确定（B2 重复运行已证）；v2 若需比较，关键格需重复 ≥2 次。
+
+## 7. S1 进展（2026-11-24）
+
+- `scripts/build_review_eval.py` 已实现并跑通：200/200 存档匹配；48 份评测集 **validation 无问题**
+  （dev/holdout 各 24：18 seeded + 6 clean；6 类各 6；0 degraded、0 scene fallback；clean 全部未修改）。
+- 评测集：`docs/increment/scratch/b3-review-eval-summary.json`（入库，16KB）+
+  `b3-review-eval-full.json`（5.5MB，含完整报告与 gold label，本地保留不入库）。
+- 单测 `tests/test_build_review_eval.py`：10 passed（plan 48 格、每 split 18+6、每类 6、注入器契约、
+  端到端合成数据构建、非法 cell 报错）；全量 1050 passed / 4 skipped。
+- 风险记录：注入文本是规则模板（中英双语按 task.language），不是自然错误分布；后续 S2 判定用
+  gold `detect_keywords`/`expected_fix`，不依赖注入文本风格。
