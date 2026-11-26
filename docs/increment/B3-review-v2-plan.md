@@ -95,3 +95,15 @@
   `docs/increment/scratch/b3-v1-gap-audit-summary.json`（入库）+ 全文（275KB，本地保留）。
 - **Stage gate**：S3 两个 Agent 的分工与预算（≈1.65M tokens、calls 120/144）已在报告第 3 节提案，
   待确认后执行；确认前不写 v2 代码、不跑 holdout。
+
+## 9. S3 进展：v2 两 Agent dev 已执行（2026-11-24）
+
+- 已实现 `src/deepchoice/agents/review_v2.py`（A=evidence/gap grounding，B=decision consistency，
+  仅产出 findings，不改写正文）+ `scripts/run_review_v2_eval.py`（dev 24 份，A+B 并发）。
+- dev 结果：seeded detection **18/18 = 100%**（v1 11/18）；v1 盲区两类均 3/3（gap-as-fact、
+  conflict-contradiction）；citation mismatch/reversed 也 3/3；unsupported/constraint 保持 3/3。
+- 成本 **791,824 tokens**（48 次调用，均值 32,993/份），是提案 dev 估算的 2.5 倍；未被 cap 截断。
+- **高召回、低精度**：共 181 findings；seeded 中仅 27 条与 gold 匹配（每份 ≥1），其余可能真实/误报；
+  clean 6/6 共 41 条 findings。S4 需要 precision 复核；v2 暂不能直接替换 v1。
+- S4 方案与追加预算（A/B/C 三选一）见 `B3-review-report.md` 第 3.3 节，**待用户确认后跑 holdout**。
+- 单测 `tests/test_review_v2.py` 6 passed；全量 1061 passed / 4 skipped。
