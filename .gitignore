@@ -66,3 +66,22 @@ review-*.txt
 
 # Local-only internal docs (dev/handoff/delivery archives; never pushed)
 /internal_docs/
+
+# B0-B3 local evidence: full snapshots/audits/reports are regenerable and too
+# large to commit; committed summaries live next to them. See
+# docs/increment/SCRATCH.md for what each file is and how to rebuild it.
+docs/increment/scratch/b0_snapshot_audit.json
+docs/increment/scratch/b2-evidence-budget-full.json
+docs/increment/scratch/b2-repeat-cells.json
+docs/increment/scratch/b2-snapshot-index.json
+docs/increment/scratch/b2-confirmation-index.json
+docs/increment/scratch/b2-confirmation-runs.json
+docs/increment/scratch/b3-review-eval-full.json
+docs/increment/scratch/b3-snapshot-index.json
+docs/increment/scratch/b3-v1-gap-audit.json
+docs/increment/scratch/b3-v1-gap-audit-holdout.json
+docs/increment/scratch/b3-v2-dev-eval.json
+docs/increment/scratch/b3-v2-holdout-eval.json
+# Sandbox-created temp dirs from earlier test runs.
+docs/increment/scratch/pytest-tmp*/
+docs/increment/scratch/aclprobe/
