@@ -84,6 +84,11 @@ def _score(record: dict, findings_a: list[dict], findings_b: list[dict],
            elapsed: float) -> dict:
     gold = record.get("injection") or {}
     keywords = [str(item) for item in gold.get("detect_keywords") or [] if item]
+    # The first keyword is the distinctive token of the injected error (fabricated
+    # number, wrong title, gap source, reversed winner, ...). A matched finding must
+    # contain it; matching any keyword (e.g. just a candidate name) is recorded
+    # separately as a looser count.
+    primary = keywords[0] if keywords else ""
     expected_tag = _expected_tag(record.get("class") or "")
     expected_payloads = parsed_by_tag.get(expected_tag, [])
     module = _review_v2()
@@ -98,8 +103,12 @@ def _score(record: dict, findings_a: list[dict], findings_b: list[dict],
                      if expected_tag and keyword.lower() in expected_text]
     matched = [finding for finding in findings_all
                if finding.get("kind") == record.get("class")
-               and any(keyword.lower() in json.dumps(
-                   finding, ensure_ascii=False).lower() for keyword in keywords)]
+               and primary and primary.lower() in json.dumps(
+                   finding, ensure_ascii=False).lower()]
+    matched_any = [finding for finding in findings_all
+                   if finding.get("kind") == record.get("class")
+                   and any(keyword.lower() in json.dumps(
+                       finding, ensure_ascii=False).lower() for keyword in keywords)]
     role = record.get("role")
     return {
         "case_id": record["case_id"],
@@ -108,6 +117,7 @@ def _score(record: dict, findings_a: list[dict], findings_b: list[dict],
         "role": role,
         "class": record.get("class"),
         "expected_agent": expected_tag or None,
+        "primary_keyword": primary or None,
         "tokens": sum(int(item.get("total_tokens") or 0) for item in usage),
         "model_calls": len(usage),
         "elapsed_s": elapsed,
@@ -122,6 +132,7 @@ def _score(record: dict, findings_a: list[dict], findings_b: list[dict],
         "expected_agent_hits": hits_expected,
         "matched_finding": bool(matched),
         "matched_finding_count": len(matched),
+        "matched_any_keyword": bool(matched_any),
         "clean_emitted_findings": len(findings_all) if role == "clean" else None,
         "findings_text": findings_text,
     }

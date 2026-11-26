@@ -107,3 +107,18 @@
   clean 6/6 共 41 条 findings。S4 需要 precision 复核；v2 暂不能直接替换 v1。
 - S4 方案与追加预算（A/B/C 三选一）见 `B3-review-report.md` 第 3.3 节，**待用户确认后跑 holdout**。
 - 单测 `tests/test_review_v2.py` 6 passed；全量 1061 passed / 4 skipped。
+
+## 10. S4 / S5 完成：holdout + precision 复核（2026-11-24）
+
+用户选择方案 C 后完成 holdout 24 份的 v1 与 v2 配对评测 + 30 条 findings precision 复核：
+
+- v1 holdout：919,435 tokens，detection 10/18 = 55.6%，correction 7/18 = 38.9%；
+  `retrieval_gap_as_fact`/`conflict_contradiction` 仍 0/3，`unsupported_claim` correction 0/3。
+- v2 holdout：775,666 tokens，任意关键词 detection 18/18；主关键词 matched **15/18 = 83.3%**
+  （gap-as-fact 3/3、conflict 主关键词 2/3、reversed/unsupported/constraint 3/3、citation 2/3）。
+- precision（30 条抽样，76,636 tokens）：24 valid / 5 invalid / 1 uncertain ≈ 0.83；
+  gold_matched 10/10 valid；clean 组 6/10 valid；citation_mismatch 最低（7 valid）。
+- B3 总消耗 **3,599,793 tokens**；reviewer calls **144/144**（S2 24 + S3 48 + S4 v1 24 + S4 v2 48）。
+- 结论：v2 作为 v1 补充 detector 有价值，但 precision ≈0.83、clean findings 多、citation_mismatch 弱，
+  不能无门槛自动改报告。下一步建议 feature flag 接入 + precision gate，再评估全量 200 例；
+  B2 遗留的 disjoint 确认集仍待补。B3 离 pilot 到此定稿（`B3-review-report.md` S5 完成）。

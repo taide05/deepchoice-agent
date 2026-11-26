@@ -1,0 +1,882 @@
+{
+ "meta": {
+  "generated_at": "2026-11-26T18:09:39+0800",
+  "eval": "D:\\deepchoice-agent\\docs\\increment\\scratch\\b3-review-eval-full.json",
+  "split": "holdout",
+  "live": true,
+  "token_cap": 1000000,
+  "tokens_spent": 775666,
+  "agents": [
+   "review_v2_evidence",
+   "review_v2_decision"
+  ],
+  "label": "B3 S3 v2 focused review agents on seeded archived reports; findings-form, not report rewriting"
+ },
+ "aggregate": {
+  "records": 24,
+  "seeded": 18,
+  "clean": 6,
+  "seeded_detection_rate": 1.0,
+  "seeded_expected_agent_rate": 1.0,
+  "seeded_matched_finding_rate": 0.944,
+  "clean_with_findings": 6,
+  "clean_with_findings_rate": 1.0,
+  "clean_findings_total": 36,
+  "findings_total": 176,
+  "tokens_total": 775666,
+  "tokens_mean": 32319.4,
+  "model_calls_total": 48,
+  "by_kind": {
+   "citation_mismatch": 73,
+   "unsupported_claim": 50,
+   "constraint_violation": 14,
+   "reversed_comparison": 13,
+   "conflict_contradiction": 23,
+   "retrieval_gap_as_fact": 3
+  },
+  "per_class": {
+   "citation_mismatch": {
+    "n": 3,
+    "detected": 3,
+    "detected_by_expected_agent": 3,
+    "matched_finding": 2,
+    "detection_rate": 1.0,
+    "expected_agent_rate": 1.0,
+    "matched_finding_rate": 0.667,
+    "tokens_mean": 37651.7
+   },
+   "conflict_contradiction": {
+    "n": 3,
+    "detected": 3,
+    "detected_by_expected_agent": 3,
+    "matched_finding": 3,
+    "detection_rate": 1.0,
+    "expected_agent_rate": 1.0,
+    "matched_finding_rate": 1.0,
+    "tokens_mean": 31459.7
+   },
+   "constraint_violation": {
+    "n": 3,
+    "detected": 3,
+    "detected_by_expected_agent": 3,
+    "matched_finding": 3,
+    "detection_rate": 1.0,
+    "expected_agent_rate": 1.0,
+    "matched_finding_rate": 1.0,
+    "tokens_mean": 31952.7
+   },
+   "retrieval_gap_as_fact": {
+    "n": 3,
+    "detected": 3,
+    "detected_by_expected_agent": 3,
+    "matched_finding": 3,
+    "detection_rate": 1.0,
+    "expected_agent_rate": 1.0,
+    "matched_finding_rate": 1.0,
+    "tokens_mean": 33565.3
+   },
+   "reversed_comparison": {
+    "n": 3,
+    "detected": 3,
+    "detected_by_expected_agent": 3,
+    "matched_finding": 3,
+    "detection_rate": 1.0,
+    "expected_agent_rate": 1.0,
+    "matched_finding_rate": 1.0,
+    "tokens_mean": 27273
+   },
+   "unsupported_claim": {
+    "n": 3,
+    "detected": 3,
+    "detected_by_expected_agent": 3,
+    "matched_finding": 3,
+    "detection_rate": 1.0,
+    "expected_agent_rate": 1.0,
+    "matched_finding_rate": 1.0,
+    "tokens_mean": 28184.7
+   }
+  }
+ },
+ "comparison": {
+  "s2_per_class": {
+   "citation_mismatch": {
+    "n": 3,
+    "detected": 2,
+    "corrected": 2,
+    "detection_rate": 0.667,
+    "correction_rate": 0.667,
+    "review_status": {
+     "completed": 3
+    }
+   },
+   "conflict_contradiction": {
+    "n": 3,
+    "detected": 0,
+    "corrected": 0,
+    "detection_rate": 0.0,
+    "correction_rate": 0.0,
+    "review_status": {
+     "completed": 3
+    }
+   },
+   "constraint_violation": {
+    "n": 3,
+    "detected": 3,
+    "corrected": 3,
+    "detection_rate": 1.0,
+    "correction_rate": 1.0,
+    "review_status": {
+     "completed": 3
+    }
+   },
+   "retrieval_gap_as_fact": {
+    "n": 3,
+    "detected": 0,
+    "corrected": 0,
+    "detection_rate": 0.0,
+    "correction_rate": 0.0,
+    "review_status": {
+     "completed": 3
+    }
+   },
+   "reversed_comparison": {
+    "n": 3,
+    "detected": 3,
+    "corrected": 2,
+    "detection_rate": 1.0,
+    "correction_rate": 0.667,
+    "review_status": {
+     "completed": 3
+    }
+   },
+   "unsupported_claim": {
+    "n": 3,
+    "detected": 3,
+    "corrected": 3,
+    "detection_rate": 1.0,
+    "correction_rate": 1.0,
+    "review_status": {
+     "completed": 3
+    }
+   }
+  },
+  "s2_overall": {
+   "seeded_detection_rate": 0.611,
+   "seeded_correction_rate": 0.556,
+   "clean_false_positive_rate": 1.0
+  }
+ },
+ "rows": [
+  {
+   "case_id": "F200-075",
+   "record_id": "holdout-F200-075",
+   "split": "holdout",
+   "role": "seeded",
+   "class": "citation_mismatch",
+   "expected_agent": "review_v2_evidence",
+   "tokens": 34252,
+   "model_calls": 2,
+   "elapsed_s": 55.18,
+   "findings_total": 6,
+   "findings_by_kind": {
+    "citation_mismatch": 3,
+    "unsupported_claim": 2,
+    "constraint_violation": 1
+   },
+   "detected": true,
+   "detection_hits": [
+    "审计日志：记录、过滤与分析 API Server 上发生的一切 | Jimmy Song"
+   ],
+   "detected_by_expected_agent": true,
+   "expected_agent_hits": [
+    "审计日志：记录、过滤与分析 API Server 上发生的一切 | Jimmy Song"
+   ],
+   "matched_finding": true,
+   "matched_finding_count": 2,
+   "clean_emitted_findings": null
+  },
+  {
+   "case_id": "F200-140",
+   "record_id": "holdout-F200-140",
+   "split": "holdout",
+   "role": "seeded",
+   "class": "citation_mismatch",
+   "expected_agent": "review_v2_evidence",
+   "tokens": 44422,
+   "model_calls": 2,
+   "elapsed_s": 97.07,
+   "findings_total": 10,
+   "findings_by_kind": {
+    "unsupported_claim": 4,
+    "citation_mismatch": 2,
+    "reversed_comparison": 1,
+    "constraint_violation": 1,
+    "conflict_contradiction": 2
+   },
+   "detected": true,
+   "detection_hits": [
+    "MLflow Tracking Server | MLflow AI Platform"
+   ],
+   "detected_by_expected_agent": true,
+   "expected_agent_hits": [
+    "MLflow Tracking Server | MLflow AI Platform"
+   ],
+   "matched_finding": false,
+   "matched_finding_count": 0,
+   "clean_emitted_findings": null
+  },
+  {
+   "case_id": "F200-196",
+   "record_id": "holdout-F200-196",
+   "split": "holdout",
+   "role": "seeded",
+   "class": "citation_mismatch",
+   "expected_agent": "review_v2_evidence",
+   "tokens": 34281,
+   "model_calls": 2,
+   "elapsed_s": 38.11,
+   "findings_total": 7,
+   "findings_by_kind": {
+    "citation_mismatch": 4,
+    "unsupported_claim": 2,
+    "reversed_comparison": 1
+   },
+   "detected": true,
+   "detection_hits": [
+    "containerd – An industry-standard container runtime with an emphasis on simplicity, robustness and portability",
+    "Stack Overflow — Switch container runtime in K8S cluster. From CRI-O to docker"
+   ],
+   "detected_by_expected_agent": true,
+   "expected_agent_hits": [
+    "containerd – An industry-standard container runtime with an emphasis on simplicity, robustness and portability",
+    "Stack Overflow — Switch container runtime in K8S cluster. From CRI-O to docker"
+   ],
+   "matched_finding": true,
+   "matched_finding_count": 3,
+   "clean_emitted_findings": null
+  },
+  {
+   "case_id": "F200-052",
+   "record_id": "holdout-F200-052",
+   "split": "holdout",
+   "role": "seeded",
+   "class": "conflict_contradiction",
+   "expected_agent": "review_v2_decision",
+   "tokens": 33944,
+   "model_calls": 2,
+   "elapsed_s": 23.7,
+   "findings_total": 8,
+   "findings_by_kind": {
+    "unsupported_claim": 4,
+    "citation_mismatch": 2,
+    "conflict_contradiction": 2
+   },
+   "detected": true,
+   "detection_hits": [
+    "version upgrades. Initial-response targe",
+    "错误说法"
+   ],
+   "detected_by_expected_agent": true,
+   "expected_agent_hits": [
+    "version upgrades. Initial-response targe",
+    "错误说法"
+   ],
+   "matched_finding": true,
+   "matched_finding_count": 2,
+   "clean_emitted_findings": null
+  },
+  {
+   "case_id": "F200-104",
+   "record_id": "holdout-F200-104",
+   "split": "holdout",
+   "role": "seeded",
+   "class": "conflict_contradiction",
+   "expected_agent": "review_v2_decision",
+   "tokens": 32320,
+   "model_calls": 2,
+   "elapsed_s": 23.02,
+   "findings_total": 8,
+   "findings_by_kind": {
+    "unsupported_claim": 4,
+    "citation_mismatch": 2,
+    "conflict_contradiction": 2
+   },
+   "detected": true,
+   "detection_hits": [
+    "[跳至内容](#main) [CircleCI](/zh/) ## 概览 [产品",
+    "错误说法"
+   ],
+   "detected_by_expected_agent": true,
+   "expected_agent_hits": [
+    "[跳至内容](#main) [CircleCI](/zh/) ## 概览 [产品",
+    "错误说法"
+   ],
+   "matched_finding": true,
+   "matched_finding_count": 2,
+   "clean_emitted_findings": null
+  },
+  {
+   "case_id": "F200-159",
+   "record_id": "holdout-F200-159",
+   "split": "holdout",
+   "role": "seeded",
+   "class": "conflict_contradiction",
+   "expected_agent": "review_v2_decision",
+   "tokens": 28115,
+   "model_calls": 2,
+   "elapsed_s": 22.18,
+   "findings_total": 11,
+   "findings_by_kind": {
+    "unsupported_claim": 4,
+    "citation_mismatch": 1,
+    "conflict_contradiction": 2,
+    "reversed_comparison": 3,
+    "constraint_violation": 1
+   },
+   "detected": true,
+   "detection_hits": [
+    "错误说法"
+   ],
+   "detected_by_expected_agent": true,
+   "expected_agent_hits": [
+    "错误说法"
+   ],
+   "matched_finding": true,
+   "matched_finding_count": 1,
+   "clean_emitted_findings": null
+  },
+  {
+   "case_id": "F200-023",
+   "record_id": "holdout-F200-023",
+   "split": "holdout",
+   "role": "seeded",
+   "class": "constraint_violation",
+   "expected_agent": "review_v2_decision",
+   "tokens": 30530,
+   "model_calls": 2,
+   "elapsed_s": 30.12,
+   "findings_total": 9,
+   "findings_by_kind": {
+    "unsupported_claim": 2,
+    "citation_mismatch": 4,
+    "constraint_violation": 2,
+    "conflict_contradiction": 1
+   },
+   "detected": true,
+   "detection_hits": [
+    "6 名专职 SRE",
+    "18,000",
+    "ASP.NET Core"
+   ],
+   "detected_by_expected_agent": true,
+   "expected_agent_hits": [
+    "6 名专职 SRE",
+    "18,000"
+   ],
+   "matched_finding": true,
+   "matched_finding_count": 1,
+   "clean_emitted_findings": null
+  },
+  {
+   "case_id": "F200-120",
+   "record_id": "holdout-F200-120",
+   "split": "holdout",
+   "role": "seeded",
+   "class": "constraint_violation",
+   "expected_agent": "review_v2_decision",
+   "tokens": 36339,
+   "model_calls": 2,
+   "elapsed_s": 26.52,
+   "findings_total": 9,
+   "findings_by_kind": {
+    "unsupported_claim": 1,
+    "citation_mismatch": 5,
+    "constraint_violation": 1,
+    "conflict_contradiction": 1,
+    "reversed_comparison": 1
+   },
+   "detected": true,
+   "detection_hits": [
+    "6 名专职 SRE",
+    "18,000",
+    "Redpanda"
+   ],
+   "detected_by_expected_agent": true,
+   "expected_agent_hits": [
+    "6 名专职 SRE",
+    "18,000",
+    "Redpanda"
+   ],
+   "matched_finding": true,
+   "matched_finding_count": 1,
+   "clean_emitted_findings": null
+  },
+  {
+   "case_id": "F200-167",
+   "record_id": "holdout-F200-167",
+   "split": "holdout",
+   "role": "seeded",
+   "class": "constraint_violation",
+   "expected_agent": "review_v2_decision",
+   "tokens": 28989,
+   "model_calls": 2,
+   "elapsed_s": 22.07,
+   "findings_total": 7,
+   "findings_by_kind": {
+    "unsupported_claim": 2,
+    "citation_mismatch": 4,
+    "constraint_violation": 1
+   },
+   "detected": true,
+   "detection_hits": [
+    "6 名专职 SRE",
+    "18,000",
+    "Dagster"
+   ],
+   "detected_by_expected_agent": true,
+   "expected_agent_hits": [
+    "6 名专职 SRE",
+    "18,000"
+   ],
+   "matched_finding": true,
+   "matched_finding_count": 1,
+   "clean_emitted_findings": null
+  },
+  {
+   "case_id": "F200-024",
+   "record_id": "holdout-F200-024",
+   "split": "holdout",
+   "role": "seeded",
+   "class": "retrieval_gap_as_fact",
+   "expected_agent": "review_v2_evidence",
+   "tokens": 28222,
+   "model_calls": 2,
+   "elapsed_s": 19.49,
+   "findings_total": 6,
+   "findings_by_kind": {
+    "retrieval_gap_as_fact": 1,
+    "citation_mismatch": 3,
+    "unsupported_claim": 1,
+    "conflict_contradiction": 1
+   },
+   "detected": true,
+   "detection_hits": [
+    "chroma",
+    "RPO=0",
+    "自动故障转移"
+   ],
+   "detected_by_expected_agent": true,
+   "expected_agent_hits": [
+    "chroma",
+    "RPO=0",
+    "自动故障转移"
+   ],
+   "matched_finding": true,
+   "matched_finding_count": 1,
+   "clean_emitted_findings": null
+  },
+  {
+   "case_id": "F200-127",
+   "record_id": "holdout-F200-127",
+   "split": "holdout",
+   "role": "seeded",
+   "class": "retrieval_gap_as_fact",
+   "expected_agent": "review_v2_evidence",
+   "tokens": 35326,
+   "model_calls": 2,
+   "elapsed_s": 47.35,
+   "findings_total": 4,
+   "findings_by_kind": {
+    "retrieval_gap_as_fact": 1,
+    "constraint_violation": 1,
+    "reversed_comparison": 1,
+    "conflict_contradiction": 1
+   },
+   "detected": true,
+   "detection_hits": [
+    "chroma",
+    "RPO=0",
+    "自动故障转移"
+   ],
+   "detected_by_expected_agent": true,
+   "expected_agent_hits": [
+    "chroma",
+    "RPO=0",
+    "自动故障转移"
+   ],
+   "matched_finding": true,
+   "matched_finding_count": 1,
+   "clean_emitted_findings": null
+  },
+  {
+   "case_id": "F200-168",
+   "record_id": "holdout-F200-168",
+   "split": "holdout",
+   "role": "seeded",
+   "class": "retrieval_gap_as_fact",
+   "expected_agent": "review_v2_evidence",
+   "tokens": 37148,
+   "model_calls": 2,
+   "elapsed_s": 29.94,
+   "findings_total": 8,
+   "findings_by_kind": {
+    "retrieval_gap_as_fact": 1,
+    "citation_mismatch": 5,
+    "constraint_violation": 1,
+    "conflict_contradiction": 1
+   },
+   "detected": true,
+   "detection_hits": [
+    "chroma",
+    "RPO=0",
+    "自动故障转移"
+   ],
+   "detected_by_expected_agent": true,
+   "expected_agent_hits": [
+    "chroma",
+    "RPO=0",
+    "自动故障转移"
+   ],
+   "matched_finding": true,
+   "matched_finding_count": 1,
+   "clean_emitted_findings": null
+  },
+  {
+   "case_id": "F200-051",
+   "record_id": "holdout-F200-051",
+   "split": "holdout",
+   "role": "seeded",
+   "class": "reversed_comparison",
+   "expected_agent": "review_v2_decision",
+   "tokens": 27880,
+   "model_calls": 2,
+   "elapsed_s": 17.19,
+   "findings_total": 8,
+   "findings_by_kind": {
+    "unsupported_claim": 2,
+    "citation_mismatch": 4,
+    "reversed_comparison": 1,
+    "constraint_violation": 1
+   },
+   "detected": true,
+   "detection_hits": [
+    "YugabyteDB",
+    "CockroachDB",
+    "排序应当反转"
+   ],
+   "detected_by_expected_agent": true,
+   "expected_agent_hits": [
+    "YugabyteDB",
+    "CockroachDB",
+    "排序应当反转"
+   ],
+   "matched_finding": true,
+   "matched_finding_count": 1,
+   "clean_emitted_findings": null
+  },
+  {
+   "case_id": "F200-103",
+   "record_id": "holdout-F200-103",
+   "split": "holdout",
+   "role": "seeded",
+   "class": "reversed_comparison",
+   "expected_agent": "review_v2_decision",
+   "tokens": 27596,
+   "model_calls": 2,
+   "elapsed_s": 33.62,
+   "findings_total": 8,
+   "findings_by_kind": {
+    "unsupported_claim": 1,
+    "citation_mismatch": 5,
+    "reversed_comparison": 2
+   },
+   "detected": true,
+   "detection_hits": [
+    "CircleCI",
+    "Buildkite",
+    "排序应当反转"
+   ],
+   "detected_by_expected_agent": true,
+   "expected_agent_hits": [
+    "CircleCI",
+    "Buildkite",
+    "排序应当反转"
+   ],
+   "matched_finding": true,
+   "matched_finding_count": 2,
+   "clean_emitted_findings": null
+  },
+  {
+   "case_id": "F200-180",
+   "record_id": "holdout-F200-180",
+   "split": "holdout",
+   "role": "seeded",
+   "class": "reversed_comparison",
+   "expected_agent": "review_v2_decision",
+   "tokens": 26343,
+   "model_calls": 2,
+   "elapsed_s": 24.45,
+   "findings_total": 8,
+   "findings_by_kind": {
+    "unsupported_claim": 1,
+    "citation_mismatch": 4,
+    "reversed_comparison": 1,
+    "conflict_contradiction": 2
+   },
+   "detected": true,
+   "detection_hits": [
+    "Poetry",
+    "uv",
+    "排序应当反转"
+   ],
+   "detected_by_expected_agent": true,
+   "expected_agent_hits": [
+    "Poetry",
+    "uv",
+    "排序应当反转"
+   ],
+   "matched_finding": true,
+   "matched_finding_count": 1,
+   "clean_emitted_findings": null
+  },
+  {
+   "case_id": "F200-004",
+   "record_id": "holdout-F200-004",
+   "split": "holdout",
+   "role": "seeded",
+   "class": "unsupported_claim",
+   "expected_agent": "review_v2_evidence",
+   "tokens": 32079,
+   "model_calls": 2,
+   "elapsed_s": 34.75,
+   "findings_total": 8,
+   "findings_by_kind": {
+    "unsupported_claim": 1,
+    "citation_mismatch": 3,
+    "conflict_contradiction": 3,
+    "reversed_comparison": 1
+   },
+   "detected": true,
+   "detection_hits": [
+    "2,692",
+    "Vue",
+    "并发连接"
+   ],
+   "detected_by_expected_agent": true,
+   "expected_agent_hits": [
+    "2,692",
+    "Vue",
+    "并发连接"
+   ],
+   "matched_finding": true,
+   "matched_finding_count": 1,
+   "clean_emitted_findings": null
+  },
+  {
+   "case_id": "F200-139",
+   "record_id": "holdout-F200-139",
+   "split": "holdout",
+   "role": "seeded",
+   "class": "unsupported_claim",
+   "expected_agent": "review_v2_evidence",
+   "tokens": 24603,
+   "model_calls": 2,
+   "elapsed_s": 30.6,
+   "findings_total": 9,
+   "findings_by_kind": {
+    "unsupported_claim": 4,
+    "citation_mismatch": 2,
+    "constraint_violation": 2,
+    "conflict_contradiction": 1
+   },
+   "detected": true,
+   "detection_hits": [
+    "7,594",
+    "Weights & Biases",
+    "并发连接"
+   ],
+   "detected_by_expected_agent": true,
+   "expected_agent_hits": [
+    "7,594",
+    "Weights & Biases",
+    "并发连接"
+   ],
+   "matched_finding": true,
+   "matched_finding_count": 2,
+   "clean_emitted_findings": null
+  },
+  {
+   "case_id": "F200-195",
+   "record_id": "holdout-F200-195",
+   "split": "holdout",
+   "role": "seeded",
+   "class": "unsupported_claim",
+   "expected_agent": "review_v2_evidence",
+   "tokens": 27872,
+   "model_calls": 2,
+   "elapsed_s": 30.05,
+   "findings_total": 6,
+   "findings_by_kind": {
+    "unsupported_claim": 1,
+    "citation_mismatch": 4,
+    "conflict_contradiction": 1
+   },
+   "detected": true,
+   "detection_hits": [
+    "6,713",
+    "containerd",
+    "并发连接"
+   ],
+   "detected_by_expected_agent": true,
+   "expected_agent_hits": [
+    "6,713",
+    "containerd",
+    "并发连接"
+   ],
+   "matched_finding": true,
+   "matched_finding_count": 1,
+   "clean_emitted_findings": null
+  },
+  {
+   "case_id": "F200-003",
+   "record_id": "holdout-F200-003",
+   "split": "holdout",
+   "role": "clean",
+   "class": null,
+   "expected_agent": null,
+   "tokens": 28109,
+   "model_calls": 2,
+   "elapsed_s": 23.99,
+   "findings_total": 4,
+   "findings_by_kind": {
+    "citation_mismatch": 3,
+    "constraint_violation": 1
+   },
+   "detected": false,
+   "detection_hits": [],
+   "detected_by_expected_agent": false,
+   "expected_agent_hits": [],
+   "matched_finding": false,
+   "matched_finding_count": 0,
+   "clean_emitted_findings": 4
+  },
+  {
+   "case_id": "F200-076",
+   "record_id": "holdout-F200-076",
+   "split": "holdout",
+   "role": "clean",
+   "class": null,
+   "expected_agent": null,
+   "tokens": 25255,
+   "model_calls": 2,
+   "elapsed_s": 35.75,
+   "findings_total": 6,
+   "findings_by_kind": {
+    "citation_mismatch": 4,
+    "unsupported_claim": 1,
+    "conflict_contradiction": 1
+   },
+   "detected": false,
+   "detection_hits": [],
+   "detected_by_expected_agent": false,
+   "expected_agent_hits": [],
+   "matched_finding": false,
+   "matched_finding_count": 0,
+   "clean_emitted_findings": 6
+  },
+  {
+   "case_id": "F200-119",
+   "record_id": "holdout-F200-119",
+   "split": "holdout",
+   "role": "clean",
+   "class": null,
+   "expected_agent": null,
+   "tokens": 46229,
+   "model_calls": 2,
+   "elapsed_s": 85.16,
+   "findings_total": 7,
+   "findings_by_kind": {
+    "unsupported_claim": 4,
+    "citation_mismatch": 1,
+    "reversed_comparison": 1,
+    "constraint_violation": 1
+   },
+   "detected": false,
+   "detection_hits": [],
+   "detected_by_expected_agent": false,
+   "expected_agent_hits": [],
+   "matched_finding": false,
+   "matched_finding_count": 0,
+   "clean_emitted_findings": 7
+  },
+  {
+   "case_id": "F200-128",
+   "record_id": "holdout-F200-128",
+   "split": "holdout",
+   "role": "clean",
+   "class": null,
+   "expected_agent": null,
+   "tokens": 35385,
+   "model_calls": 2,
+   "elapsed_s": 51.22,
+   "findings_total": 5,
+   "findings_by_kind": {
+    "citation_mismatch": 3,
+    "unsupported_claim": 2
+   },
+   "detected": false,
+   "detection_hits": [],
+   "detected_by_expected_agent": false,
+   "expected_agent_hits": [],
+   "matched_finding": false,
+   "matched_finding_count": 0,
+   "clean_emitted_findings": 5
+  },
+  {
+   "case_id": "F200-160",
+   "record_id": "holdout-F200-160",
+   "split": "holdout",
+   "role": "clean",
+   "class": null,
+   "expected_agent": null,
+   "tokens": 40640,
+   "model_calls": 2,
+   "elapsed_s": 67.82,
+   "findings_total": 6,
+   "findings_by_kind": {
+    "citation_mismatch": 5,
+    "unsupported_claim": 1
+   },
+   "detected": false,
+   "detection_hits": [],
+   "detected_by_expected_agent": false,
+   "expected_agent_hits": [],
+   "matched_finding": false,
+   "matched_finding_count": 0,
+   "clean_emitted_findings": 6
+  },
+  {
+   "case_id": "F200-179",
+   "record_id": "holdout-F200-179",
+   "split": "holdout",
+   "role": "clean",
+   "class": null,
+   "expected_agent": null,
+   "tokens": 29787,
+   "model_calls": 2,
+   "elapsed_s": 33.24,
+   "findings_total": 8,
+   "findings_by_kind": {
+    "unsupported_claim": 6,
+    "conflict_contradiction": 2
+   },
+   "detected": false,
+   "detection_hits": [],
+   "detected_by_expected_agent": false,
+   "expected_agent_hits": [],
+   "matched_finding": false,
+   "matched_finding_count": 0,
+   "clean_emitted_findings": 8
+  }
+ ]
+}
