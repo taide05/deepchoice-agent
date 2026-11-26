@@ -1,7 +1,8 @@
 # DeepChoice B2 · 证据预算 v2 与离线重放（2026-11-24）
 
 > 分支：`feat/dc-b2-evidence-budget`（从 `main` 的 B1 合并点 `54fe794` 起）。
-> 状态：**B2 代码与 dry-run 覆盖分析完成；live 4-run smoke 已完成并记录真实成本；48 次全量分档实验待用户批准预算后执行。**
+> 状态：**B2 代码、coverage v2 字段、离线重放 harness 完成；12 例 × 4 档全量实验已执行
+> （48/48 case-run，实际 3,140,459 tokens）；结果与限制见第 3/4/4.5/5 节。质量层评审指标与重复运行待下一步。**
 > 本轮未 push；未重跑 200 例；未改简历/TEE/200 例题集。
 
 ## 1. 口径与裁决
@@ -94,6 +95,50 @@ pwsh -Command "cd D:\deepchoice-agent; python scripts/eval_evidence_budget.py --
 - 成本投影（按 smoke 平均 62,585 tokens/run）：**48 次 case-run ≈ 3.0M tokens**（区间约 2.5–3.4M，
   取决于长文 case 与 48k 档占比）；脚本串行耗时约 1.9–3.4 小时。**执行前需用户确认该预算**。
 
+## 4.5 全量 12 例 × 4 档结果（2026-11-24 执行完成）
+
+用户批准后在并发 3、硬上限 3,500,000 tokens 下跑完 **48/48 case-run，实际消耗 3,140,459 tokens**
+（平均 65,426/run；未触发 token cap）。原始结果 `docs/increment/scratch/b2-evidence-budget-full.json`
+（1.8MB，含 48 份完整报告，未入库）；摘要 `b2-evidence-budget-full-summary.json`（159KB，已入库）。
+
+### 4.5.1 分档聚合（12 例/档）
+
+| budget | tokens 合计 | tokens 均值 | 可见比均值 | 截断来源均值 | decision hits 均值 | 报告字符均值 | 引用数均值 | decision_status 分布 | confidence 分布 |
+|---:|---:|---:|---:|---:|---:|---:|---:|---|---|
+| 12,000 | 708,828 | 59,069 | 0.307 | 11.8 | 44.2 | 23,082.5 | 60.8 | conditional 11 / insufficient 1 | low 9 / medium 3 |
+| 24,000 | 836,672 | 69,723 | 0.709 | 3.6 | 77.1 | 24,013.2 | 64.5 | conditional 11 / insufficient 1 | low 8 / medium 4 |
+| **32,000（baseline）** | **783,364** | **65,280** | **0.902** | **1.5** | **80.1** | **20,917.0** | **47.2** | conditional 10 / insufficient 1 / recommended 1 | low 6 / medium 6 |
+| 48,000 | 811,595 | 67,633 | 0.977 | 0.5 | 80.5 | 21,551.3 | 54.8 | conditional 11 / recommended 1 | low 6 / medium 6 |
+
+### 4.5.2 逐 case 决策状态（paired）
+
+```text
+F200-001: 12k conditional | 24k insufficient | 32k insufficient | 48k conditional
+F200-021: 12k insufficient | 24k conditional | 32k conditional | 48k conditional
+F200-049/073/101/117/125/157/165/193: 四档均 conditional
+F200-137: 12k/24k/32k conditional | 48k recommended（winner=Weights & Biases）
+F200-177: 12k/24k/48k conditional | 32k recommended（winner=uv）
+```
+
+### 4.5.3 解释（必须带限制读）
+
+1. **覆盖指标按设计随预算单调上升**：可见比 0.307→0.709→0.902→0.977，截断来源 11.8→3.6→1.5→0.5，
+   decision hits 44→77→80→80。这是确定性的证据包行为，可作为 B2 的主指标。
+2. **token 成本没有随预算单调下降**：12k 均值 59,069 比 32k（65,280）低约 9.5%，但 24k 均值反而
+   高于 32k（回答长度/自审输出方差远大于 prompt 证据差），48k 与 32k 基本持平（+3.6%）。
+   在单次运行、无重复的 pilot 里，**不能用总 token 断言“降预算省钱”**；需要按 agent 拆分
+   prompt/completion 或多次重复才能得到稳定成本曲线。
+3. **决策级结构化代理没有显示出稳定的“预算越大越好”**：四档的 decision_status 都以 conditional
+   为主（各档 10–11/12），仅个别 case 在两档间翻转（F200-001、F200-021、F200-137、F200-177），
+   且翻转方向并不单调。单次运行下无法区分“证据内容变化导致的决策变化”与“模型输出随机性”；
+   不能据此宣称 12k/24k 损失或 48k 提升质量。
+4. 引用数/报告长度同样有较大波动（47–65 引用、20.9k–24.0k 字符），未显示预算趋势。
+5. F200-101 在 48k 仍只有 0.73 可见比（长文 case），说明 48k 也不是“完全覆盖”档。
+
+**结论（pilot 级）**：32k baseline 在覆盖上明显优于 24k/12k（0.902 vs 0.709/0.307），而 48k 只对
+少量长文 case 有额外覆盖收益；**没有证据支持把默认从 32k 降低**；也没有证据支持把默认升到 48k。
+质量层结论必须等下一步的评审化指标与重复运行，当前不下“预算 A 优于 B”的质量断言。
+
 ## 5. 已知限制（对外表述必须带）
 
 - 证据来自存档 `stored body`：B0 统计 22.3% 的 body source 有 stored 截断（官方页默认 8,000 chars），
@@ -107,11 +152,12 @@ pwsh -Command "cd D:\deepchoice-agent; python scripts/eval_evidence_budget.py --
 
 ## 6. 下一步
 
-1. 用户确认 ~3.0M tokens 预算后，跑 12 例 × 4 档（最多 48 次 case-run），产出分档表：
-   每例 paired 变化、usable/decision-grade 的结构化代理、unsupported claim 数（需要评审流程）、
-   token、P50/P95、`visible_ratio`、`omitted_sources`、`decision_window_hits`。
-2. 按计划做同池 24–30 个 disjoint case 的确认集（默认预算不动）。
-3. 仍需完成：B1 的真实服务端到端 1 例验证（已获同意，未执行）；B3 先全离线 pilot。
+1. **全量实验已完成**（本节 4.5）。下一步把 48 份报告做评审化指标（unsupported claim / 引用不匹配 /
+   条件与缺口保留 / C4 guardrail），并在关键格（12k vs 32k）做 2–3 次重复以分离模型随机性；
+   当前 48 份报告全文保存在本地 `b2-evidence-budget-full.json`（未入库）。
+2. 按计划做同池 24–30 个 disjoint case 的确认集（默认预算 32k 不动）。
+3. B1 的真实服务端到端 1 例验证**已完成**（见 B1 报告第 11 节；真实 case 87,622 tokens）。
+4. B3 先全离线 pilot（已裁决）；本 B2 的 coverage 字段可直接作为 B3 报告的结构化输入。
 
 ## 7. 复现命令
 

@@ -195,6 +195,8 @@ async def _live_replay(state: dict, budget: int) -> dict:
         "winner": recommendation.get("winner"),
         "confidence": working.get("confidence"),
         "report_chars": len(str(working.get("report") or "")),
+        "report": str(working.get("report") or ""),
+        "report_source_citations": str(working.get("report") or "").count("[Source:"),
         "evidence": evidence,
         "synth_signal": synth_signal,
         "review_signal": review_signal,
@@ -214,26 +216,36 @@ async def run_replay(args) -> dict:
     if missing:
         raise SystemExit(f"no archived snapshot for cases: {missing}")
 
+    snapshots: dict[str, dict] = {}
+    for case in selected:
+        path = Path(index[_compact(case["task"]["query"])])
+        snapshots[case["id"]] = json.loads(path.read_text(encoding="utf-8"))
+
     budgets = [int(item) for item in args.budgets.split(",") if item.strip()]
+    plan = [(case, budget) for case in selected for budget in budgets]
+    if args.limit:
+        plan = plan[:args.limit]
+    print(f"planned {len(plan)} case-runs; live={bool(args.live)} "
+          f"concurrency={max(1, args.concurrency)}", flush=True)
+
     runs: list[dict] = []
     spent_tokens = 0
     stopped = None
-    for case in selected:
-        path = Path(index[_compact(case["task"]["query"])])
-        snapshot = json.loads(path.read_text(encoding="utf-8"))
-        base = _base_state(snapshot)
-        for budget in budgets:
-            if args.limit and len(runs) >= args.limit:
-                stopped = "limit_reached"
-                break
+    semaphore = asyncio.Semaphore(max(1, args.concurrency))
+
+    async def run_one(position: int, case: dict, budget: int) -> None:
+        nonlocal spent_tokens, stopped
+        async with semaphore:
             if args.live and spent_tokens >= args.token_cap:
-                stopped = "token_cap_reached"
-                break
+                stopped = stopped or "token_cap_reached"
+                return
+            snapshot = snapshots[case["id"]]
+            base = _base_state(snapshot)
             row = {
                 "case_id": case["id"],
                 "category": case.get("category"),
                 "scene": case.get("scene"),
-                "snapshot": str(path),
+                "snapshot": index[_compact(case["task"]["query"])],
                 "budget_chars": budget,
                 "dry_run": not args.live,
             }
@@ -241,26 +253,39 @@ async def run_replay(args) -> dict:
                 result = await _live_replay(base, budget)
                 spent_tokens += result["tokens"]
                 row.update(result)
-                print(f"  {case['id']} budget={budget} tokens={result['tokens']} "
+                print(f"  [{position + 1}/{len(plan)}] {case['id']} "
+                      f"budget={budget} tokens={result['tokens']} "
                       f"visible_ratio={result['evidence'].get('visible_ratio')} "
                       f"status={result.get('decision_status')} "
-                      f"elapsed={result['elapsed_s']}s", flush=True)
+                      f"elapsed={result['elapsed_s']}s (spent={spent_tokens})",
+                      flush=True)
             else:
                 row["evidence"] = _package_metrics(base, budget)
-                print(f"  {case['id']} budget={budget} "
+                print(f"  [{position + 1}/{len(plan)}] {case['id']} "
+                      f"budget={budget} "
                       f"visible_ratio={row['evidence']['visible_ratio']} "
                       f"omitted_sources={row['evidence']['omitted_sources']} "
                       f"decision_hits={row['evidence']['decision_window_hits']}",
                       flush=True)
             row["cumulative_tokens"] = spent_tokens
             runs.append(row)
-        if stopped:
-            break
+
+    await asyncio.gather(*[
+        run_one(position, case, budget)
+        for position, (case, budget) in enumerate(plan)
+    ])
+    # Completion order varies under concurrency; keep the planned order stable.
+    order = {(row["case_id"], row["budget_chars"]): position
+             for position, (case, budget) in enumerate(plan)
+             for row in [{"case_id": case["id"], "budget_chars": budget}]}
+    runs.sort(key=lambda row: order.get(
+        (row["case_id"], row["budget_chars"]), len(plan)))
 
     return {
         "meta": {
             "generated_at": time.strftime("%Y-%m-%dT%H:%M:%S%z"),
             "live": bool(args.live),
+            "concurrency": max(1, args.concurrency),
             "snapshot_root": str(args.snapshot_root),
             "budgets": budgets,
             "cases": [case["id"] for case in selected],
@@ -289,6 +314,8 @@ def main() -> int:
     parser.add_argument("--output", default=str(DEFAULT_OUTPUT))
     parser.add_argument("--live", action="store_true",
                         help="call the real LLM (costs money); default is coverage-only")
+    parser.add_argument("--concurrency", type=int, default=1,
+                        help="parallel case-runs (default 1; each is an independent replay)")
     parser.add_argument("--token-cap", type=int, default=400_000)
     args = parser.parse_args()
 
