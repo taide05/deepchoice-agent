@@ -81,13 +81,17 @@
 - 审查层质量用 detection/correction/false-positive 描述，不做显著性声明；clean 只有 12 份。
 - 模型/服务端在 temperature 0 下也非确定（B2 重复运行已证）；v2 若需比较，关键格需重复 ≥2 次。
 
-## 7. S1 进展（2026-11-24）
+## 8. S2 进展：v1 gap audit（2026-11-24）
 
-- `scripts/build_review_eval.py` 已实现并跑通：200/200 存档匹配；48 份评测集 **validation 无问题**
-  （dev/holdout 各 24：18 seeded + 6 clean；6 类各 6；0 degraded、0 scene fallback；clean 全部未修改）。
-- 评测集：`docs/increment/scratch/b3-review-eval-summary.json`（入库，16KB）+
-  `b3-review-eval-full.json`（5.5MB，含完整报告与 gold label，本地保留不入库）。
-- 单测 `tests/test_build_review_eval.py`：10 passed（plan 48 格、每 split 18+6、每类 6、注入器契约、
-  端到端合成数据构建、非法 cell 报错）；全量 1050 passed / 4 skipped。
-- 风险记录：注入文本是规则模板（中英双语按 task.language），不是自然错误分布；后续 S2 判定用
-  gold `detect_keywords`/`expected_fix`，不依赖注入文本风格。
+- `scripts/run_review_eval.py` 已实现：从存档重建 state、跑 v1 self-reviewer、LLM observer 捕获原始
+  review JSON 与 token usage，按 gold 关键词计 detection/correction/clean FP，输出逐条 + 聚合 JSON。
+- dev 24 份结果（24/24 completed，**1,036,232 tokens**，24 calls，均值 43,176/条）：
+  detection 11/18 = 61.1%，correction 10/18 = 55.6%。
+  - 3/3：unsupported_claim、constraint_violation；
+  - reversed_comparison detection 3/3 / correction 2/3；citation_mismatch 2/3；
+  - **盲区：retrieval_gap_as_fact 0/3、conflict_contradiction 0/3**。
+  - clean 6/6 收到 correction（15 条、0 rejected）→ clean FP 口径需细化。
+- 结果与缺口分析见 `docs/increment/B3-review-report.md` 第 2 节；证据
+  `docs/increment/scratch/b3-v1-gap-audit-summary.json`（入库）+ 全文（275KB，本地保留）。
+- **Stage gate**：S3 两个 Agent 的分工与预算（≈1.65M tokens、calls 120/144）已在报告第 3 节提案，
+  待确认后执行；确认前不写 v2 代码、不跑 holdout。

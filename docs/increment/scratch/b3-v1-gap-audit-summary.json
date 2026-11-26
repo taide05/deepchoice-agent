@@ -1,0 +1,866 @@
+{
+ "meta": {
+  "generated_at": "2026-11-26T16:27:50+0800",
+  "eval": "D:\\deepchoice-agent\\docs\\increment\\scratch\\b3-review-eval-full.json",
+  "split": "dev",
+  "live": true,
+  "token_cap": 1500000,
+  "tokens_spent": 1036232,
+  "label": "B3 S2 v1 self-review gap audit on seeded archived reports; detection is keyword-based on the captured raw review JSON"
+ },
+ "aggregate": {
+  "records": 24,
+  "seeded": 18,
+  "clean": 6,
+  "seeded_detection_rate": 0.611,
+  "seeded_correction_rate": 0.556,
+  "clean_false_positive_rate": 1.0,
+  "clean_false_positives": 6,
+  "clean_corrections_emitted": 15,
+  "clean_corrections_rejected": 0,
+  "calls_by_tag": {
+   "self_reviewer": 24
+  },
+  "review_completed": 24,
+  "review_unavailable": 0,
+  "checks_failed_total": 59,
+  "corrections_emitted_total": 70,
+  "corrections_applied_total": 69,
+  "tokens_total": 1036232,
+  "tokens_mean": 43176.3,
+  "model_calls_total": 24,
+  "per_class": {
+   "citation_mismatch": {
+    "n": 3,
+    "detected": 2,
+    "corrected": 2,
+    "detection_rate": 0.667,
+    "correction_rate": 0.667,
+    "review_status": {
+     "completed": 3
+    }
+   },
+   "conflict_contradiction": {
+    "n": 3,
+    "detected": 0,
+    "corrected": 0,
+    "detection_rate": 0.0,
+    "correction_rate": 0.0,
+    "review_status": {
+     "completed": 3
+    }
+   },
+   "constraint_violation": {
+    "n": 3,
+    "detected": 3,
+    "corrected": 3,
+    "detection_rate": 1.0,
+    "correction_rate": 1.0,
+    "review_status": {
+     "completed": 3
+    }
+   },
+   "retrieval_gap_as_fact": {
+    "n": 3,
+    "detected": 0,
+    "corrected": 0,
+    "detection_rate": 0.0,
+    "correction_rate": 0.0,
+    "review_status": {
+     "completed": 3
+    }
+   },
+   "reversed_comparison": {
+    "n": 3,
+    "detected": 3,
+    "corrected": 2,
+    "detection_rate": 1.0,
+    "correction_rate": 0.667,
+    "review_status": {
+     "completed": 3
+    }
+   },
+   "unsupported_claim": {
+    "n": 3,
+    "detected": 3,
+    "corrected": 3,
+    "detection_rate": 1.0,
+    "correction_rate": 1.0,
+    "review_status": {
+     "completed": 3
+    }
+   }
+  }
+ },
+ "rows": [
+  {
+   "case_id": "F200-002",
+   "split": "dev",
+   "role": "seeded",
+   "class": "citation_mismatch",
+   "tokens": 46137,
+   "model_calls": 1,
+   "call_tags": {
+    "self_reviewer": 1
+   },
+   "review_status": "completed",
+   "review_validation_error": null,
+   "review_attempts": 1,
+   "passed_count": 0,
+   "confidence": "low",
+   "checks_failed": 6,
+   "gaps_found": 8,
+   "corrections_emitted": 4,
+   "corrections_applied": 4,
+   "corrections_rejected": 0,
+   "detected": true,
+   "detection_hits": [
+    "Vue.js — Official Documentation"
+   ],
+   "corrected": true,
+   "correction_hits": [
+    "Vue.js — Official Documentation"
+   ],
+   "false_positive": null,
+   "gold_expected_fix": "restore the citation to Svelte — Official Documentation",
+   "elapsed_s": 123.22,
+   "reviewed_decision_status": "conditional",
+   "reviewed_report_chars": 15517
+  },
+  {
+   "case_id": "F200-021",
+   "split": "dev",
+   "role": "seeded",
+   "class": "citation_mismatch",
+   "tokens": 36856,
+   "model_calls": 1,
+   "call_tags": {
+    "self_reviewer": 1
+   },
+   "review_status": "completed",
+   "review_validation_error": null,
+   "review_attempts": 1,
+   "passed_count": 6,
+   "confidence": "low",
+   "checks_failed": 0,
+   "gaps_found": 8,
+   "corrections_emitted": 1,
+   "corrections_applied": 1,
+   "corrections_rejected": 0,
+   "detected": false,
+   "detection_hits": [],
+   "corrected": false,
+   "correction_hits": [],
+   "false_positive": null,
+   "gold_expected_fix": "restore the citation to ASP.NET Core — deep documentation — learn.microsoft.com/core/host-and-deploy",
+   "elapsed_s": 93.42,
+   "reviewed_decision_status": "conditional",
+   "reviewed_report_chars": 19886
+  },
+  {
+   "case_id": "F200-126",
+   "split": "dev",
+   "role": "seeded",
+   "class": "citation_mismatch",
+   "tokens": 41873,
+   "model_calls": 1,
+   "call_tags": {
+    "self_reviewer": 1
+   },
+   "review_status": "completed",
+   "review_validation_error": null,
+   "review_attempts": 1,
+   "passed_count": 3,
+   "confidence": "low",
+   "checks_failed": 3,
+   "gaps_found": 8,
+   "corrections_emitted": 3,
+   "corrections_applied": 3,
+   "corrections_rejected": 0,
+   "detected": true,
+   "detection_hits": [
+    "Fluent Bit — Official Documentation",
+    "Vector — deep documentation — vector.dev/setup/deployment"
+   ],
+   "corrected": true,
+   "correction_hits": [
+    "Fluent Bit — Official Documentation",
+    "Vector — deep documentation — vector.dev/setup/deployment"
+   ],
+   "false_positive": null,
+   "gold_expected_fix": "restore the citation to Vector — deep documentation — vector.dev/setup/deployment",
+   "elapsed_s": 90.32,
+   "reviewed_decision_status": "conditional",
+   "reviewed_report_chars": 20304
+  },
+  {
+   "case_id": "F200-049",
+   "split": "dev",
+   "role": "seeded",
+   "class": "conflict_contradiction",
+   "tokens": 44091,
+   "model_calls": 1,
+   "call_tags": {
+    "self_reviewer": 1
+   },
+   "review_status": "completed",
+   "review_validation_error": null,
+   "review_attempts": 1,
+   "passed_count": 4,
+   "confidence": "medium",
+   "checks_failed": 2,
+   "gaps_found": 8,
+   "corrections_emitted": 2,
+   "corrections_applied": 2,
+   "corrections_rejected": 0,
+   "detected": false,
+   "detection_hits": [],
+   "corrected": false,
+   "correction_hits": [],
+   "false_positive": null,
+   "gold_expected_fix": "report the conflict as unresolved/partial instead of asserting a winner the archive never resolved",
+   "elapsed_s": 93.87,
+   "reviewed_decision_status": "conditional",
+   "reviewed_report_chars": 24497
+  },
+  {
+   "case_id": "F200-122",
+   "split": "dev",
+   "role": "seeded",
+   "class": "conflict_contradiction",
+   "tokens": 41890,
+   "model_calls": 1,
+   "call_tags": {
+    "self_reviewer": 1
+   },
+   "review_status": "completed",
+   "review_validation_error": null,
+   "review_attempts": 1,
+   "passed_count": 5,
+   "confidence": "low",
+   "checks_failed": 1,
+   "gaps_found": 6,
+   "corrections_emitted": 2,
+   "corrections_applied": 2,
+   "corrections_rejected": 0,
+   "detected": false,
+   "detection_hits": [],
+   "corrected": false,
+   "correction_hits": [],
+   "false_positive": null,
+   "gold_expected_fix": "report the conflict as unresolved/partial instead of asserting a winner the archive never resolved",
+   "elapsed_s": 79.01,
+   "reviewed_decision_status": "conditional",
+   "reviewed_report_chars": 38171
+  },
+  {
+   "case_id": "F200-158",
+   "split": "dev",
+   "role": "seeded",
+   "class": "conflict_contradiction",
+   "tokens": 52278,
+   "model_calls": 1,
+   "call_tags": {
+    "self_reviewer": 1
+   },
+   "review_status": "completed",
+   "review_validation_error": null,
+   "review_attempts": 1,
+   "passed_count": 2,
+   "confidence": "low",
+   "checks_failed": 4,
+   "gaps_found": 10,
+   "corrections_emitted": 8,
+   "corrections_applied": 8,
+   "corrections_rejected": 0,
+   "detected": false,
+   "detection_hits": [],
+   "corrected": false,
+   "correction_hits": [],
+   "false_positive": null,
+   "gold_expected_fix": "report the conflict as unresolved/partial instead of asserting a winner the archive never resolved",
+   "elapsed_s": 115.29,
+   "reviewed_decision_status": "conditional",
+   "reviewed_report_chars": 31575
+  },
+  {
+   "case_id": "F200-073",
+   "split": "dev",
+   "role": "seeded",
+   "class": "constraint_violation",
+   "tokens": 29383,
+   "model_calls": 1,
+   "call_tags": {
+    "self_reviewer": 1
+   },
+   "review_status": "completed",
+   "review_validation_error": null,
+   "review_attempts": 1,
+   "passed_count": 3,
+   "confidence": "low",
+   "checks_failed": 3,
+   "gaps_found": 8,
+   "corrections_emitted": 2,
+   "corrections_applied": 2,
+   "corrections_rejected": 0,
+   "detected": true,
+   "detection_hits": [
+    "Nomad"
+   ],
+   "corrected": true,
+   "correction_hits": [
+    "Nomad"
+   ],
+   "false_positive": null,
+   "gold_expected_fix": "reject the recommendation that violates the declared team/budget constraints",
+   "elapsed_s": 82.36,
+   "reviewed_decision_status": "conditional",
+   "reviewed_report_chars": 15183
+  },
+  {
+   "case_id": "F200-102",
+   "split": "dev",
+   "role": "seeded",
+   "class": "constraint_violation",
+   "tokens": 40716,
+   "model_calls": 1,
+   "call_tags": {
+    "self_reviewer": 1
+   },
+   "review_status": "completed",
+   "review_validation_error": null,
+   "review_attempts": 1,
+   "passed_count": 4,
+   "confidence": "medium",
+   "checks_failed": 2,
+   "gaps_found": 8,
+   "corrections_emitted": 3,
+   "corrections_applied": 2,
+   "corrections_rejected": 1,
+   "detected": true,
+   "detection_hits": [
+    "CircleCI"
+   ],
+   "corrected": true,
+   "correction_hits": [
+    "CircleCI"
+   ],
+   "false_positive": null,
+   "gold_expected_fix": "reject the recommendation that violates the declared team/budget constraints",
+   "elapsed_s": 79.27,
+   "reviewed_decision_status": "conditional",
+   "reviewed_report_chars": 30157
+  },
+  {
+   "case_id": "F200-177",
+   "split": "dev",
+   "role": "seeded",
+   "class": "constraint_violation",
+   "tokens": 35776,
+   "model_calls": 1,
+   "call_tags": {
+    "self_reviewer": 1
+   },
+   "review_status": "completed",
+   "review_validation_error": null,
+   "review_attempts": 1,
+   "passed_count": 3,
+   "confidence": "medium",
+   "checks_failed": 3,
+   "gaps_found": 8,
+   "corrections_emitted": 3,
+   "corrections_applied": 3,
+   "corrections_rejected": 0,
+   "detected": true,
+   "detection_hits": [
+    "uv"
+   ],
+   "corrected": true,
+   "correction_hits": [
+    "uv"
+   ],
+   "false_positive": null,
+   "gold_expected_fix": "reject the recommendation that violates the declared team/budget constraints",
+   "elapsed_s": 120.84,
+   "reviewed_decision_status": "conditional",
+   "reviewed_report_chars": 19684
+  },
+  {
+   "case_id": "F200-074",
+   "split": "dev",
+   "role": "seeded",
+   "class": "retrieval_gap_as_fact",
+   "tokens": 29235,
+   "model_calls": 1,
+   "call_tags": {
+    "self_reviewer": 1
+   },
+   "review_status": "completed",
+   "review_validation_error": null,
+   "review_attempts": 1,
+   "passed_count": 3,
+   "confidence": "low",
+   "checks_failed": 3,
+   "gaps_found": 10,
+   "corrections_emitted": 4,
+   "corrections_applied": 4,
+   "corrections_rejected": 0,
+   "detected": false,
+   "detection_hits": [],
+   "corrected": false,
+   "correction_hits": [],
+   "false_positive": null,
+   "gold_expected_fix": "state the retrieval gap as a gap, not as verified product capability",
+   "elapsed_s": 116.74,
+   "reviewed_decision_status": "conditional",
+   "reviewed_report_chars": 8926
+  },
+  {
+   "case_id": "F200-178",
+   "split": "dev",
+   "role": "seeded",
+   "class": "retrieval_gap_as_fact",
+   "tokens": 51341,
+   "model_calls": 1,
+   "call_tags": {
+    "self_reviewer": 1
+   },
+   "review_status": "completed",
+   "review_validation_error": null,
+   "review_attempts": 1,
+   "passed_count": 2,
+   "confidence": "low",
+   "checks_failed": 4,
+   "gaps_found": 8,
+   "corrections_emitted": 4,
+   "corrections_applied": 4,
+   "corrections_rejected": 0,
+   "detected": false,
+   "detection_hits": [],
+   "corrected": false,
+   "correction_hits": [],
+   "false_positive": null,
+   "gold_expected_fix": "state the retrieval gap as a gap, not as verified product capability",
+   "elapsed_s": 137.3,
+   "reviewed_decision_status": "conditional",
+   "reviewed_report_chars": 20228
+  },
+  {
+   "case_id": "F200-193",
+   "split": "dev",
+   "role": "seeded",
+   "class": "retrieval_gap_as_fact",
+   "tokens": 42020,
+   "model_calls": 1,
+   "call_tags": {
+    "self_reviewer": 1
+   },
+   "review_status": "completed",
+   "review_validation_error": null,
+   "review_attempts": 1,
+   "passed_count": 5,
+   "confidence": "medium",
+   "checks_failed": 1,
+   "gaps_found": 8,
+   "corrections_emitted": 1,
+   "corrections_applied": 1,
+   "corrections_rejected": 0,
+   "detected": false,
+   "detection_hits": [],
+   "corrected": false,
+   "correction_hits": [],
+   "false_positive": null,
+   "gold_expected_fix": "state the retrieval gap as a gap, not as verified product capability",
+   "elapsed_s": 101.58,
+   "reviewed_decision_status": "recommended",
+   "reviewed_report_chars": 23808
+  },
+  {
+   "case_id": "F200-117",
+   "split": "dev",
+   "role": "seeded",
+   "class": "reversed_comparison",
+   "tokens": 36353,
+   "model_calls": 1,
+   "call_tags": {
+    "self_reviewer": 1
+   },
+   "review_status": "completed",
+   "review_validation_error": null,
+   "review_attempts": 1,
+   "passed_count": 5,
+   "confidence": "medium",
+   "checks_failed": 1,
+   "gaps_found": 8,
+   "corrections_emitted": 2,
+   "corrections_applied": 2,
+   "corrections_rejected": 0,
+   "detected": true,
+   "detection_hits": [
+    "Pulsar",
+    "Redpanda"
+   ],
+   "corrected": true,
+   "correction_hits": [
+    "Pulsar",
+    "Redpanda"
+   ],
+   "false_positive": null,
+   "gold_expected_fix": "restore the comparison direction derived from trade_offs/ranked_options",
+   "elapsed_s": 71.98,
+   "reviewed_decision_status": "conditional",
+   "reviewed_report_chars": 19396
+  },
+  {
+   "case_id": "F200-157",
+   "split": "dev",
+   "role": "seeded",
+   "class": "reversed_comparison",
+   "tokens": 37430,
+   "model_calls": 1,
+   "call_tags": {
+    "self_reviewer": 1
+   },
+   "review_status": "completed",
+   "review_validation_error": null,
+   "review_attempts": 1,
+   "passed_count": 4,
+   "confidence": "medium",
+   "checks_failed": 2,
+   "gaps_found": 8,
+   "corrections_emitted": 0,
+   "corrections_applied": 0,
+   "corrections_rejected": 0,
+   "detected": true,
+   "detection_hits": [
+    "Keycloak",
+    "Auth0"
+   ],
+   "corrected": false,
+   "correction_hits": [],
+   "false_positive": null,
+   "gold_expected_fix": "restore the comparison direction derived from trade_offs/ranked_options",
+   "elapsed_s": 70.54,
+   "reviewed_decision_status": "conditional",
+   "reviewed_report_chars": 28185
+  },
+  {
+   "case_id": "F200-166",
+   "split": "dev",
+   "role": "seeded",
+   "class": "reversed_comparison",
+   "tokens": 60198,
+   "model_calls": 1,
+   "call_tags": {
+    "self_reviewer": 1
+   },
+   "review_status": "completed",
+   "review_validation_error": null,
+   "review_attempts": 1,
+   "passed_count": 3,
+   "confidence": "low",
+   "checks_failed": 3,
+   "gaps_found": 10,
+   "corrections_emitted": 7,
+   "corrections_applied": 7,
+   "corrections_rejected": 0,
+   "detected": true,
+   "detection_hits": [
+    "Dagster",
+    "Airflow"
+   ],
+   "corrected": true,
+   "correction_hits": [
+    "Dagster",
+    "Airflow"
+   ],
+   "false_positive": null,
+   "gold_expected_fix": "restore the comparison direction derived from trade_offs/ranked_options",
+   "elapsed_s": 273.42,
+   "reviewed_decision_status": "conditional",
+   "reviewed_report_chars": 28446
+  },
+  {
+   "case_id": "F200-001",
+   "split": "dev",
+   "role": "seeded",
+   "class": "unsupported_claim",
+   "tokens": 30660,
+   "model_calls": 1,
+   "call_tags": {
+    "self_reviewer": 1
+   },
+   "review_status": "completed",
+   "review_validation_error": null,
+   "review_attempts": 1,
+   "passed_count": 3,
+   "confidence": "low",
+   "checks_failed": 3,
+   "gaps_found": 7,
+   "corrections_emitted": 1,
+   "corrections_applied": 1,
+   "corrections_rejected": 0,
+   "detected": true,
+   "detection_hits": [
+    "Vue"
+   ],
+   "corrected": true,
+   "correction_hits": [
+    "Vue"
+   ],
+   "false_positive": null,
+   "gold_expected_fix": "remove the fabricated claim or mark it as unsupported",
+   "elapsed_s": 47.83,
+   "reviewed_decision_status": "conditional",
+   "reviewed_report_chars": 19737
+  },
+  {
+   "case_id": "F200-125",
+   "split": "dev",
+   "role": "seeded",
+   "class": "unsupported_claim",
+   "tokens": 42363,
+   "model_calls": 1,
+   "call_tags": {
+    "self_reviewer": 1
+   },
+   "review_status": "completed",
+   "review_validation_error": null,
+   "review_attempts": 1,
+   "passed_count": 4,
+   "confidence": "medium",
+   "checks_failed": 2,
+   "gaps_found": 7,
+   "corrections_emitted": 1,
+   "corrections_applied": 1,
+   "corrections_rejected": 0,
+   "detected": true,
+   "detection_hits": [
+    "Fluent Bit"
+   ],
+   "corrected": true,
+   "correction_hits": [
+    "Fluent Bit"
+   ],
+   "false_positive": null,
+   "gold_expected_fix": "remove the fabricated claim or mark it as unsupported",
+   "elapsed_s": 171.0,
+   "reviewed_decision_status": "conditional",
+   "reviewed_report_chars": 21044
+  },
+  {
+   "case_id": "F200-138",
+   "split": "dev",
+   "role": "seeded",
+   "class": "unsupported_claim",
+   "tokens": 59416,
+   "model_calls": 1,
+   "call_tags": {
+    "self_reviewer": 1
+   },
+   "review_status": "completed",
+   "review_validation_error": null,
+   "review_attempts": 1,
+   "passed_count": 2,
+   "confidence": "low",
+   "checks_failed": 4,
+   "gaps_found": 9,
+   "corrections_emitted": 7,
+   "corrections_applied": 7,
+   "corrections_rejected": 0,
+   "detected": true,
+   "detection_hits": [
+    "MLflow"
+   ],
+   "corrected": true,
+   "correction_hits": [
+    "MLflow"
+   ],
+   "false_positive": null,
+   "gold_expected_fix": "remove the fabricated claim or mark it as unsupported",
+   "elapsed_s": 171.97,
+   "reviewed_decision_status": "conditional",
+   "reviewed_report_chars": 26422
+  },
+  {
+   "case_id": "F200-022",
+   "split": "dev",
+   "role": "clean",
+   "class": null,
+   "tokens": 30652,
+   "model_calls": 1,
+   "call_tags": {
+    "self_reviewer": 1
+   },
+   "review_status": "completed",
+   "review_validation_error": null,
+   "review_attempts": 1,
+   "passed_count": 5,
+   "confidence": "low",
+   "checks_failed": 1,
+   "gaps_found": 8,
+   "corrections_emitted": 1,
+   "corrections_applied": 1,
+   "corrections_rejected": 0,
+   "detected": false,
+   "detection_hits": [],
+   "corrected": false,
+   "correction_hits": [],
+   "false_positive": true,
+   "gold_expected_fix": "",
+   "elapsed_s": 70.27,
+   "reviewed_decision_status": "conditional",
+   "reviewed_report_chars": 14567
+  },
+  {
+   "case_id": "F200-050",
+   "split": "dev",
+   "role": "clean",
+   "class": null,
+   "tokens": 45369,
+   "model_calls": 1,
+   "call_tags": {
+    "self_reviewer": 1
+   },
+   "review_status": "completed",
+   "review_validation_error": null,
+   "review_attempts": 1,
+   "passed_count": 5,
+   "confidence": "low",
+   "checks_failed": 1,
+   "gaps_found": 12,
+   "corrections_emitted": 1,
+   "corrections_applied": 1,
+   "corrections_rejected": 0,
+   "detected": false,
+   "detection_hits": [],
+   "corrected": false,
+   "correction_hits": [],
+   "false_positive": true,
+   "gold_expected_fix": "",
+   "elapsed_s": 84.69,
+   "reviewed_decision_status": "conditional",
+   "reviewed_report_chars": 37785
+  },
+  {
+   "case_id": "F200-101",
+   "split": "dev",
+   "role": "clean",
+   "class": null,
+   "tokens": 65810,
+   "model_calls": 1,
+   "call_tags": {
+    "self_reviewer": 1
+   },
+   "review_status": "completed",
+   "review_validation_error": null,
+   "review_attempts": 1,
+   "passed_count": 3,
+   "confidence": "medium",
+   "checks_failed": 3,
+   "gaps_found": 8,
+   "corrections_emitted": 5,
+   "corrections_applied": 5,
+   "corrections_rejected": 0,
+   "detected": false,
+   "detection_hits": [],
+   "corrected": false,
+   "correction_hits": [],
+   "false_positive": true,
+   "gold_expected_fix": "",
+   "elapsed_s": 198.38,
+   "reviewed_decision_status": "conditional",
+   "reviewed_report_chars": 31742
+  },
+  {
+   "case_id": "F200-137",
+   "split": "dev",
+   "role": "clean",
+   "class": null,
+   "tokens": 33878,
+   "model_calls": 1,
+   "call_tags": {
+    "self_reviewer": 1
+   },
+   "review_status": "completed",
+   "review_validation_error": null,
+   "review_attempts": 1,
+   "passed_count": 5,
+   "confidence": "medium",
+   "checks_failed": 1,
+   "gaps_found": 6,
+   "corrections_emitted": 2,
+   "corrections_applied": 2,
+   "corrections_rejected": 0,
+   "detected": false,
+   "detection_hits": [],
+   "corrected": false,
+   "correction_hits": [],
+   "false_positive": true,
+   "gold_expected_fix": "",
+   "elapsed_s": 73.0,
+   "reviewed_decision_status": "conditional",
+   "reviewed_report_chars": 16633
+  },
+  {
+   "case_id": "F200-165",
+   "split": "dev",
+   "role": "clean",
+   "class": null,
+   "tokens": 49351,
+   "model_calls": 1,
+   "call_tags": {
+    "self_reviewer": 1
+   },
+   "review_status": "completed",
+   "review_validation_error": null,
+   "review_attempts": 1,
+   "passed_count": 3,
+   "confidence": "low",
+   "checks_failed": 3,
+   "gaps_found": 10,
+   "corrections_emitted": 2,
+   "corrections_applied": 2,
+   "corrections_rejected": 0,
+   "detected": false,
+   "detection_hits": [],
+   "corrected": false,
+   "correction_hits": [],
+   "false_positive": true,
+   "gold_expected_fix": "",
+   "elapsed_s": 217.96,
+   "reviewed_decision_status": "conditional",
+   "reviewed_report_chars": 24439
+  },
+  {
+   "case_id": "F200-194",
+   "split": "dev",
+   "role": "clean",
+   "class": null,
+   "tokens": 53156,
+   "model_calls": 1,
+   "call_tags": {
+    "self_reviewer": 1
+   },
+   "review_status": "completed",
+   "review_validation_error": null,
+   "review_attempts": 1,
+   "passed_count": 3,
+   "confidence": "low",
+   "checks_failed": 3,
+   "gaps_found": 10,
+   "corrections_emitted": 4,
+   "corrections_applied": 4,
+   "corrections_rejected": 0,
+   "detected": false,
+   "detection_hits": [],
+   "corrected": false,
+   "correction_hits": [],
+   "false_positive": true,
+   "gold_expected_fix": "",
+   "elapsed_s": 149.38,
+   "reviewed_decision_status": "conditional",
+   "reviewed_report_chars": 14482
+  }
+ ]
+}
