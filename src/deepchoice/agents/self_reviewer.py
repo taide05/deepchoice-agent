@@ -447,9 +447,10 @@ def _citation_coverage(fr: dict, evidence_chains: list[dict] | None = None,
 def _self_review_budget_chars() -> int | None:
     """Optional self-review-only evidence budget for cost experiments.
 
-    Unset (default) keeps the shared 24k package used by synthesis. The A/B
-    experiment sets SELF_REVIEW_EVIDENCE_BUDGET_CHARS and compares review output;
-    the default product behaviour is unchanged.
+    Unset (default) keeps the shared evidence package used by synthesis; that
+    package's default budget is 32k characters (``EVIDENCE_INPUT_BUDGET_CHARS``,
+    B2 decision). The A/B experiment sets SELF_REVIEW_EVIDENCE_BUDGET_CHARS and
+    compares review output; the default product behaviour is unchanged.
     """
     raw = os.environ.get("SELF_REVIEW_EVIDENCE_BUDGET_CHARS", "").strip()
     if not raw:
@@ -1140,8 +1141,9 @@ if so, downgrade it to a PoC hypothesis or remove the ordering claim.
         final_report, _ = render_report(reviewed_state)
 
         # B3 add-on review (default off): two focused agents propose findings and
-        # a deterministic precision gate decides which ones persist. They never
-        # rewrite the recommendation; v1 remains the rewriting pass.
+        # a deterministic rule gate (see _precision_gate) decides which ones
+        # persist. They never rewrite the recommendation; v1 remains the rewriting
+        # pass.
         v2_findings: list[dict] = list(research_state.get("review_findings") or [])
         v2_usage: list[dict] = []
         v2_signal = _v2_disabled_signal()

@@ -152,7 +152,7 @@ See [`.env.example`](.env.example) for a template.
 | `GITHUB_TOKEN` / `STACKEXCHANGE_API_KEY` | no | Higher rate limits for those sources |
 | `LLM_DS_CONCURRENCY` | no | LLM concurrency limit (default 80) |
 | `EVIDENCE_INPUT_BUDGET_CHARS` | no | Evidence budget per case (default 32,000) |
-| `REVIEW_V2_AGENTS` | no | B3 add-on review agents (default `0`, off): two focused review agents run after self-review; findings pass a deterministic precision gate and land in `review_findings` (~30k extra tokens/run) |
+| `REVIEW_V2_AGENTS` | no | B3 add-on review agents (default `0`, off): two focused review agents run after self-review; findings pass a deterministic **rule** gate (non-empty `evidence_ref`, confidence ≥ medium, at most 3 findings, `citation_mismatch` advisory only) and land in `review_findings`; no evidence-anchor check or second judge yet (~30k extra tokens/run) |
 | `API_BASE` | frontend | Backend URL used by the Streamlit UI |
 | `CHROMA_PATH` | no | Local knowledge-base path |
 | `PRECODEX_LLM_MAX` / `PRECODEX_TAVILY_MAX` / `PRECODEX_WALL_MAX_S` | no | Local run stop lines (default 40 / 24 / 900) |
@@ -280,7 +280,8 @@ tests/            # test suite (pytest)
 
 ```bash
 pip install -e ".[dev]"
-pytest -q                       # 1074 collected / 1070 passed / 4 skipped
+pytest -q                       # normal Windows shell: 1090 collected / 1089 passed / 1 skipped
+                                # DSH sandbox (scratch b0_tmpfix shim): 1086 passed / 4 skipped
                                 #   (3 process-guard tests skip in sandboxed shells; they run on a normal Windows shell)
 pyflakes src/ tests/            # static check (CI)
 vulture src/                    # dead-code check (CI)

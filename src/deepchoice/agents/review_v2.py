@@ -17,9 +17,10 @@ Finding schema (JSON, validated and bounded):
                    "evidence_ref": "source title / gap record / conflict id",
                    "why": "...", "confidence": "low|medium|high"}]}
 
-An empty findings list is a valid result. The agents are offline-eval building
-blocks first; wiring them into the live review pipeline happens only after the
-B3 holdout evaluation.
+An empty findings list is a valid result. The agents are wired into the live
+review pipeline behind the ``REVIEW_V2_AGENTS`` flag (default off) with a
+deterministic rule gate in ``self_reviewer._precision_gate``; the offline pilot
+results are in ``docs/increment/B3-review-report.md``.
 """
 from __future__ import annotations
 
