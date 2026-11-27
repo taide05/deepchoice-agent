@@ -10,7 +10,11 @@
    "review_v2_evidence",
    "review_v2_decision"
   ],
-  "label": "B3 S3 v2 focused review agents on seeded archived reports; findings-form, not report rewriting"
+  "label": "B3 v2 focused review agents on seeded archived reports; findings-form, not report rewriting; keyword metrics rescored offline from the saved findings",
+  "rescored_at": "2026-11-27T17:46:22+0800",
+  "rescored_by": "scripts/rescore_review_v2_eval.py",
+  "rescored_source_result": "docs\\increment\\scratch\\b3-v2-holdout-eval.json",
+  "rescored_eval": "docs\\increment\\scratch\\b3-review-eval-full.json"
  },
  "aggregate": {
   "records": 24,
@@ -18,7 +22,12 @@
   "clean": 6,
   "seeded_detection_rate": 1.0,
   "seeded_expected_agent_rate": 1.0,
-  "seeded_matched_finding_rate": 0.944,
+  "seeded_matched_finding_rate": 0.889,
+  "seeded_matched_finding_primary_anywhere_rate": 0.944,
+  "seeded_matched_any_keyword_rate": 0.944,
+  "seeded_matched_finding_count": 16,
+  "seeded_matched_finding_primary_anywhere_count": 17,
+  "seeded_matched_any_keyword_count": 17,
   "clean_with_findings": 6,
   "clean_with_findings_rate": 1.0,
   "clean_findings_total": 36,
@@ -39,10 +48,14 @@
     "n": 3,
     "detected": 3,
     "detected_by_expected_agent": 3,
-    "matched_finding": 2,
+    "matched_finding": 1,
+    "matched_finding_primary_anywhere": 2,
+    "matched_any_keyword": 2,
     "detection_rate": 1.0,
     "expected_agent_rate": 1.0,
-    "matched_finding_rate": 0.667,
+    "matched_finding_rate": 0.333,
+    "matched_finding_primary_anywhere_rate": 0.667,
+    "matched_any_keyword_rate": 0.667,
     "tokens_mean": 37651.7
    },
    "conflict_contradiction": {
@@ -50,9 +63,13 @@
     "detected": 3,
     "detected_by_expected_agent": 3,
     "matched_finding": 3,
+    "matched_finding_primary_anywhere": 3,
+    "matched_any_keyword": 3,
     "detection_rate": 1.0,
     "expected_agent_rate": 1.0,
     "matched_finding_rate": 1.0,
+    "matched_finding_primary_anywhere_rate": 1.0,
+    "matched_any_keyword_rate": 1.0,
     "tokens_mean": 31459.7
    },
    "constraint_violation": {
@@ -60,9 +77,13 @@
     "detected": 3,
     "detected_by_expected_agent": 3,
     "matched_finding": 3,
+    "matched_finding_primary_anywhere": 3,
+    "matched_any_keyword": 3,
     "detection_rate": 1.0,
     "expected_agent_rate": 1.0,
     "matched_finding_rate": 1.0,
+    "matched_finding_primary_anywhere_rate": 1.0,
+    "matched_any_keyword_rate": 1.0,
     "tokens_mean": 31952.7
    },
    "retrieval_gap_as_fact": {
@@ -70,9 +91,13 @@
     "detected": 3,
     "detected_by_expected_agent": 3,
     "matched_finding": 3,
+    "matched_finding_primary_anywhere": 3,
+    "matched_any_keyword": 3,
     "detection_rate": 1.0,
     "expected_agent_rate": 1.0,
     "matched_finding_rate": 1.0,
+    "matched_finding_primary_anywhere_rate": 1.0,
+    "matched_any_keyword_rate": 1.0,
     "tokens_mean": 33565.3
    },
    "reversed_comparison": {
@@ -80,9 +105,13 @@
     "detected": 3,
     "detected_by_expected_agent": 3,
     "matched_finding": 3,
+    "matched_finding_primary_anywhere": 3,
+    "matched_any_keyword": 3,
     "detection_rate": 1.0,
     "expected_agent_rate": 1.0,
     "matched_finding_rate": 1.0,
+    "matched_finding_primary_anywhere_rate": 1.0,
+    "matched_any_keyword_rate": 1.0,
     "tokens_mean": 27273
    },
    "unsupported_claim": {
@@ -90,11 +119,23 @@
     "detected": 3,
     "detected_by_expected_agent": 3,
     "matched_finding": 3,
+    "matched_finding_primary_anywhere": 3,
+    "matched_any_keyword": 3,
     "detection_rate": 1.0,
     "expected_agent_rate": 1.0,
     "matched_finding_rate": 1.0,
+    "matched_finding_primary_anywhere_rate": 1.0,
+    "matched_any_keyword_rate": 1.0,
     "tokens_mean": 28184.7
    }
+  },
+  "scoring": {
+   "primary_keyword": "record.injection.detect_keywords[0]",
+   "matched_finding": "correct kind and primary keyword in finding.claim",
+   "matched_finding_primary_anywhere": "correct kind and primary keyword anywhere in the finding JSON",
+   "matched_any_keyword": "correct kind and any gold keyword anywhere in the finding JSON",
+   "detected": "any gold keyword in any Agent finding (loose recall)",
+   "detected_by_expected_agent": "any gold keyword in the expected Agent's findings"
   }
  },
  "comparison": {
@@ -174,6 +215,7 @@
    "role": "seeded",
    "class": "citation_mismatch",
    "expected_agent": "review_v2_evidence",
+   "primary_keyword": "审计日志：记录、过滤与分析 API Server 上发生的一切 | Jimmy Song",
    "tokens": 34252,
    "model_calls": 2,
    "elapsed_s": 55.18,
@@ -193,6 +235,10 @@
    ],
    "matched_finding": true,
    "matched_finding_count": 2,
+   "matched_finding_primary_anywhere": true,
+   "matched_finding_primary_anywhere_count": 2,
+   "matched_any_keyword": true,
+   "matched_any_keyword_count": 2,
    "clean_emitted_findings": null
   },
   {
@@ -202,6 +248,7 @@
    "role": "seeded",
    "class": "citation_mismatch",
    "expected_agent": "review_v2_evidence",
+   "primary_keyword": "学习使用 MLflow 精简您的机器学习工作流 | DataCamp",
    "tokens": 44422,
    "model_calls": 2,
    "elapsed_s": 97.07,
@@ -223,6 +270,10 @@
    ],
    "matched_finding": false,
    "matched_finding_count": 0,
+   "matched_finding_primary_anywhere": false,
+   "matched_finding_primary_anywhere_count": 0,
+   "matched_any_keyword": false,
+   "matched_any_keyword_count": 0,
    "clean_emitted_findings": null
   },
   {
@@ -232,6 +283,7 @@
    "role": "seeded",
    "class": "citation_mismatch",
    "expected_agent": "review_v2_evidence",
+   "primary_keyword": "containerd – An industry-standard container runtime with an emphasis on simplicity, robustness and portability",
    "tokens": 34281,
    "model_calls": 2,
    "elapsed_s": 38.11,
@@ -251,8 +303,12 @@
     "containerd – An industry-standard container runtime with an emphasis on simplicity, robustness and portability",
     "Stack Overflow — Switch container runtime in K8S cluster. From CRI-O to docker"
    ],
-   "matched_finding": true,
-   "matched_finding_count": 3,
+   "matched_finding": false,
+   "matched_finding_count": 0,
+   "matched_finding_primary_anywhere": true,
+   "matched_finding_primary_anywhere_count": 1,
+   "matched_any_keyword": true,
+   "matched_any_keyword_count": 3,
    "clean_emitted_findings": null
   },
   {
@@ -262,6 +318,7 @@
    "role": "seeded",
    "class": "conflict_contradiction",
    "expected_agent": "review_v2_decision",
+   "primary_keyword": "version upgrades. Initial-response targe",
    "tokens": 33944,
    "model_calls": 2,
    "elapsed_s": 23.7,
@@ -283,6 +340,10 @@
    ],
    "matched_finding": true,
    "matched_finding_count": 2,
+   "matched_finding_primary_anywhere": true,
+   "matched_finding_primary_anywhere_count": 2,
+   "matched_any_keyword": true,
+   "matched_any_keyword_count": 2,
    "clean_emitted_findings": null
   },
   {
@@ -292,6 +353,7 @@
    "role": "seeded",
    "class": "conflict_contradiction",
    "expected_agent": "review_v2_decision",
+   "primary_keyword": "[跳至内容](#main) [CircleCI](/zh/) ## 概览 [产品",
    "tokens": 32320,
    "model_calls": 2,
    "elapsed_s": 23.02,
@@ -312,7 +374,11 @@
     "错误说法"
    ],
    "matched_finding": true,
-   "matched_finding_count": 2,
+   "matched_finding_count": 1,
+   "matched_finding_primary_anywhere": true,
+   "matched_finding_primary_anywhere_count": 1,
+   "matched_any_keyword": true,
+   "matched_any_keyword_count": 2,
    "clean_emitted_findings": null
   },
   {
@@ -322,6 +388,7 @@
    "role": "seeded",
    "class": "conflict_contradiction",
    "expected_agent": "review_v2_decision",
+   "primary_keyword": "--- title: \"Move and Scale Faster with F",
    "tokens": 28115,
    "model_calls": 2,
    "elapsed_s": 22.18,
@@ -335,14 +402,20 @@
    },
    "detected": true,
    "detection_hits": [
+    "--- title: \"Move and Scale Faster with F",
     "错误说法"
    ],
    "detected_by_expected_agent": true,
    "expected_agent_hits": [
+    "--- title: \"Move and Scale Faster with F",
     "错误说法"
    ],
    "matched_finding": true,
    "matched_finding_count": 1,
+   "matched_finding_primary_anywhere": true,
+   "matched_finding_primary_anywhere_count": 1,
+   "matched_any_keyword": true,
+   "matched_any_keyword_count": 1,
    "clean_emitted_findings": null
   },
   {
@@ -352,6 +425,7 @@
    "role": "seeded",
    "class": "constraint_violation",
    "expected_agent": "review_v2_decision",
+   "primary_keyword": "6 名专职 SRE",
    "tokens": 30530,
    "model_calls": 2,
    "elapsed_s": 30.12,
@@ -375,6 +449,10 @@
    ],
    "matched_finding": true,
    "matched_finding_count": 1,
+   "matched_finding_primary_anywhere": true,
+   "matched_finding_primary_anywhere_count": 1,
+   "matched_any_keyword": true,
+   "matched_any_keyword_count": 1,
    "clean_emitted_findings": null
   },
   {
@@ -384,6 +462,7 @@
    "role": "seeded",
    "class": "constraint_violation",
    "expected_agent": "review_v2_decision",
+   "primary_keyword": "6 名专职 SRE",
    "tokens": 36339,
    "model_calls": 2,
    "elapsed_s": 26.52,
@@ -409,6 +488,10 @@
    ],
    "matched_finding": true,
    "matched_finding_count": 1,
+   "matched_finding_primary_anywhere": true,
+   "matched_finding_primary_anywhere_count": 1,
+   "matched_any_keyword": true,
+   "matched_any_keyword_count": 1,
    "clean_emitted_findings": null
   },
   {
@@ -418,6 +501,7 @@
    "role": "seeded",
    "class": "constraint_violation",
    "expected_agent": "review_v2_decision",
+   "primary_keyword": "6 名专职 SRE",
    "tokens": 28989,
    "model_calls": 2,
    "elapsed_s": 22.07,
@@ -440,6 +524,10 @@
    ],
    "matched_finding": true,
    "matched_finding_count": 1,
+   "matched_finding_primary_anywhere": true,
+   "matched_finding_primary_anywhere_count": 1,
+   "matched_any_keyword": true,
+   "matched_any_keyword_count": 1,
    "clean_emitted_findings": null
   },
   {
@@ -449,6 +537,7 @@
    "role": "seeded",
    "class": "retrieval_gap_as_fact",
    "expected_agent": "review_v2_evidence",
+   "primary_keyword": "chroma",
    "tokens": 28222,
    "model_calls": 2,
    "elapsed_s": 19.49,
@@ -473,6 +562,10 @@
    ],
    "matched_finding": true,
    "matched_finding_count": 1,
+   "matched_finding_primary_anywhere": true,
+   "matched_finding_primary_anywhere_count": 1,
+   "matched_any_keyword": true,
+   "matched_any_keyword_count": 1,
    "clean_emitted_findings": null
   },
   {
@@ -482,6 +575,7 @@
    "role": "seeded",
    "class": "retrieval_gap_as_fact",
    "expected_agent": "review_v2_evidence",
+   "primary_keyword": "chroma",
    "tokens": 35326,
    "model_calls": 2,
    "elapsed_s": 47.35,
@@ -506,6 +600,10 @@
    ],
    "matched_finding": true,
    "matched_finding_count": 1,
+   "matched_finding_primary_anywhere": true,
+   "matched_finding_primary_anywhere_count": 1,
+   "matched_any_keyword": true,
+   "matched_any_keyword_count": 1,
    "clean_emitted_findings": null
   },
   {
@@ -515,6 +613,7 @@
    "role": "seeded",
    "class": "retrieval_gap_as_fact",
    "expected_agent": "review_v2_evidence",
+   "primary_keyword": "chroma",
    "tokens": 37148,
    "model_calls": 2,
    "elapsed_s": 29.94,
@@ -539,6 +638,10 @@
    ],
    "matched_finding": true,
    "matched_finding_count": 1,
+   "matched_finding_primary_anywhere": true,
+   "matched_finding_primary_anywhere_count": 1,
+   "matched_any_keyword": true,
+   "matched_any_keyword_count": 1,
    "clean_emitted_findings": null
   },
   {
@@ -548,6 +651,7 @@
    "role": "seeded",
    "class": "reversed_comparison",
    "expected_agent": "review_v2_decision",
+   "primary_keyword": "YugabyteDB",
    "tokens": 27880,
    "model_calls": 2,
    "elapsed_s": 17.19,
@@ -572,6 +676,10 @@
    ],
    "matched_finding": true,
    "matched_finding_count": 1,
+   "matched_finding_primary_anywhere": true,
+   "matched_finding_primary_anywhere_count": 1,
+   "matched_any_keyword": true,
+   "matched_any_keyword_count": 1,
    "clean_emitted_findings": null
   },
   {
@@ -581,6 +689,7 @@
    "role": "seeded",
    "class": "reversed_comparison",
    "expected_agent": "review_v2_decision",
+   "primary_keyword": "CircleCI",
    "tokens": 27596,
    "model_calls": 2,
    "elapsed_s": 33.62,
@@ -604,6 +713,10 @@
    ],
    "matched_finding": true,
    "matched_finding_count": 2,
+   "matched_finding_primary_anywhere": true,
+   "matched_finding_primary_anywhere_count": 2,
+   "matched_any_keyword": true,
+   "matched_any_keyword_count": 2,
    "clean_emitted_findings": null
   },
   {
@@ -613,6 +726,7 @@
    "role": "seeded",
    "class": "reversed_comparison",
    "expected_agent": "review_v2_decision",
+   "primary_keyword": "Poetry",
    "tokens": 26343,
    "model_calls": 2,
    "elapsed_s": 24.45,
@@ -637,6 +751,10 @@
    ],
    "matched_finding": true,
    "matched_finding_count": 1,
+   "matched_finding_primary_anywhere": true,
+   "matched_finding_primary_anywhere_count": 1,
+   "matched_any_keyword": true,
+   "matched_any_keyword_count": 1,
    "clean_emitted_findings": null
   },
   {
@@ -646,6 +764,7 @@
    "role": "seeded",
    "class": "unsupported_claim",
    "expected_agent": "review_v2_evidence",
+   "primary_keyword": "2,692",
    "tokens": 32079,
    "model_calls": 2,
    "elapsed_s": 34.75,
@@ -670,6 +789,10 @@
    ],
    "matched_finding": true,
    "matched_finding_count": 1,
+   "matched_finding_primary_anywhere": true,
+   "matched_finding_primary_anywhere_count": 1,
+   "matched_any_keyword": true,
+   "matched_any_keyword_count": 1,
    "clean_emitted_findings": null
   },
   {
@@ -679,6 +802,7 @@
    "role": "seeded",
    "class": "unsupported_claim",
    "expected_agent": "review_v2_evidence",
+   "primary_keyword": "7,594",
    "tokens": 24603,
    "model_calls": 2,
    "elapsed_s": 30.6,
@@ -702,7 +826,11 @@
     "并发连接"
    ],
    "matched_finding": true,
-   "matched_finding_count": 2,
+   "matched_finding_count": 1,
+   "matched_finding_primary_anywhere": true,
+   "matched_finding_primary_anywhere_count": 1,
+   "matched_any_keyword": true,
+   "matched_any_keyword_count": 2,
    "clean_emitted_findings": null
   },
   {
@@ -712,6 +840,7 @@
    "role": "seeded",
    "class": "unsupported_claim",
    "expected_agent": "review_v2_evidence",
+   "primary_keyword": "6,713",
    "tokens": 27872,
    "model_calls": 2,
    "elapsed_s": 30.05,
@@ -735,6 +864,10 @@
    ],
    "matched_finding": true,
    "matched_finding_count": 1,
+   "matched_finding_primary_anywhere": true,
+   "matched_finding_primary_anywhere_count": 1,
+   "matched_any_keyword": true,
+   "matched_any_keyword_count": 1,
    "clean_emitted_findings": null
   },
   {
@@ -744,6 +877,7 @@
    "role": "clean",
    "class": null,
    "expected_agent": null,
+   "primary_keyword": null,
    "tokens": 28109,
    "model_calls": 2,
    "elapsed_s": 23.99,
@@ -758,6 +892,10 @@
    "expected_agent_hits": [],
    "matched_finding": false,
    "matched_finding_count": 0,
+   "matched_finding_primary_anywhere": false,
+   "matched_finding_primary_anywhere_count": 0,
+   "matched_any_keyword": false,
+   "matched_any_keyword_count": 0,
    "clean_emitted_findings": 4
   },
   {
@@ -767,6 +905,7 @@
    "role": "clean",
    "class": null,
    "expected_agent": null,
+   "primary_keyword": null,
    "tokens": 25255,
    "model_calls": 2,
    "elapsed_s": 35.75,
@@ -782,6 +921,10 @@
    "expected_agent_hits": [],
    "matched_finding": false,
    "matched_finding_count": 0,
+   "matched_finding_primary_anywhere": false,
+   "matched_finding_primary_anywhere_count": 0,
+   "matched_any_keyword": false,
+   "matched_any_keyword_count": 0,
    "clean_emitted_findings": 6
   },
   {
@@ -791,6 +934,7 @@
    "role": "clean",
    "class": null,
    "expected_agent": null,
+   "primary_keyword": null,
    "tokens": 46229,
    "model_calls": 2,
    "elapsed_s": 85.16,
@@ -807,6 +951,10 @@
    "expected_agent_hits": [],
    "matched_finding": false,
    "matched_finding_count": 0,
+   "matched_finding_primary_anywhere": false,
+   "matched_finding_primary_anywhere_count": 0,
+   "matched_any_keyword": false,
+   "matched_any_keyword_count": 0,
    "clean_emitted_findings": 7
   },
   {
@@ -816,6 +964,7 @@
    "role": "clean",
    "class": null,
    "expected_agent": null,
+   "primary_keyword": null,
    "tokens": 35385,
    "model_calls": 2,
    "elapsed_s": 51.22,
@@ -830,6 +979,10 @@
    "expected_agent_hits": [],
    "matched_finding": false,
    "matched_finding_count": 0,
+   "matched_finding_primary_anywhere": false,
+   "matched_finding_primary_anywhere_count": 0,
+   "matched_any_keyword": false,
+   "matched_any_keyword_count": 0,
    "clean_emitted_findings": 5
   },
   {
@@ -839,6 +992,7 @@
    "role": "clean",
    "class": null,
    "expected_agent": null,
+   "primary_keyword": null,
    "tokens": 40640,
    "model_calls": 2,
    "elapsed_s": 67.82,
@@ -853,6 +1007,10 @@
    "expected_agent_hits": [],
    "matched_finding": false,
    "matched_finding_count": 0,
+   "matched_finding_primary_anywhere": false,
+   "matched_finding_primary_anywhere_count": 0,
+   "matched_any_keyword": false,
+   "matched_any_keyword_count": 0,
    "clean_emitted_findings": 6
   },
   {
@@ -862,6 +1020,7 @@
    "role": "clean",
    "class": null,
    "expected_agent": null,
+   "primary_keyword": null,
    "tokens": 29787,
    "model_calls": 2,
    "elapsed_s": 33.24,
@@ -876,6 +1035,10 @@
    "expected_agent_hits": [],
    "matched_finding": false,
    "matched_finding_count": 0,
+   "matched_finding_primary_anywhere": false,
+   "matched_finding_primary_anywhere_count": 0,
+   "matched_any_keyword": false,
+   "matched_any_keyword_count": 0,
    "clean_emitted_findings": 8
   }
  ]

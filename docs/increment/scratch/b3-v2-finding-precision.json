@@ -8,7 +8,8 @@
   "live": true,
   "limit": 30,
   "token_cap": 250000,
-  "tokens_spent": 76636
+  "tokens_spent": 76636,
+  "interpretation_note": "0.83 is an equal-stratified sample mean (10 per group; 24 valid / 5 invalid / 1 uncertain); weighted-by-pool derived estimate is about 0.78 (0.79 excluding uncertain)."
  },
  "aggregate": {
   "sample": 30,
@@ -68,7 +69,35 @@
    }
   },
   "judge_tokens": 76636,
-  "label": "AI-assisted precision estimate of sampled v2 findings, graded only against stored bodies/gaps/decision record"
+  "label": "AI-assisted precision estimate of sampled v2 findings, graded only against stored bodies/gaps/decision record",
+  "sampling": {
+   "design": "equal stratified sample: 10 findings per group (gold_matched / clean / other_seeded), deterministic ordering",
+   "population": {
+    "gold_matched": 36,
+    "clean": 77,
+    "other_seeded": 244,
+    "total": 357,
+    "source": "dev+holdout v2 findings pool (b3-v2-dev-eval.json + b3-v2-holdout-eval.json)"
+   },
+   "group_precision_valid_over_sampled": {
+    "gold_matched": 1.0,
+    "clean": 0.6,
+    "other_seeded": 0.8
+   },
+   "note": "the headline 0.828 (24/29 decided) is the unweighted mean of three equal-size groups, NOT a finding-distribution-weighted population precision; including the one uncertain case the sample mean is 0.800"
+  },
+  "derived_weighted_precision_estimate": {
+   "estimate_including_uncertain_as_invalid": 0.777,
+   "estimate_excluding_uncertain": 0.791,
+   "formula": "(N_gold*p_gold + N_clean*p_clean + N_other*p_other) / N_total with p = valid/sampled per group",
+   "group_sizes": {
+    "gold_matched": 36,
+    "clean": 77,
+    "other_seeded": 244
+   },
+   "status": "derived offline from the existing 30-finding sample + current pool sizes; the judge was NOT re-run",
+   "caveat": "a derived estimate (assumes the equal-size sample rates transfer to each group), not a new measurement"
+  }
  },
  "rows": [
   {

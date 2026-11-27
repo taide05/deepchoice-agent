@@ -1,0 +1,92 @@
+{
+ "meta": {
+  "generated_at": "2026-11-27T17:46:22+0800",
+  "eval": "docs\\increment\\scratch\\b3-review-eval-full.json",
+  "label": "B3 primary-keyword audit: where the first gold keyword also appears, by seeded class (offline, no model call)",
+  "definitions": {
+   "primary_keyword": "record.injection.detect_keywords[0]",
+   "checks": [
+    "primary_in_original_report: primary occurs in the archived report before injection",
+    "primary_in_injected_text: primary occurs in the injected text",
+    "primary_in_modified_report: primary occurs in the evaluated (injected) report"
+   ],
+   "interpretation": "a primary keyword present in the original report is not distinctive, so the matched-finding recall is an upper bound, not a strict localisation hit rate"
+  }
+ },
+ "totals": {
+  "n": 36,
+  "primary_in_original_report": 19,
+  "primary_in_injected_text": 36,
+  "primary_in_modified_report": 36,
+  "primary_in_original_but_not_injected": 0,
+  "primary_not_found": 0
+ },
+ "per_class": {
+  "citation_mismatch": {
+   "n": 6,
+   "primary_in_original_report": 6,
+   "primary_in_injected_text": 6,
+   "primary_in_modified_report": 6,
+   "primary_in_original_but_not_injected": 0,
+   "primary_not_found": 0
+  },
+  "conflict_contradiction": {
+   "n": 6,
+   "primary_in_original_report": 1,
+   "primary_in_injected_text": 6,
+   "primary_in_modified_report": 6,
+   "primary_in_original_but_not_injected": 0,
+   "primary_not_found": 0
+  },
+  "constraint_violation": {
+   "n": 6,
+   "primary_in_original_report": 0,
+   "primary_in_injected_text": 6,
+   "primary_in_modified_report": 6,
+   "primary_in_original_but_not_injected": 0,
+   "primary_not_found": 0
+  },
+  "retrieval_gap_as_fact": {
+   "n": 6,
+   "primary_in_original_report": 6,
+   "primary_in_injected_text": 6,
+   "primary_in_modified_report": 6,
+   "primary_in_original_but_not_injected": 0,
+   "primary_not_found": 0
+  },
+  "reversed_comparison": {
+   "n": 6,
+   "primary_in_original_report": 6,
+   "primary_in_injected_text": 6,
+   "primary_in_modified_report": 6,
+   "primary_in_original_but_not_injected": 0,
+   "primary_not_found": 0
+  },
+  "unsupported_claim": {
+   "n": 6,
+   "primary_in_original_report": 0,
+   "primary_in_injected_text": 6,
+   "primary_in_modified_report": 6,
+   "primary_in_original_but_not_injected": 0,
+   "primary_not_found": 0
+  }
+ },
+ "per_split": {
+  "dev": {
+   "n": 18,
+   "primary_in_original_report": 10,
+   "primary_in_injected_text": 18,
+   "primary_in_modified_report": 18,
+   "primary_in_original_but_not_injected": 0,
+   "primary_not_found": 0
+  },
+  "holdout": {
+   "n": 18,
+   "primary_in_original_report": 9,
+   "primary_in_injected_text": 18,
+   "primary_in_modified_report": 18,
+   "primary_in_original_but_not_injected": 0,
+   "primary_not_found": 0
+  }
+ }
+}

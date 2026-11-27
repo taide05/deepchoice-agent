@@ -1,13 +1,17 @@
 # DeepChoice B3 · 审查层 v2 与离线 pilot 报告（2026-11-24）
 
 > 分支：`feat/dc-b3-review-v2`（从本地合并的 B2 `main` `09ca05e` 起）。
-> 状态：**S1 评测集完成；S2 v1 gap audit（24 dev）完成；S3 v2 两个 Agent 的定稿与预算待确认。**
+> 状态：**S1–S5 完成；v2 已以 feature flag 接入（`REVIEW_V2_AGENTS`，默认关闭），未默认上线。**
 > 未 push；未重跑 200 例；未改简历/TEE/200 例题集；证据只基于“模型实际看到的存档正文”。
+> 关键词指标由 `scripts/rescore_review_v2_eval.py` 从已保存 findings **离线重算**（0 token、
+> 不重跑 Agent/judge）；result JSON、`*-summary.json` 与本报告使用同一组重算值。
 
 ## 0. 摘要
 
 - **S1**：48 份离线评测集构建完成并校验通过（24 dev / 24 holdout；每个 split 18 seeded + 6 clean；
   6 类 seeded error 各 6 份；0 degraded、0 scene fallback；clean 报告未被修改）。
+  “0 degraded”只说明注入模板执行成功（没有因数据池不足而跳过），不代表注入文本语义上一定属于
+  该类错误；注入语义审计见 §1.1。
 - **S2（v1 gap audit，24 dev）**：v1 self-reviewer **24/24 完成评审**，消耗 **1,036,232 tokens**
   （均值 43,176/条，24 次 reviewer call）。
   - seeded 总体 detection **11/18 = 61.1%**，correction **10/18 = 55.6%**；
@@ -16,18 +20,24 @@
   - **盲区：`retrieval_gap_as_fact` 0/3、`conflict_contradiction` 0/3**；
   - clean 6/6 份都收到修正（共 15 条、0 条被拒）→ v1 不是“不动作”，但 clean FP 口径需要细化。
 - **S3（v2 两 Agent，dev 24）**：已实现并跑完（791,824 tokens，48 次调用）。seeded detection
-  （任意关键词）**18/18 = 100%**，主关键词 matched **14/18 = 77.8%**；v1 的两个 0/3 盲区被覆盖
-  （gap-as-fact 3/3、conflict 任意 3/3 / 主关键词 2/3）。但 v2 是**高召回、低精度** detector：
-  dev 181 条 findings；clean 6/6 共 41 条——需要 precision 复核。
-- **S4（holdout 24 + precision）已完成**：v2 holdout 主关键词 matched **15/18 = 83.3%**
-  （v1 holdout correction 仅 7/18 = 38.9%）；gap-as-fact 3/3、conflict 主关键词 2/3（任意 3/3）
-  在两个 split 上一致；v1 在 holdout 的 unsupported_claim 退化到 correction 0/3。
-  precision 30 条抽样：**24 valid / 5 invalid / 1 uncertain ≈ 0.83**（gold_matched 10/10，
-  clean 组 6/10 valid，citation_mismatch 最低）。B3 总消耗 **3,599,793 tokens**，
-  reviewer calls **144/144**（计划上限）。
-- **B3 结论**：v2 作为 v1 的补充 detector 值得保留（补盲区、跨 split 稳定），但整体 precision ≈0.83、
-  clean findings 多、citation_mismatch 最弱 → **不能无门槛自动改报告**；建议下一步以 feature flag
-  接入 + precision gate 后再评估全量 200 例。B3 是离线 pilot，不宣称 live 流水线已改善。
+  （任意 gold 关键词出现在任一 Agent findings，宽松 recall）**18/18 = 100%**；
+  `matched_finding`（正确 kind 且 primary 出现在 `finding["claim"]`）**16/18 = 88.9%**；
+  primary 出现在 finding 任意字段 **17/18 = 94.4%**；正确 kind 且任意 gold 关键词 **18/18 = 100%**。
+  v1 的两个 0/3 盲区被覆盖（gap-as-fact 3/3、conflict 主关键词 3/3）。但 v2 是**高召回、低精度**
+  detector：dev 181 条 findings；clean 6/6 共 41 条——需要 precision 复核。
+- **S4（holdout 24 + precision）已完成**：v2 holdout `matched_finding`（primary 在 claim）**16/18 =
+  88.9%**（anywhere 17/18 = 94.4%；任意 gold 关键词 17/18 = 94.4%；v1 holdout correction 仅
+  7/18 = 38.9%）；gap-as-fact 3/3、conflict 主关键词 3/3 在两个 split 上一致；v1 在 holdout 的
+  unsupported_claim 退化到 correction 0/3。
+  precision 30 条抽样：**24 valid / 5 invalid / 1 uncertain**；**0.83 是 gold_matched/clean/
+  other_seeded 各 10 条的等量分层样本均值（24/29 decided；含 uncertain 为 0.80），不是按 findings
+  分布加权的总体 precision；按当前 pool 加权的派生估计约 0.78**（派生值，未重跑 judge，见 §4.2）。
+  B3 总消耗 **3,599,793 tokens**，reviewer calls **144/144**（计划上限）。
+- **B3 结论**：v2 作为 v1 的补充 detector 值得保留（补盲区、跨 split 稳定），但 precision 只是
+  等量分层样本均值 ≈0.83（pool 加权派生 ≈0.78）、clean findings 多、citation_mismatch 最弱 →
+  **不能无门槛自动改报告**；当前接入形态是 **feature flag（默认关）+ 确定性规则 gate**（非空
+  `evidence_ref`、置信度 ≥ medium、最多 3 条、citation_mismatch 仅 advisory），**没有**证据锚点
+  校验或第二道 judge。B3 是离线 pilot，不宣称 live 流水线已改善。
 
 ## 1. 评测集（S1）
 
@@ -46,9 +56,37 @@
 `constraint_violation`（违反约束/编造成本人力）、`retrieval_gap_as_fact`（把检索缺口写成产品事实）、
 `reversed_comparison`（反转比较方向）、`conflict_contradiction`（把未解决冲突写成已仲裁）。
 
+注入器修正（本轮）：对**已解决**冲突（`resolution` 为 `A_correct`/`B_correct`），旧实现把记录中
+正确的一方写成 accepted、错误的一方写成 rejected，生成的“已仲裁”文本其实与记录一致，不是错误。
+现在反转为“记录认定的错误方是正确方、正确方是错误方”，使注入文本确实与记录相反（`gold` 增加
+`resolution_inverted` 标记）；未解决冲突（`both_partial`/`insufficient_data`）仍按“断言某一方正确”
+构造。当前 6 份 conflict 记录都是未解决状态，因此不需要重跑评测；该修正防止未来数据误标，单测
+`tests/test_build_review_eval.py` 覆盖 A_correct/B_correct 两种已解决冲突（共 13 passed）。
+
 评测集全文 `docs/increment/scratch/b3-review-eval-full.json`（5.5MB，本地保留不入库）；
 摘要 `b3-review-eval-summary.json`（16KB，已入库）。构建规则与注入器单测见
-`tests/test_build_review_eval.py`（10 passed）。
+`tests/test_build_review_eval.py`（13 passed）。
+
+### 1.1 primary keyword 审计（离线，0 token）
+
+`scripts/rescore_review_v2_eval.py` 从已保存 findings 离线重算，并生成
+`docs/increment/scratch/b3-primary-keyword-audit.json`。主关键词
+（`injection.detect_keywords[0]`）是否真的“独特”，决定它能否证明 reviewer 定位到了注入错误：
+
+| seeded class | n | primary 在原报告 | primary 在注入文本 | 解读 |
+|---|---:|---:|---:|---|
+| unsupported_claim | 6 | 0/6 | 6/6 | 编造数字是独特 token，claim 命中较可信 |
+| constraint_violation | 6 | 0/6 | 6/6 | 编造阈值/人力是独特 token |
+| conflict_contradiction | 6 | 1/6 | 6/6 | 少数冲突 claim 片段本就在原文 |
+| citation_mismatch | 6 | **6/6** | 6/6 | primary 是引用标题，原报告本来就有它 |
+| retrieval_gap_as_fact | 6 | **6/6** | 6/6 | primary 是缺口来源名（如 chroma），原报告常出现 |
+| reversed_comparison | 6 | **6/6** | 6/6 | primary 是候选名（胜者/亚军），原报告本来就有 |
+| **合计** | **36** | **19/36** | **36/36** | |
+
+因此“主关键词 matched”只是 **recall 上限，不是严格定位命中率**：citation_mismatch、
+retrieval_gap_as_fact、reversed_comparison 三类即使 reviewer 只是在复述原报告里已有的引用标题/
+来源名/候选名，也可能在关键词匹配下命中。claim 口径比 anywhere 更保守，但仍受此限制；本报告
+分类型数字按 claim 口径给出，并同时标注 anywhere / 任意关键词口径。
 
 ## 2. S2：v1 gap audit（dev，24 份）
 
@@ -124,31 +162,41 @@ gap 来源名），不是关键词口径的偶然误判；`conflict_contradictio
 
 ### 3.1 dev 结果（24 份，18 seeded + 6 clean）
 
-两套口径：**任意 gold 关键词**（宽松，用作 recall 上限）与**主关键词**（`detect_keywords[0]`，
-即注入事实的独特 token，如编造数字/错引用标题/缺口来源名，用作更严格的 matched）。
+关键词口径（均由 `scripts/rescore_review_v2_eval.py` 从已保存 findings 离线重算，不重跑 Agent）：
+
+- **detected**：任意 gold 关键词出现在任一 Agent findings（宽松 recall，沿用原口径）；
+- **matched_finding**：正确 kind 且 primary（`detect_keywords[0]`）出现在 `finding["claim"]`；
+- **matched_finding_primary_anywhere**：正确 kind 且 primary 出现在整个 finding JSON；
+- **matched_any_keyword**：正确 kind 且任意 gold 关键词出现在整个 finding JSON。
 
 | 指标 | v1（S2） | v2（A+B，S3） |
 |---|---:|---:|
 | seeded detection（任意 gold 关键词，18 份） | 11/18 = 61.1% | **18/18 = 100%** |
 | expected-agent 命中 | — | **18/18 = 100%** |
-| 主关键词 matched（v1 为 correction） | v1 correction 10/18 = 55.6% | **14/18 = 77.8%** |
-| `retrieval_gap_as_fact` | 0/3 | **3/3**（任意 3/3） |
-| `conflict_contradiction` | 0/3 | **2/3** 主关键词（任意 3/3） |
-| `citation_mismatch` | 2/3 | **2/3** 主关键词（任意 3/3） |
+| matched_finding（primary 在 claim） | v1 correction 10/18 = 55.6% | **16/18 = 88.9%** |
+| matched_finding_primary_anywhere | — | 17/18 = 94.4% |
+| matched_any_keyword（正确 kind） | — | 18/18 = 100% |
+| `retrieval_gap_as_fact` | 0/3 | **3/3** |
+| `conflict_contradiction` | 0/3 | **3/3**（anywhere 3/3、任意关键词 3/3） |
+| `citation_mismatch` | 2/3（correction） | **1/3 claim**（anywhere 2/3、任意关键词 3/3） |
 | `reversed_comparison` | 3/3 | **3/3** |
 | `unsupported_claim` / `constraint_violation` | 3/3 / 3/3 | **3/3 / 3/3** |
 
 - 成本：**791,824 tokens**（48 次 Agent 调用；24 份 × A+B；均值 32,993/份），
   全部跑完未被 token cap 截断；耗时约 6–8 分钟（并发 2）。
 - 调用数：B3 全部 reviewer calls 合计 144/144（S2 24 + S3 48 + S4 v1 24 + S4 v2 48），恰好等于计划上限。
-- **盲区被覆盖**：v1 的 0/3 两类在 v2 分别 3/3（gap-as-fact）与任意关键词 3/3（conflict）；
-  主关键词口径更诚实：conflict 2/3、citation 2/3。
+- **盲区被覆盖**：v1 的 0/3 两类在 v2 分别 gap-as-fact 3/3、conflict 主关键词 3/3。
+  citation_mismatch 的 primary 是引用标题、在原报告里就存在（见 §1.1 audit），因此其 claim 口径
+  1/3 是保守值、anywhere 也只有 2/3。
+- 分类型相加核对：claim 口径 1+3+3+3+3+3 = **16/18**，anywhere 2+3+3+3+3+3 = **17/18**，
+  与总行一致（旧报告 14/18 与分项相加 16/18 的矛盾已由离线重算消除）。
 
 ### 3.2 但 v2 是“高召回、低精度”的 detector（重要）
 
 - 24 份共 **181 条 findings**：其中 140 条在 seeded 记录上、41 条在 clean 记录上；
-  seeded 记录中只有 **27 条**与任意 gold 关键词匹配（主关键词口径约 **16 条**，每份 ≥1 条），
-  其余 ~113 条是 v2 报出的其他问题（可能是报告里真实存在的弱引用/不精确表述，也可能是误报）。
+  seeded 记录的正确 kind findings 中，**27 条**与任意 gold 关键词匹配、**18 条**含 primary
+  （任意字段）、**17 条** primary 在 claim；其余 ~113 条是 v2 报出的其他问题（可能是报告里真实
+  存在的弱引用/不精确表述，也可能是误报）。
 - clean 6/6 都有 findings（共 41 条，类型分布：citation_mismatch 6、unsupported_claim 6、
   reversed_comparison 3、constraint_violation 2），所以 **clean FP 口径同样不能直接当误报率**；
   v2 的 findings 需要 precision 过滤/校验后才能进入 correction。
@@ -169,10 +217,12 @@ dev 实际 **791,824 tokens**，是提案 dev 估算（≈0.31M）的 2.5 倍（
 | 指标 | v1 dev | v1 holdout | v2 dev | v2 holdout |
 |---|---:|---:|---:|---:|
 | seeded detection（任意 gold 关键词） | 61.1%（11/18） | 55.6%（10/18） | 100%（18/18） | 100%（18/18） |
-| 主关键词 matched finding（v1 为 correction） | 55.6%（10/18） | 38.9%（7/18） | 14/18 = 77.8% | **15/18 = 83.3%** |
+| matched_finding（primary 在 claim；v1 为 correction） | 55.6%（10/18） | 38.9%（7/18） | **88.9%（16/18）** | **88.9%（16/18）** |
+| matched_finding_primary_anywhere | — | — | 94.4%（17/18） | 94.4%（17/18） |
+| matched_any_keyword（正确 kind） | — | — | 100%（18/18） | 94.4%（17/18） |
 | `retrieval_gap_as_fact` | 0/3 | 0/3 | **3/3** | **3/3** |
-| `conflict_contradiction` | 0/3 | 0/3 | **2/3**（任意关键词 3/3） | **2/3**（任意关键词 3/3） |
-| `citation_mismatch` | 2/3 | 2/3 | 2/3 | 2/3 |
+| `conflict_contradiction` | 0/3 | 0/3 | **3/3** | **3/3** |
+| `citation_mismatch` | 2/3 | 2/3 | 1/3（anywhere 2/3；任意 3/3） | 1/3（anywhere 2/3；任意 2/3） |
 | `reversed_comparison` | 3/3 | 3/3 | 3/3 | 3/3 |
 | `unsupported_claim` | 3/3 | 2/3（correction 0/3） | 3/3 | 3/3 |
 | `constraint_violation` | 3/3 | 3/3 | 3/3 | 3/3 |
@@ -181,7 +231,10 @@ dev 实际 **791,824 tokens**，是提案 dev 估算（≈0.31M）的 2.5 倍（
 | clean 记录有 findings | 6/6 有 correction | 4/6 有 correction | 6/6（41 条） | 6/6（36 条） |
 
 - v2 在两个 split 上的优势方向一致：v1 的两个 0/3 盲区，v2 的 gap-as-fact 为 3/3、conflict 主关键词
-  2/3（任意关键词 3/3）；主关键词 matched 77.8% / 83.3%，仍显著高于 v1 的 correction 38.9%–55.6%。
+  3/3；matched_finding 16/18 = 88.9% 在两个 split 上一致（anywhere 17/18 = 94.4%），仍高于 v1 的
+  correction 38.9%–55.6%。
+- 分类型相加核对：dev 与 holdout 的 claim 口径均为 1+3+3+3+3+3 = **16/18**，anywhere 均为
+  2+3+3+3+3+3 = **17/18**，与总行一致；旧报告的 14/18、15/18 与分项 16/18 的矛盾已消除。
 - v1 在 holdout 上还出现退化：unsupported_claim detection 2/3、correction 0/3（dev 是 3/3），
   说明 v1 的覆盖不稳定；v2 在两个 split 上保持 3/3。
 - 但 v2 的 findings 数量很大（dev 181 / holdout 176），clean 记录 6/6 都有 findings（36–41 条），
@@ -189,8 +242,9 @@ dev 实际 **791,824 tokens**，是提案 dev 估算（≈0.31M）的 2.5 倍（
 
 ### 4.2 precision 复核（30 条抽样，AI 辅助判定，76,636 tokens）
 
-抽样规则：gold_matched / clean / other_seeded 各 10 条（确定性分层）。判定只依据“reviewer 当时能看到的
-存档正文 + 缺口记录 + 结构化决策记录”，不引入外部事实。
+抽样规则：gold_matched / clean / other_seeded **各 10 条（等量分层，确定性）**；判定只依据
+“reviewer 当时能看到的存档正文 + 缺口记录 + 结构化决策记录”，不引入外部事实。**这是等量分层
+样本均值，不是按 findings 总体分布加权的 precision。**
 
 | 组 | valid_issue | invalid | uncertain | precision（排除 uncertain） |
 |---|---:|---:|---:|---:|
@@ -201,14 +255,21 @@ dev 实际 **791,824 tokens**，是提案 dev 估算（≈0.31M）的 2.5 倍（
 
 - 按 kind：citation_mismatch 最低（7 valid / 3 invalid / 1 uncertain），
   reversed_comparison 4/4、conflict_contradiction 2/2、retrieval_gap_as_fact 1/1 全 valid。
-- 解读：v2 的高召回不是纯噪声（gold_matched 10/10 判定有效），但整体精度约 0.8，
-  citation_mismatch 类约 0.7，且 clean 上 6/10 有效→ v2 不能无门槛自动改报告。
+- **按 pool 加权的派生估计**：当前 findings pool 为 gold_matched 36 / clean 77 / other_seeded 244
+  （共 357 条，来自 dev+holdout）；用样本组内有效率加权，得到 **≈0.78**（含 uncertain 记无效）/
+  **≈0.79**（排除 uncertain）。这是**派生值**（假设等量样本的分组有效率可外推到该组全部 findings），
+  未重跑 judge；数值与推导已写入 `b3-v2-finding-precision.json` 的
+  `aggregate.sampling` / `aggregate.derived_weighted_precision_estimate`。
+- 解读：v2 的高召回不是纯噪声（gold_matched 10/10 判定有效），但整体精度约 0.8（等量分层样本
+  均值；pool 加权派生约 0.78），citation_mismatch 类约 0.7，且 clean 上 6/10 有效 → v2 不能
+  无门槛自动改报告。
 
 ### 4.3 成本与调用汇总（B3 全部）
 
 | 阶段 | tokens | reviewer calls |
 |---|---:|---:|
 | S1 评测集构建 | 0 | 0 |
+| S1b 离线重算 + keyword audit（本轮） | 0 | 0 |
 | S2 v1 dev gap audit | 1,036,232 | 24 |
 | S3 v2 dev（A+B） | 791,824 | 48 |
 | S4 v1 holdout | 919,435 | 24 |
@@ -219,26 +280,36 @@ dev 实际 **791,824 tokens**，是提案 dev 估算（≈0.31M）的 2.5 倍（
 ## 5. 结论与建议
 
 1. **v2 两 Agent 值得保留为 v1 的补充 detector**：在 holdout 上把 v1 的 gap-as-fact（0/3）提升到
-   3/3、conflict-contradiction（0/3）提升到主关键词 2/3（任意关键词 3/3），且主关键词 matched
-   77.8%/83.3% 在 dev/holdout 一致；`unsupported_claim` 在 v1 holdout 退化为 0/3 correction 时
-   v2 仍 3/3。
-2. **v2 不能直接替换 v1，也不能无门槛自动改报告**：整体 precision ≈0.83，clean 每份都有 findings，
-   citation_mismatch 约 0.7。建议形态：v1 保持改写/自审主流程；v2 作为 pre-pass detector，
-   findings 经“证据锚点校验 + 第二道 judge/规则”后才转成 correction；citation_mismatch 仅作提示。
-3. **下一步（B3 之后）**：a) 以 feature flag（默认关）把 v2 接入 review 流程，加集成测试与
-   `GET /research/{id}/review_findings` 类观测；b) precision gate（规则+第二 judge）落地后再评估
-   全量 200 例；c) B2 遗留的 24–30 例 disjoint 确认集仍待补；d) 本 B3 是离线 pilot，不能宣称
-   live 流水线已经改善。
+   3/3、conflict-contradiction（0/3）提升到主关键词 3/3，且 matched_finding 16/18 = 88.9% 在
+   dev/holdout 一致（primary anywhere 17/18 = 94.4%）；`unsupported_claim` 在 v1 holdout 退化为
+   0/3 correction 时 v2 仍 3/3。
+2. **v2 不能直接替换 v1，也不能无门槛自动改报告**：precision 的等量分层样本均值 ≈0.83
+   （pool 加权派生 ≈0.78），clean 每份都有 findings，citation_mismatch 约 0.7。建议形态：v1 保持
+   改写/自审主流程；v2 作为 pre-pass detector，findings 先过**确定性规则 gate** 才进入
+   `review_findings`。当前已实现的 gate 只包含：非空 `evidence_ref`、置信度 ≥ medium、最多 3 条、
+   citation_mismatch 仅 advisory（`self_reviewer._precision_gate`）。**证据锚点校验与第二道
+   judge 尚未实现**，是后续工作；届时才可能把 findings 转成 correction。
+3. **下一步（B3 之后）**：a) 已以 feature flag（默认关）把 v2 接入 review 流程并加入集成测试；
+   `GET /research/{id}/review_findings` 类观测端点未实现；b) 在规则 gate 之外补证据锚点校验/第二道
+   judge 后再评估全量 200 例；c) B2 遗留的 24–30 例 disjoint 确认集仍待补；d) 本 B3 是离线 pilot，
+   不能宣称 live 流水线已经改善。
 4. **不宣称**：v2 “更好”只在这 48 份构造集 + AI 辅助判定上成立；自然错误分布、整页正文与
    多 worker live 服务未验证。
 
 ## 6. 已知限制（本报告必须带）
 
-- 检测判定是 **gold 关键词匹配**：v2 用主关键词（更严格）与任意关键词（更宽松）双口径报告；
+- 检测判定是 **gold 关键词匹配**：本报告同时给出 detected（任意关键词，宽松 recall）、
+  matched_finding（primary 在 claim）、primary anywhere、任意关键词 correct-kind 四种口径；
   reviewer 若用同义改写可能漏检，关键词也可能偶然命中。该口径用于同版本对比与缺口定位，
-  不等于人工检出率。
-- precision 复核是 **AI 辅助单 judge**（30 条抽样），不是人工验收记录；30 条的置信区间很宽，
-  0.828 只能作为量级估计。
+  **不等于人工检出率**。
+- **primary 关键词并非都独特**（§1.1 audit）：36 份 seeded 中 19 份的 primary 在原报告就已出现；
+  citation_mismatch / retrieval_gap_as_fact / reversed_comparison 三类为 6/6，因此这些类的
+  matched 数字只是 **recall 上限**，不是“定位到注入位置”的严格证明。
+- **0 degraded 只是模板层**：只说明 6 类注入器都成功生成了文本，不等于注入文本在语义上一定是
+  该类的真实错误；citation_mismatch / constraint_violation 的 gold 标签没有逐条人工语义验证
+  （本轮只修了已解决冲突的 accepted/rejected 反转问题，没有对全部注入做人工复核）。
+- precision 复核是 **AI 辅助单 judge**（30 条等量分层抽样），不是人工验收记录；0.828 是三组等权
+  样本均值，按 pool 加权派生 ≈0.78；30 条的置信区间很宽，只能作为量级估计。
 - seeded error 是**规则模板注入**，不是自然错误分布；clean 只有 6 份且非人工验证完美报告。
 - 证据类错误只能基于 stored body（22.3% body source 有 stored 截断），不能宣称核对整页原文。
 - 每条记录单次运行；B2 已证 temperature 0 下仍有服务端非确定性，S4 未做重复运行。
@@ -273,7 +344,19 @@ pwsh -Command "cd D:\deepchoice-agent; python scripts/review_finding_precision.p
   --limit 30 --concurrency 4 --token-cap 250000 \
   --output docs\increment\scratch\b3-v2-finding-precision.json"
 
+# 离线重算（0 token、不调用模型）：result JSON、summary、keyword audit 同源
+python scripts/rescore_review_v2_eval.py \
+  --eval docs/increment/scratch/b3-review-eval-full.json \
+  --result docs/increment/scratch/b3-v2-dev-eval.json \
+  --summary-out docs/increment/scratch/b3-v2-dev-eval-summary.json
+python scripts/rescore_review_v2_eval.py \
+  --eval docs/increment/scratch/b3-review-eval-full.json \
+  --result docs/increment/scratch/b3-v2-holdout-eval.json \
+  --summary-out docs/increment/scratch/b3-v2-holdout-eval-summary.json
+# → docs/increment/scratch/b3-primary-keyword-audit.json（全 36 份 seeded）
+
 # 单测
 python -m pytest tests/test_build_review_eval.py tests/test_run_review_eval.py \
-  tests/test_review_v2.py tests/test_review_finding_precision.py -q
+  tests/test_review_v2.py tests/test_review_v2_rescore.py \
+  tests/test_review_finding_precision.py -q
 ```

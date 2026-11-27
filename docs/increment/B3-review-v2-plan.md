@@ -101,9 +101,11 @@
 - 已实现 `src/deepchoice/agents/review_v2.py`（A=evidence/gap grounding，B=decision consistency，
   仅产出 findings，不改写正文）+ `scripts/run_review_v2_eval.py`（dev 24 份，A+B 并发）。
 - dev 结果：seeded detection **18/18 = 100%**（v1 11/18）；v1 盲区两类均 3/3（gap-as-fact、
-  conflict-contradiction）；citation mismatch/reversed 也 3/3；unsupported/constraint 保持 3/3。
+  conflict-contradiction）；reversed/unsupported/constraint 也 3/3；citation 任意关键词 3/3
+  （claim 口径 1/3，primary 是引用标题、原报告本来就有）。
 - 成本 **791,824 tokens**（48 次调用，均值 32,993/份），是提案 dev 估算的 2.5 倍；未被 cap 截断。
-- **高召回、低精度**：共 181 findings；seeded 中仅 27 条与 gold 匹配（每份 ≥1），其余可能真实/误报；
+- **高召回、低精度**：共 181 findings；seeded 正确 kind 中 27 条与任意 gold 关键词匹配
+  （18 条含 primary、17 条 primary 在 claim，每份 ≥1），其余可能真实/误报；
   clean 6/6 共 41 条 findings。S4 需要 precision 复核；v2 暂不能直接替换 v1。
 - S4 方案与追加预算（A/B/C 三选一）见 `B3-review-report.md` 第 3.3 节，**待用户确认后跑 holdout**。
 - 单测 `tests/test_review_v2.py` 6 passed；全量 1061 passed / 4 skipped。
@@ -114,11 +116,18 @@
 
 - v1 holdout：919,435 tokens，detection 10/18 = 55.6%，correction 7/18 = 38.9%；
   `retrieval_gap_as_fact`/`conflict_contradiction` 仍 0/3，`unsupported_claim` correction 0/3。
-- v2 holdout：775,666 tokens，任意关键词 detection 18/18；主关键词 matched **15/18 = 83.3%**
-  （gap-as-fact 3/3、conflict 主关键词 2/3、reversed/unsupported/constraint 3/3、citation 2/3）。
-- precision（30 条抽样，76,636 tokens）：24 valid / 5 invalid / 1 uncertain ≈ 0.83；
-  gold_matched 10/10 valid；clean 组 6/10 valid；citation_mismatch 最低（7 valid）。
+- v2 holdout：775,666 tokens，任意关键词 detection 18/18；matched_finding（primary 在 claim）
+  **16/18 = 88.9%**（primary anywhere 17/18 = 94.4%；任意关键词 17/18 = 94.4%）：
+  gap-as-fact 3/3、conflict 主关键词 3/3、reversed/unsupported/constraint 3/3、citation claim
+  1/3（anywhere 2/3、任意关键词 2/3）。分类型相加 1+3+3+3+3+3 = 16/18，与总行一致
+  （离线重算修正了旧稿 15/18 与分项 16/18 的矛盾）。
+- precision（30 条等量分层抽样，76,636 tokens）：24 valid / 5 invalid / 1 uncertain；
+  0.83 是 gold_matched/clean/other_seeded 各 10 条的等权样本均值（24/29 decided），
+  不是按 findings 分布加权的总体 precision；按当前 findings pool（36/77/244）加权的派生估计
+  ≈0.78（派生值，未重跑 judge）。
 - B3 总消耗 **3,599,793 tokens**；reviewer calls **144/144**（S2 24 + S3 48 + S4 v1 24 + S4 v2 48）。
-- 结论：v2 作为 v1 补充 detector 有价值，但 precision ≈0.83、clean findings 多、citation_mismatch 弱，
-  不能无门槛自动改报告。下一步建议 feature flag 接入 + precision gate，再评估全量 200 例；
-  B2 遗留的 disjoint 确认集仍待补。B3 离 pilot 到此定稿（`B3-review-report.md` S5 完成）。
+- 结论：v2 作为 v1 补充 detector 有价值，但 precision 等权样本均值 ≈0.83（pool 加权派生 ≈0.78）、
+  clean findings 多、citation_mismatch 弱，不能无门槛自动改报告。下一步建议 feature flag 接入 +
+  规则 gate（当前已实现：非空 evidence_ref、置信度、最多 3 条、citation_mismatch advisory；
+  证据锚点校验/第二道 judge 未实现），再评估全量 200 例；B2 遗留的 disjoint 确认集仍待补。
+  B3 离线 pilot 到此定稿（`B3-review-report.md` S5 完成）。

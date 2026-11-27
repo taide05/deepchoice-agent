@@ -6,8 +6,10 @@
   (`b0_feasibility.json`, `b2-evidence-budget-dryrun.json`, `b2-evidence-budget-full-summary.json`,
   `b2-report-review*.json`, `b3-review-eval-summary.json`, `b3-v1-gap-audit-summary.json`,
   `b3-v2-dev-eval-summary.json`, `b3-v2-holdout-eval-summary.json`,
-  `b3-v2-finding-precision.json`, `b2-confirmation-*` summaries, and the `*.py` analysis
-  scripts).
+  `b3-v2-finding-precision.json`, `b3-primary-keyword-audit.json`, `b2-confirmation-*`
+  summaries, and the `*.py` analysis scripts). The v2 summaries are regenerated offline by
+  `scripts/rescore_review_v2_eval.py` from the saved findings (no model call); the same run
+  rewrites the local-only result JSONs and writes `b3-primary-keyword-audit.json`.
 - **Local only** (git-ignored, regenerable): large JSON/PDF-like artifacts kept for
   reproduction on this machine. They are deliberately not committed (size and content:
   they contain full archived reports or snapshot scans).
@@ -24,7 +26,7 @@
 | `b3-review-eval-full.json` | ~5.5 MB | 48-report B3 eval set with full reports + gold labels | `python scripts/build_review_eval.py` |
 | `b3-snapshot-index.json` | small | Query → snapshot path cache for B3 | rebuilt by `build_review_eval.py` |
 | `b3-v1-gap-audit.json` / `b3-v1-gap-audit-holdout.json` | ~0.27 / 0.23 MB | v1 dev/holdout reviews with captured raw payloads | `scripts/run_review_eval.py --live --split dev|holdout` |
-| `b3-v2-dev-eval.json` / `b3-v2-holdout-eval.json` | ~0.25 / 0.25 MB | v2 findings on dev/holdout | `scripts/run_review_v2_eval.py --live --split dev|holdout` |
+| `b3-v2-dev-eval.json` / `b3-v2-holdout-eval.json` | ~0.25 / 0.25 MB | v2 findings on dev/holdout | `scripts/run_review_v2_eval.py --live --split dev|holdout`, then `scripts/rescore_review_v2_eval.py` to rebuild the offline metrics/summary |
 
 Committed summaries (same directory) hold the aggregates and per-record metrics without the
 large report/payload bodies.
