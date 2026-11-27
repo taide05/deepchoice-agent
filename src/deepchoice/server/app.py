@@ -116,16 +116,20 @@ async def admission_status():
     }
 
 
-# Stream wake-up sentinels pushed by _run_research into entry["queue"].
-# Data events live only in entry["events"] (single source, replayable) — the
-# queue carries control signals so subscribers wake up without double-yielding.
+# Stream wake-up sentinels pushed by _emit/_wake into every subscriber's own
+# queue (entry["subscribers"]). Data events live only in entry["events"] (single
+# source, replayable) — the queues carry control signals so subscribers wake up
+# without double-yielding. One queue per /stream subscription is what lets two
+# concurrent subscribers both observe the terminal state.
 _STREAM_TICK = object()
 _STREAM_DONE = object()
 _STREAM_ERROR = object()
 
-# The wake queue carries only control signals (data lives in entry["events"]), so
-# it is bounded: with no subscriber, ticks coalesce instead of accumulating one
-# object per event for the whole run. Terminal sentinels are never dropped.
+# A wake queue carries only control signals (data lives in entry["events"]), so
+# it is bounded: a slow subscriber coalesces ticks instead of accumulating one
+# object per event. Terminal sentinels are never dropped. With no subscriber,
+# nothing is queued at all (the wake is a no-op), so an unopened stream cannot
+# grow per-task state.
 _STREAM_QUEUE_MAX = 16
 
 # One lock per task, so a double-click / retried request cannot resume the same
@@ -373,31 +377,39 @@ def _append_bounded_event(entry: dict, event: dict) -> None:
 
 
 def _wake(entry: dict, sentinel=None) -> None:
-    """Wake stream subscribers without letting the control queue grow unbounded.
+    """Wake every stream subscriber without letting its wake queue grow unbounded.
 
-    A full queue means nobody is currently listening: stale ticks may be
-    coalesced. A terminal sentinel is never dropped — the queue is drained before
-    it is stored so the subscriber is guaranteed to wake once more and observe
-    the terminal status (the data itself is already in entry["events"]).
+    Each /stream subscription owns one bounded queue; broadcasting to all of them
+    is what makes a terminal state observable by more than one concurrent
+    subscriber. A full queue means that subscriber is behind: an ordinary tick may
+    be coalesced (the queue already holds ticks), but a terminal sentinel is never
+    dropped — that subscriber's stale ticks are drained first so it is guaranteed
+    to wake once more and observe the terminal status (the data itself is already
+    in entry["events"]). No subscribers means no queues and no accumulation.
     """
-    queue = entry.get("queue")
-    if queue is None:
+    subscribers = entry.get("subscribers")
+    if not subscribers:
         return
     sentinel = _STREAM_TICK if sentinel is None else sentinel
-    try:
-        queue.put_nowait(sentinel)
-        return
-    except asyncio.QueueFull:
-        pass
-    while True:
+    terminal = sentinel is not _STREAM_TICK
+    for queue in list(subscribers):
         try:
-            queue.get_nowait()
-        except asyncio.QueueEmpty:
-            break
-    try:
-        queue.put_nowait(sentinel)
-    except asyncio.QueueFull:
-        pass
+            queue.put_nowait(sentinel)
+            continue
+        except asyncio.QueueFull:
+            pass
+        if not terminal:
+            # The queue is already saturated with ticks; a fresh tick adds nothing.
+            continue
+        while True:
+            try:
+                queue.get_nowait()
+            except asyncio.QueueEmpty:
+                break
+        try:
+            queue.put_nowait(sentinel)
+        except asyncio.QueueFull:
+            pass
 
 
 def _emit(entry: dict, event: dict) -> None:
@@ -412,7 +424,7 @@ def _new_task_entry(task_id: str, client: str, *, status: str = "running",
     return {
         "thread_id": task_id,
         "orchestrator": None,
-        "queue": asyncio.Queue(maxsize=_STREAM_QUEUE_MAX),
+        "subscribers": set(),
         "events": [],
         "status": status,
         "cancel_requested": False,
@@ -625,40 +637,49 @@ async def stream_research(task_id: str):
         raise HTTPException(status_code=404, detail="Task not found")
 
     async def event_generator():
-        # The queue position is only meaningful at subscription time: emit the
-        # live snapshot instead of replaying the position captured at POST.
-        if entry.get("status") == "queued":
-            position = _admission.queue_position(task_id)
-            if position is not None:
-                yield _format_event({"__queued__": {
-                    "queue_position": position,
-                    "queue_wait_s": _admission.queued_seconds(task_id),
-                    "queue_timeout_s": _admission.settings.queue_timeout_s,
-                    "resume": bool(entry.get("resumed")),
-                }})
-        idx = 0
-        dropped_seen = entry.get("events_dropped_total", 0)
-        truncated_announced = False
-        while True:
-            dropped = entry.get("events_dropped_total", 0)
-            if dropped != dropped_seen:
-                # Events this subscriber had not yet replayed were trimmed to
-                # keep the buffer bounded; keep the cursor on the same relative
-                # position instead of skipping the surviving events.
-                idx = max(0, idx - (dropped - dropped_seen))
-                dropped_seen = dropped
-            if dropped and not truncated_announced:
-                truncated_announced = True
-                yield _format_event({"__history_truncated__": {"dropped": dropped}})
-            events = entry["events"]
-            if idx < len(events):
-                yield _format_event(events[idx])
-                idx += 1
-                continue
-            status = entry.get("status")
-            if status not in ("queued", "running", "resuming"):
-                break
-            await entry["queue"].get()
+        # Each subscription gets its own bounded wake queue so that a terminal
+        # wake-up reaches *every* concurrent subscriber, not just one. Data still
+        # comes from the shared entry["events"] buffer; the queue only wakes us.
+        wake_queue: asyncio.Queue = asyncio.Queue(maxsize=_STREAM_QUEUE_MAX)
+        subscribers = entry.setdefault("subscribers", set())
+        subscribers.add(wake_queue)
+        try:
+            # The queue position is only meaningful at subscription time: emit the
+            # live snapshot instead of replaying the position captured at POST.
+            if entry.get("status") == "queued":
+                position = _admission.queue_position(task_id)
+                if position is not None:
+                    yield _format_event({"__queued__": {
+                        "queue_position": position,
+                        "queue_wait_s": _admission.queued_seconds(task_id),
+                        "queue_timeout_s": _admission.settings.queue_timeout_s,
+                        "resume": bool(entry.get("resumed")),
+                    }})
+            idx = 0
+            dropped_seen = entry.get("events_dropped_total", 0)
+            truncated_announced = False
+            while True:
+                dropped = entry.get("events_dropped_total", 0)
+                if dropped != dropped_seen:
+                    # Events this subscriber had not yet replayed were trimmed to
+                    # keep the buffer bounded; keep the cursor on the same relative
+                    # position instead of skipping the surviving events.
+                    idx = max(0, idx - (dropped - dropped_seen))
+                    dropped_seen = dropped
+                if dropped and not truncated_announced:
+                    truncated_announced = True
+                    yield _format_event({"__history_truncated__": {"dropped": dropped}})
+                events = entry["events"]
+                if idx < len(events):
+                    yield _format_event(events[idx])
+                    idx += 1
+                    continue
+                status = entry.get("status")
+                if status not in ("queued", "running", "resuming"):
+                    break
+                await wake_queue.get()
+        finally:
+            subscribers.discard(wake_queue)
 
         if entry.get("status") == "complete":
             yield f"event: __done__\ndata: {json.dumps({'node': '__done__', 'update': {}})}\n\n"

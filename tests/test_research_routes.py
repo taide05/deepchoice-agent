@@ -6,8 +6,10 @@ dict, which is the right fit here — no app rebuild needed).
 
 Post-S-fix semantics (2026-08-27): the background task (_run_research) is the
 single execution of the pipeline; it appends events to entry["events"] and
-wakes stream subscribers via queue sentinels. The stream endpoint only replays
-entry["events"] and never executes the pipeline itself.
+wakes stream subscribers through one bounded wake queue per subscription. The
+stream endpoint only replays entry["events"] and never executes the pipeline
+itself. Multiple concurrent subscribers of the same task each get their own
+wake-up, so a terminal state cannot strand one of them (B1 follow-up fix).
 """
 import asyncio
 import json
@@ -86,7 +88,7 @@ def _register(orchestrator, *, status="running", events=None):
     app_module._active_tasks[TASK_ID] = {
         "thread_id": orchestrator.thread_id,
         "orchestrator": orchestrator,
-        "queue": asyncio.Queue(),
+        "subscribers": set(),
         "events": list(events or []),
         "status": status,
     }
@@ -230,7 +232,7 @@ async def _fake_run(task_id, orchestrator=None, resume=False):
         if entry is not None and entry.get("status") not in {"cancelled", "failed"}:
             entry["status"] = "complete"
             entry["result"] = {}
-            entry["queue"].put_nowait(app_module._STREAM_DONE)
+            app_module._wake(entry, app_module._STREAM_DONE)
     finally:
         app_module._admission.release(task_id)
 
@@ -529,22 +531,31 @@ class TestAdmissionRoutes:
             assert recovered.json()["status"] == "started"
 
     @pytest.mark.asyncio
-    async def test_stream_wake_queue_is_bounded_without_a_subscriber(self, admission):
+    async def test_wake_queues_are_bounded_and_terminal_is_never_dropped(self, admission):
         admission(max_active=1)
         entry = app_module._new_task_entry(
             "wake-task", "client", status="running", task={})
         app_module._active_tasks["wake-task"] = entry
+        # No subscriber means no wake queues exist and nothing accumulates.
         for index in range(100):
             app_module._emit(entry, {"query_analyzer": {"seq": index}})
-        assert entry["queue"].qsize() <= app_module._STREAM_QUEUE_MAX
+        assert entry["subscribers"] == set()
 
-        # A terminal wake-up is never dropped even when the queue is saturated.
+        # A saturated subscriber queue coalesces ordinary ticks...
+        queue: asyncio.Queue = asyncio.Queue(maxsize=app_module._STREAM_QUEUE_MAX)
+        entry["subscribers"].add(queue)
+        for _ in range(100):
+            app_module._wake(entry)
+        assert queue.qsize() <= app_module._STREAM_QUEUE_MAX
+
+        # ...but a terminal sentinel drains the stale ticks and is never dropped.
         entry["status"] = "complete"
         app_module._wake(entry, app_module._STREAM_DONE)
         items = []
-        while not entry["queue"].empty():
-            items.append(entry["queue"].get_nowait())
+        while not queue.empty():
+            items.append(queue.get_nowait())
         assert app_module._STREAM_DONE in items
+        assert len(entry["subscribers"]) == 1
 
     @pytest.mark.asyncio
     async def test_event_buffer_is_bounded_and_announces_truncation(self, admission):
@@ -565,3 +576,110 @@ class TestAdmissionRoutes:
         events = _parse_stream(stream.text)
         assert events[0]["node"] == "__history_truncated__"
         assert any(event["node"] == "__error__" for event in events)
+
+
+class TestStreamBroadcast:
+    """Every /stream subscription must be woken for itself (B1 follow-up)."""
+
+    TASK = "broadcast-task"
+
+    @staticmethod
+    def _register(entry_task_id: str = TASK, status: str = "running") -> dict:
+        entry = app_module._new_task_entry(
+            entry_task_id, "client", status=status, task={})
+        app_module._active_tasks[entry_task_id] = entry
+        return entry
+
+    @pytest.mark.asyncio
+    async def test_two_concurrent_subscribers_both_receive_done(self):
+        entry = self._register()
+        try:
+            async with _asgi_client() as http:
+                async def read_stream() -> list[dict]:
+                    response = await http.get(f"/research/{self.TASK}/stream")
+                    return _parse_stream(response.text)
+
+                first = asyncio.create_task(read_stream())
+                second = asyncio.create_task(read_stream())
+                for _ in range(200):
+                    if len(entry["subscribers"]) == 2:
+                        break
+                    await asyncio.sleep(0.01)
+                assert len(entry["subscribers"]) == 2, (
+                    "both subscriptions must register their own wake queue")
+
+                entry["events"].append({"report_generator": {"report": "# R"}})
+                entry["status"] = "complete"
+                app_module._wake(entry, app_module._STREAM_DONE)
+
+                streams = await asyncio.wait_for(
+                    asyncio.gather(first, second), timeout=5)
+        finally:
+            app_module._active_tasks.pop(self.TASK, None)
+
+        for events in streams:
+            nodes = [event["node"] for event in events]
+            assert "report_generator" in nodes
+            assert nodes[-1] == "__done__"
+        # Both generators unregistered on the way out.
+        assert entry["subscribers"] == set()
+
+    @pytest.mark.asyncio
+    async def test_error_terminal_reaches_both_subscribers_without_done(self):
+        entry = self._register()
+        try:
+            async with _asgi_client() as http:
+                async def read_stream() -> list[dict]:
+                    response = await http.get(f"/research/{self.TASK}/stream")
+                    return _parse_stream(response.text)
+
+                first = asyncio.create_task(read_stream())
+                second = asyncio.create_task(read_stream())
+                for _ in range(200):
+                    if len(entry["subscribers"]) == 2:
+                        break
+                    await asyncio.sleep(0.01)
+                assert len(entry["subscribers"]) == 2
+
+                entry["status"] = "failed"
+                entry["error"] = "boom"
+                app_module._emit(entry, {"__error__": {"detail": "boom"}})
+                app_module._wake(entry, app_module._STREAM_ERROR)
+
+                streams = await asyncio.wait_for(
+                    asyncio.gather(first, second), timeout=5)
+        finally:
+            app_module._active_tasks.pop(self.TASK, None)
+
+        for events in streams:
+            nodes = [event["node"] for event in events]
+            assert nodes[-1] == "__error__"
+            assert "__done__" not in nodes
+        assert entry["subscribers"] == set()
+
+    @pytest.mark.asyncio
+    async def test_closed_stream_removes_its_subscriber(self):
+        entry = self._register()
+        try:
+            async with _asgi_client() as http:
+                request = asyncio.create_task(
+                    http.get(f"/research/{self.TASK}/stream"))
+                for _ in range(200):
+                    if len(entry["subscribers"]) == 1:
+                        break
+                    await asyncio.sleep(0.01)
+                assert len(entry["subscribers"]) == 1
+
+                request.cancel()
+                try:
+                    await request
+                except asyncio.CancelledError:
+                    pass
+
+                for _ in range(200):
+                    if not entry["subscribers"]:
+                        break
+                    await asyncio.sleep(0.01)
+                assert entry["subscribers"] == set()
+        finally:
+            app_module._active_tasks.pop(self.TASK, None)

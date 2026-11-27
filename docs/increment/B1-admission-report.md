@@ -71,11 +71,14 @@
    `queue_position()` 实时计算。计划里的 Condition 是为“调用方等待名额”设计的，本实现
    是“立即返回 started/queued”，因此不需要。dispatcher 回调在释放名额时同步触发，
    应用负责 `asyncio.create_task` 真正启动。
-2. **事件缓冲在 app 层统一实现**：`entry["events"]` 单一事件源 + `entry["queue"]` 只传递
-   唤醒哨兵（沿用现有设计）。`_append_bounded_event` 先丢最旧的普通进度事件、保留全部
-   `__error__` 终止事件、记录 `events_dropped_total`；stream 在重放前发 `history_truncated`，
-   并按丢弃数量重定基线，不会跳过存活事件。没有只给 `entry["queue"]` 设 maxsize（计划也指出
-   那样不够）。
+2. **事件缓冲在 app 层统一实现**：`entry["events"]` 单一事件源 + **每个 `/stream` 订阅者一个独立
+   有界唤醒队列**（`entry["subscribers"]` 集合，单队列 maxsize 16）。`_append_bounded_event` 先丢
+   最旧的普通进度事件、保留全部 `__error__` 终止事件、记录 `events_dropped_total`；stream 在重放前
+   发 `history_truncated`，并按丢弃数量重定基线，不会跳过存活事件。`_wake()` 广播到所有订阅队列：
+   普通 tick 满队时合并，终止哨兵满队时先清空该订阅者的旧 tick 再写入（永不丢）；没有订阅者时
+   不排队、不积累。没有只给事件源设 maxsize（计划也指出那样不够）。**修订**：早期实现是全体
+   订阅者共用单个队列，两个 `/stream` 并发订阅同一任务时终态唤醒只能到达其中一个，另一个会永久
+   等待；现已改为每订阅者独立队列（见 10 节 F10），重放/截断语义不变。
 3. **resume 路径**：resume 必须先打开 checkpointer “探测待恢复节点”才能判定可恢复（现有语义），
    这一步保留；探测通过后走准入：started 时复用该连接创建 orchestrator；queued 时关闭探测连接、
    只登记排队，并在真正调度时再创建 checkpointer/orchestrator。resume lock 在排队期间保持，
@@ -212,13 +215,14 @@ B1 提交后做了一轮自审（计划对照 + 失败路径推演 + 测试/负�
 
 | # | 严重度 | 问题 | 处理 |
 |---|---|---|---|
-| F1 | 中 | `entry["queue"]`（SSE 唤醒队列）无界：每事件一个哨兵，长期无订阅者会积累；计划明确要求不能只限 `entry["events"]` | 已修：有界队列（16）+ `_wake()` 合并旧 tick；终止哨兵先清空再写入，永不丢；新增饱和测试 |
+| F1 | 中 | SSE 唤醒队列无界：每事件一个哨兵，长期无订阅者会积累；计划明确要求不能只限 `entry["events"]` | 已修：有界队列（16）+ `_wake()` 合并旧 tick；终止哨兵先清空再写入，永不丢；新增饱和测试 |
 | F2 | 中 | 名额泄漏：准入通过后、创建 checkpointer/orchestrator 抛异常时全局/客户端名额不释放（POST 与 resume started 两条路径） | 已修：失败路径 `release()`；新增“启动失败后下一次请求可被接纳”测试 |
 | F3 | 低 | 测试重置未取消排队超时的 expiry task（teardown 残留 pending task） | 已修：`reset_for_tests()` 取消 expiry；fixture 多轮 cancel/gather |
 | F4 | 低 | queued 的 SSE 事件里 `queue_position` 是 POST 时刻快照，迟到订阅者看到的位置偏旧 | 已改：POST 不再冻结 queued 事件；`/stream` 在订阅时发实时快照（position/wait/timeout/resume）；测试断言订阅时位置 |
 | F8 | 低 | 缺少准入观测端点 | 已加：`GET /admission` 只读返回 `admission` 计数 + `queue`/`active` 明细（仅 task_id/位置/等待/续跑标记，不含任务正文） |
 | F5 | 低 | `_append_bounded_event` 溢出时每次 O(limit) 拷贝；默认 1000 可接受 | 保留，未改（若 profiling 显示热点再换 deque） |
 | F9 | 说明 | 队列不持久化；进程崩溃丢排队任务（不会给假完成） | 保留，已文档化 |
+| F10 | 中 | 全体 `/stream` 订阅者共用单个唤醒队列：同一任务两个并发订阅时，终态只唤醒其中一个，另一个永久等待（SSE 挂起） | 已修：每订阅者独立有界队列（`entry["subscribers"]`）；`_wake()` 广播；无订阅者不积累；订阅生成器 finally 移除自己；新增“双订阅者都收到 `__done__`/错误终态”“关闭后 subscribers 清空”“无订阅者不增长”测试 |
 
 Review 后的验证（2026-11-24）：
 
@@ -251,14 +255,16 @@ pyflakes：exit 0；git diff --check：exit 0
   排队任务 status 带 position/wait/timeout；真实 uvicorn SSE 首个事件是 `__queued__`（含实时候位）；
   取消两个排队任务（不消耗模型调用）；等真实 case 完成；最后 `/admission` active=0/queued=0。
 
-结果（拆成两次记录，合计 13 项）：
+结果（两次运行：**第一轮 10/12 + 续跑 3/3**；第一轮只有本报告的文字记录，没有独立 JSON
+证据文件，因此不能从仓库单独复核；续跑 3 项有 `b1-live-validation-postcheck.json`）：
 
 - 第一次运行：10/12 项 PASS（started、queued×2、503 queue_full+Retry-After、429 client_concurrency、
-  admission 计数、queued status、真实 SSE queued 事件、取消排队、取消后 status）。
+  admission 计数、queued status、真实 SSE queued 事件、取消排队、取消后 status）。**这 10 项目前
+  没有独立 JSON，只能依据本段报告文字，不能从仓库单独复核。**
   随后验证脚本在轮询 status 时被 30s 读超时打断（单 worker 事件循环正在 conflict detection），
   并非接口缺陷；脚本已改为 120s 超时 + 重试（未来运行可直接一次跑完）。
 - 续跑检查（`b1-live-validation-postcheck.json`）：3/3 PASS —— 真实 case 终态 complete、
-  snapshot/report/token 已写入、`/admission` 已排空。
+  snapshot/report/token 已写入、`/admission` 已排空。**这是仓库内唯一可独立复核的 live 证据。**
 - 过程中发现并修掉一个真实配置缺陷：`ChromaKB` 的默认库路径硬编码为 `./chroma_kb/chroma_db`，
   只有 conflict detector 读 `CHROMA_PATH`，导致共享 `.env` 里的 `CHROMA_PATH` 对本地 KB 检索不生效，
   在沙箱/只读工作区下直接报 `attempt to write a readonly database`。已改为 `CHROMA_PATH` 统一

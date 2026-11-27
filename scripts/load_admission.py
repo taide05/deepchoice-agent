@@ -62,7 +62,7 @@ async def _fake_research_run(task_id: str, orchestrator=None, resume: bool = Fal
         if entry is not None and entry.get("status") not in {"cancelled", "failed"}:
             entry["status"] = "complete"
             entry["result"] = {}
-            entry["queue"].put_nowait(app_module._STREAM_DONE)
+            app_module._wake(entry, app_module._STREAM_DONE)
     finally:
         app_module._admission.release(task_id)
         _FINISHED_AT[task_id] = time.monotonic()
