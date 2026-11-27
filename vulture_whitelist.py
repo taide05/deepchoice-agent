@@ -30,6 +30,7 @@ _is_vs_query  # public API
 dwSize  # public API
 guard_service  # public API
 health  # public API
+admission_status  # public API (FastAPI route registered by decorator)
 start_research  # public API
 cancel_research  # public API
 stream_research  # public API
@@ -47,6 +48,8 @@ clarify_status  # public API
 clarify_finalize  # public API
 final_recommendation  # public API
 knowledge_gaps  # public state field (synthesis/report contract)
+review_findings  # public state field (B3 v2 findings contract)
+draining  # public admission-controller state used by tests/ops
 set_readonly  # public API (benchmark entry point opt-out)
 current_phase  # public API
 agent_timing  # public API

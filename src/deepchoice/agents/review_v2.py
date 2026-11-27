@@ -216,7 +216,6 @@ class EvidenceGapReviewerAgent:
     """Agent A: find claims unsupported by stored evidence / misusing gaps."""
 
     tag = "review_v2_evidence"
-    product_name = "review_v2_evidence"
 
     async def run(self, state: dict) -> dict:
         task = state.get("task") or {}
@@ -248,7 +247,6 @@ class DecisionConsistencyReviewerAgent:
     """Agent B: find claims contradicting the structured decision record."""
 
     tag = "review_v2_decision"
-    product_name = "review_v2_decision"
 
     async def run(self, state: dict) -> dict:
         task = state.get("task") or {}

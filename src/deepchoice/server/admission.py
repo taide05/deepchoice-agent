@@ -152,23 +152,10 @@ class AdmissionController:
         self.timed_out = 0
         self.drained = 0
 
-    # -- wiring ------------------------------------------------------
-    def set_dispatcher(self, dispatcher) -> None:
-        self._dispatcher = dispatcher
-
-    def set_on_fail(self, on_fail) -> None:
-        self._on_fail = on_fail
-
     # -- state views -------------------------------------------------
     @property
     def draining(self) -> bool:
         return self._draining
-
-    def is_queued(self, task_id: str) -> bool:
-        return task_id in self._pending
-
-    def is_active(self, task_id: str) -> bool:
-        return task_id in self._active
 
     def queue_position(self, task_id: str) -> int | None:
         """1-based live queue position, or None when the run is not queued."""

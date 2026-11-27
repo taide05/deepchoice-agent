@@ -2,7 +2,7 @@
 
 > 用途：把本次会话“按增量计划实现的内容”交给独立审阅者（人类或另一个 AI）复核。
 > 仓库：`D:\deepchoice-agent`；分支 `main`。发布状态以 `git log --oneline origin/main..main` 为准
-> （输出为空即已同步）；本次发布包含 27 个既有 commit + 2 个发布收口/修正 commit。
+> （输出为空即已同步）；本次发布包含 27 个既有 commit 与后续发布/CI 收口 commit（数量以命令输出为准）。
 > 最后验证：普通 Windows shell `1090 collected / 1089 passed / 1 skipped`；DSH 沙箱
 > `1086 passed / 4 skipped`（见 §5 复现说明）。
 > 本文只描述“做了什么、证据在哪、如何复核、已知偏差”，不重复报告里的结论细节。
@@ -14,7 +14,7 @@
   这类计划外/未承诺项也算入，则约 **85–90%**。
 - 计划外的额外产出（均为可选项，已完成）：B2 确认集 + 重复评审、v2 feature-flag 接入、
   `CHROMA_PATH` 配置缺陷修复、benchmark runner env 修复、4 个 Windows-only 测试修复、证据归档。
-- 本轮“增量审阅修复”（4 个修复 commit + 3 个文档收口 commit：`acdf754` + `451c7ee` + 本次事实修正）：
+- 本轮“增量审阅修复”与发布收口 commit（代码/文档，数量以 `git log` 为准；含 `acdf754`、`451c7ee` 与本次 CI 修正）：
   B3 证据离线重算 + keyword audit、B1 SSE 多订阅者挂起修复、已解决冲突注入器修正、
   handoff/README/B1 live 证据口径校正。
 - **明确未做**（见 §4）：200 例全量重跑、48k 长文档档的确认集、人工验收、v2 默认开启、
@@ -90,7 +90,7 @@
 
 ```powershell
 cd D:\deepchoice-agent
-git log --oneline origin/main..main          # 发布前 27 + 2 个发布收口/修正 commit = 29；push 后输出为空
+git log --oneline origin/main..main          # 发布状态以输出为准；push 后为空
 git diff --stat origin/main..main             # 改动面
 git status --short                            # 应为空（大证据文件已 gitignore）
 
