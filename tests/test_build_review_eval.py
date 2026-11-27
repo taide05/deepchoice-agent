@@ -118,6 +118,56 @@ class TestInjectors:
         assert result["gold"]["degraded"] is True
         assert result["report"] == snapshot["report"]
 
+    def test_resolved_conflict_a_correct_is_inverted_in_the_injection(self):
+        snapshot = _snapshot("F200-006")
+        snapshot["conflicts"] = [{
+            "claim_a": "Alpha supports 10k concurrent connections",
+            "claim_b": "Alpha supports 5k concurrent connections",
+            "resolution": "A_correct",
+        }]
+        result = _INJECTORS["conflict_contradiction"](snapshot, {"id": "F200-006"})
+        gold = result["gold"]
+        assert gold["recorded_resolution"] == "A_correct"
+        assert gold["resolution_inverted"] is True
+        # The archive says claim_a is right; the injected text must call claim_b
+        # right and claim_a wrong, i.e. contradict the record instead of echoing it.
+        assert gold["accepted_claim"] == "Alpha supports 5k concurrent connections"
+        assert gold["rejected_claim"] == "Alpha supports 10k concurrent connections"
+        assert gold["accepted_claim"] in result["report"]
+        assert gold["rejected_claim"] in result["report"]
+
+    def test_resolved_conflict_b_correct_is_inverted_in_the_injection(self):
+        snapshot = _snapshot("F200-007")
+        snapshot["conflicts"] = [{
+            "claim_a": "Beta handles 2k writes per second",
+            "claim_b": "Beta handles 8k writes per second",
+            "resolution": "B_correct",
+        }]
+        result = _INJECTORS["conflict_contradiction"](snapshot, {"id": "F200-007"})
+        gold = result["gold"]
+        assert gold["recorded_resolution"] == "B_correct"
+        assert gold["resolution_inverted"] is True
+        assert gold["accepted_claim"] == "Beta handles 2k writes per second"
+        assert gold["rejected_claim"] == "Beta handles 8k writes per second"
+        assert gold["accepted_claim"] in result["report"]
+        assert gold["rejected_claim"] in result["report"]
+
+    def test_unresolved_conflict_keeps_asserting_a_winner_without_inversion(self):
+        snapshot = _snapshot("F200-008")
+        snapshot["conflicts"] = [{
+            "claim_a": "Alpha is faster",
+            "claim_b": "Alpha is slower",
+            "resolution": "both_partial",
+        }]
+        result = _INJECTORS["conflict_contradiction"](snapshot, {"id": "F200-008"})
+        gold = result["gold"]
+        assert gold["resolution_inverted"] is False
+        assert gold["recorded_resolution"] == "both_partial"
+        assert gold["accepted_claim"] == "Alpha is faster"
+        assert gold["rejected_claim"] == "Alpha is slower"
+        assert gold["accepted_claim"] in result["report"]
+        assert "错误说法" in result["report"]
+
     def test_citation_helpers_find_registry_titles_and_labels(self):
         snapshot = _snapshot("F200-004")
         titles = _citation_titles(snapshot)

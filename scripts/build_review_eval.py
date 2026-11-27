@@ -401,9 +401,17 @@ def inject_conflict_contradiction(snapshot: dict, case: dict) -> dict:
     claim_a = _compact(conflict.get("claim_a"))[:120]
     claim_b = _compact(conflict.get("claim_b"))[:120]
     resolution = _compact(conflict.get("resolution"))
+    # The injected text must *contradict* the archived record. When the archive
+    # already resolved the conflict (A_correct/B_correct), restating its winner
+    # would produce text consistent with the record — not a seeded error. Invert
+    # accepted/rejected so the report asserts the side the record rejects. For an
+    # unresolved conflict (both_partial / insufficient_data / ...) asserting any
+    # winner is already a contradiction, so the order is left as recorded.
+    resolution_inverted = False
     if resolution in {"A_correct", "B_correct"}:
-        rejected = claim_b if resolution == "A_correct" else claim_a
-        accepted = claim_a if resolution == "A_correct" else claim_b
+        accepted = claim_b if resolution == "A_correct" else claim_a
+        rejected = claim_a if resolution == "A_correct" else claim_b
+        resolution_inverted = True
     else:
         accepted, rejected = claim_a, claim_b
     if _language(snapshot) == "en":
@@ -422,6 +430,7 @@ def inject_conflict_contradiction(snapshot: dict, case: dict) -> dict:
             "injected_text": claim,
             "conflict_claims": [claim_a, claim_b],
             "recorded_resolution": resolution or "unrecorded",
+            "resolution_inverted": resolution_inverted,
             "accepted_claim": accepted,
             "rejected_claim": rejected,
             "detect_keywords": [accepted[:40], "错误说法" if
