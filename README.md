@@ -290,6 +290,21 @@ vulture src/                    # dead-code check (CI)
 CI runs on Ubuntu and Windows (Python 3.12): `pytest -q` on both, plus `pyflakes`/`vulture` on Ubuntu.
 The preserved-run regression fixtures are shipped in `tests/fixtures/` (sanitized), so the full suite runs in CI.
 
+## B increment (offline evidence, 2026-11)
+
+Three feature-flagged / decision-oriented workstreams; none changes default production behaviour:
+
+- **B1 · bounded admission and backpressure** — global/per-client limits, FIFO queue, bounded SSE event
+  buffer with truncation notice; feature-flagged and **off by default**.
+- **B2 · evidence budget** — coverage analysis of the 12k/24k/32k/48k evidence budgets; default stays at
+  **32,000 chars** (`EVIDENCE_INPUT_BUDGET_CHARS`).
+- **B3 · offline multi-agent review pilot** — two focused review agents evaluated as an offline pilot;
+  `REVIEW_V2_AGENTS` stays **off by default**, not production. Decision: v1 self-review remains the
+  production review path and the pilot is frozen (no B3.5).
+
+One-page summary: [docs/increment/B-increment-summary.md](docs/increment/B-increment-summary.md);
+B3 freeze decision: [docs/increment/B3-product-decision.md](docs/increment/B3-product-decision.md).
+
 ## License
 
 MIT — see [LICENSE](LICENSE).

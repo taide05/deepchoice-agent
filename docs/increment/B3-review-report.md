@@ -298,6 +298,9 @@ dev 实际 **791,824 tokens**，是提案 dev 估算（≈0.31M）的 2.5 倍（
 4. **不宣称**：v2 “更好”只在这 48 份构造集 + AI 辅助判定上成立；自然错误分布、整页正文与
    多 worker live 服务未验证。
 
+2026-11-27 产品决策：B3 v2 冻结为离线 pilot，不启动 B3.5；v2 继续默认关闭，v1 为生产路径。
+详见 [docs/increment/B3-product-decision.md](B3-product-decision.md)。
+
 ## 6. 已知限制（本报告必须带）
 
 - 检测判定是 **gold 关键词匹配**：本报告同时给出 detected（任意关键词，宽松 recall）、
