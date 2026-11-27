@@ -236,7 +236,8 @@ python scripts/review_budget_reports.py --live --concurrency 4 --token-cap 60000
 1. **B2 全量实验已完成**（第 3/4/4.5/4.6/4.7 节）：覆盖、重复运行、AI 辅助评审三类证据已齐；
    质量层结论保持“无显著差异”，默认 32k 不变。
 2. **B3 启动**（用户决定优先进入 B3）：全离线 pilot；B2 的 coverage 字段与引用解析器可直接复用。
-   B2 未完成的 24–30 个 disjoint 确认集与多次评审，放在 B3 之后补。
+   B2 确认集已完成：24 个 disjoint case @32k + 两次独立评审（calibrated 54.2% / C4 70.8% /
+   unsupported 45.8%），见 `docs/increment/B2-confirmation-report.md`；不再放在 B3 之后补。
 3. B2 可直接复用的资产：`scripts/eval_evidence_budget.py`（--repeats/--concurrency）、
    `scripts/review_budget_reports.py`（结构检查 + AI rubric）、`shared_evidence_package` 覆盖字段、
    引用标签解析（方括号 + 裸 Source 两种形式）。

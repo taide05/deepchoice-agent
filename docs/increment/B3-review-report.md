@@ -138,7 +138,8 @@ gap 来源名），不是关键词口径的偶然误判；`conflict_contradictio
 - 6/6 clean 记录都收到 correction（合计 15 条 emitted，0 rejected）。
 - clean 集是“真实低置信/有缺口的存档报告”，不是人工验证的完美报告；v1 对它们的修正有合理成分
   （例如把含糊分支写明、收紧 key_strength 表述），所以 **clean FP=100% 不能解释为 v1 误报严重**。
-- S3 将把 clean 指标拆成：`clean 修正数`、`被自校验拒绝的修正数`、以及人工/AI 抽检的“无依据修正数”。
+- S4 的 clean 复核见 §4.2（clean 组 6 valid / 3 invalid / 1 uncertain）；本节只保留 v1 clean FP
+  的口径说明，不再声称 S3 会拆分。
 
 ### 2.5 v1 缺口分析（S3 的动机）
 
@@ -291,7 +292,8 @@ dev 实际 **791,824 tokens**，是提案 dev 估算（≈0.31M）的 2.5 倍（
    judge 尚未实现**，是后续工作；届时才可能把 findings 转成 correction。
 3. **下一步（B3 之后）**：a) 已以 feature flag（默认关）把 v2 接入 review 流程并加入集成测试；
    `GET /research/{id}/review_findings` 类观测端点未实现；b) 在规则 gate 之外补证据锚点校验/第二道
-   judge 后再评估全量 200 例；c) B2 遗留的 24–30 例 disjoint 确认集仍待补；d) 本 B3 是离线 pilot，
+   judge 后再评估全量 200 例；c) B2 确认集已完成（24 个 disjoint case @32k + 两次评审；
+   54.2% / 70.8% / 45.8%），见 `docs/increment/B2-confirmation-report.md`；d) 本 B3 是离线 pilot，
    不能宣称 live 流水线已经改善。
 4. **不宣称**：v2 “更好”只在这 48 份构造集 + AI 辅助判定上成立；自然错误分布、整页正文与
    多 worker live 服务未验证。

@@ -1,8 +1,8 @@
 # DeepChoice B3 · 审查层 v2 与离线 pilot（执行计划，2026-11-24）
 
 > 分支：`feat/dc-b3-review-v2`（从 `main` 的 B2 合并点 `09ca05e` 起；main 已本地合并 B1+B2）。
-> 状态：**B3 启动（计划先行）**。本文件只固定执行口径与阶段，不含结果；结果写入
-> `docs/increment/B3-review-report.md`（后续）。
+> 状态：**S1–S5 完成；v2 已以 feature flag 接入（默认关闭）。** 本文件固定执行口径与阶段，
+> 并记录 S1–S5 的结果与修订；最终结果见 `docs/increment/B3-review-report.md`。
 > 约束不变：不 push；不重跑 200 例；不改简历/TEE/200 例题集；证据只用“模型实际看到的存档正文”。
 
 ## 1. 目标
@@ -129,5 +129,6 @@
 - 结论：v2 作为 v1 补充 detector 有价值，但 precision 等权样本均值 ≈0.83（pool 加权派生 ≈0.78）、
   clean findings 多、citation_mismatch 弱，不能无门槛自动改报告。下一步建议 feature flag 接入 +
   规则 gate（当前已实现：非空 evidence_ref、置信度、最多 3 条、citation_mismatch advisory；
-  证据锚点校验/第二道 judge 未实现），再评估全量 200 例；B2 遗留的 disjoint 确认集仍待补。
+  证据锚点校验/第二道 judge 未实现），再评估全量 200 例；B2 确认集已完成（24 个 disjoint case
+  @32k + 两次评审；54.2% / 70.8% / 45.8%），见 `docs/increment/B2-confirmation-report.md`。
   B3 离线 pilot 到此定稿（`B3-review-report.md` S5 完成）。
