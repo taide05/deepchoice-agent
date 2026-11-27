@@ -292,7 +292,7 @@ The preserved-run regression fixtures are shipped in `tests/fixtures/` (sanitize
 
 ## B increment (offline evidence, 2026-11)
 
-Three feature-flagged / decision-oriented workstreams; none changes default production behaviour:
+Three workstreams: B1/B3 are feature-flagged and off by default; B2 records the 32,000-char default decision (the code fallback was aligned from 24,000 to 32,000):
 
 - **B1 · bounded admission and backpressure** — global/per-client limits, FIFO queue, bounded SSE event
   buffer with truncation notice; feature-flagged and **off by default**.

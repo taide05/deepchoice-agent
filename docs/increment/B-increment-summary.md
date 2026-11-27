@@ -1,6 +1,6 @@
 # DeepChoice B 增量 · 公开摘要（B0–B3，2026-11-27）
 
-> 分支：`main`；状态：**B0–B3 完成**，发布后 `main` 共 **28 个 commit**。
+> 分支：`main`；状态：**B0–B3 完成**（发布状态以 `git log --oneline origin/main..main` 为准）。
 > 普通 Windows 全量测试：**1090 collected / 1089 passed / 1 skipped**（唯一 skip 是
 > `tests/test_frontend_obs.py` 的 streamlit 导入缺陷；DSH 沙箱为 1086 passed / 4 skipped）。
 > 本页是公开的一页摘要，数字均来自已入库报告与证据；完整口径、限制与复现命令见链接文档。
@@ -30,6 +30,7 @@
   unsupported **45.8%**，量化了评审层自身噪声。
 - 结论：默认保持 **32,000**（`EVIDENCE_INPUT_BUDGET_CHARS`）；coverage 是确定性主指标；
   未声称稳定的质量提升（成本/质量不做断言）。
+- 默认值变化：代码 fallback 由 **24,000** 对齐到 **32,000**（B0 D1）；这是本轮唯一的默认值变化。
 
 ## B3 · 离线多 Agent 审查 pilot（v2 默认关闭，非生产）
 
