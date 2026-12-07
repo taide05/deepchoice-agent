@@ -1,0 +1,45 @@
+# Alert rules for the DeepChoice API, fed by the metrics in
+# src/deepchoice/server/metrics.py.
+#
+# Loaded by Prometheus via rule_files in prometheus.yml. Both rules are samples
+# meant to be tuned against a real traffic baseline; they are not SLOs.
+groups:
+  - name: deepchoice-api
+    rules:
+      # HTTP 5xx ratio over a 5-minute rate window. A single 5xx does not page;
+      # a sustained ratio above 5% means requests are failing in the service.
+      - alert: DeepChoiceHttp5xxRateHigh
+        expr: |
+          (
+            sum(rate(deepchoice_http_requests_total{status=~"5.."}[5m]))
+            /
+            sum(rate(deepchoice_http_requests_total[5m]))
+          ) > 0.05
+        for: 5m
+        labels:
+          severity: warning
+        annotations:
+          summary: "HTTP 5xx ratio above 5% for 5 minutes"
+          description: >-
+            More than 5% of HTTP requests are returning 5xx
+            (current ratio {{ $value | humanizePercentage }}). Check the server
+            logs and /research task failures.
+
+      # p95 research-run wall-clock duration over 15 minutes. The fixed 200-case
+      # evaluation had p95 453.8 s (EVALUATION.md); 600 s flags a clear regression
+      # without alerting on the normal long tail.
+      - alert: DeepChoiceRunLatencyP95High
+        expr: |
+          histogram_quantile(
+            0.95,
+            sum by (le) (rate(deepchoice_run_duration_seconds_bucket[15m]))
+          ) > 600
+        for: 10m
+        labels:
+          severity: warning
+        annotations:
+          summary: "Research run p95 latency above 600 s for 10 minutes"
+          description: >-
+            The p95 wall-clock duration of finished research runs is
+            {{ $value }} s. Check outbound retrieval health and the admission
+            queue depth (deepchoice_queue_depth).
