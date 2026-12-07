@@ -1,0 +1,19 @@
+# Prometheus scrape configuration for the DeepChoice API.
+#
+# Mounted into the official Prometheus image by
+# deploy/observability/docker-compose.yml. The scrape target is the compose
+# service name "server" (not localhost): Prometheus runs in its own container.
+global:
+  scrape_interval: 5s
+  evaluation_interval: 5s
+
+rule_files:
+  # Relative to this file's directory inside the container (/etc/prometheus).
+  - alerts.yml
+
+scrape_configs:
+  - job_name: deepchoice
+    metrics_path: /metrics
+    scheme: http
+    static_configs:
+      - targets: ["server:8000"]

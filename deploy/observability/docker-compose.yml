@@ -1,0 +1,80 @@
+# Observability stack: the DeepChoice API server plus a Prometheus that scrapes
+# its /metrics endpoint.
+#
+# This file is self-contained (the server build context is the repo root, two
+# levels up) so it can be used without the Streamlit frontend:
+#
+#   docker compose -f deploy/observability/docker-compose.yml up -d --build
+#
+# Prometheus UI:  http://127.0.0.1:9090
+# Targets page:   http://127.0.0.1:9090/api/v1/targets
+# Metrics query:  http://127.0.0.1:9090/api/v1/query?query=deepchoice_http_requests_total
+#
+# The server's build/env/volumes deliberately mirror the root docker-compose.yml;
+# keep the two in sync when a deployment-wide environment variable is added.
+# Resource limits use mem_limit/cpus (the non-swarm form), per the deployment
+# convention in this repo.
+#
+# Compose project name is explicit so this stack's volumes never collide with
+# the root stack's; pass `-p deepchoice-agent` instead to *share* the root
+# stack's outputs/chroma volumes (stop the root stack first: both publish 8000).
+name: deepchoice-observability
+
+services:
+  server:
+    build:
+      context: ../..
+      dockerfile: Dockerfile
+    ports:
+      - "8000:8000"
+    environment:
+      - DEEPSEEK_API_KEY=${DEEPSEEK_API_KEY:-}
+      - TAVILY_API_KEY=${TAVILY_API_KEY:-}
+      - GITHUB_TOKEN=${GITHUB_TOKEN:-}
+      - DEEPCHOICE_API_KEY=${DEEPCHOICE_API_KEY:-}
+      - DEEPCHOICE_RATE_LIMIT_PER_MINUTE=${DEEPCHOICE_RATE_LIMIT_PER_MINUTE:-0}
+      - DEEPCHOICE_MAX_ACTIVE_RESEARCH=${DEEPCHOICE_MAX_ACTIVE_RESEARCH:-0}
+      - DEEPCHOICE_MAX_QUEUED=${DEEPCHOICE_MAX_QUEUED:-0}
+    volumes:
+      - outputs:/app/outputs
+      - chroma_db:/app/chroma_kb/chroma_db
+      - server_logs:/app/logs
+    mem_limit: 4g
+    cpus: 2.0
+    restart: unless-stopped
+    healthcheck:
+      # python is in the image; curl is not (python:3.12-slim).
+      test: ["CMD", "python", "-c", "import sys, urllib.request; sys.exit(0 if urllib.request.urlopen('http://127.0.0.1:8000/health', timeout=3).status == 200 else 1)"]
+      interval: 30s
+      timeout: 5s
+      retries: 3
+      start_period: 60s
+    logging:
+      driver: json-file
+      options:
+        max-size: "10m"
+        max-file: "3"
+
+  prometheus:
+    # Official image, pinned: a floating tag would make a rollback unreproducible.
+    image: prom/prometheus:v3.1.0
+    ports:
+      - "9090:9090"
+    volumes:
+      - ./prometheus.yml:/etc/prometheus/prometheus.yml:ro
+      - ./alerts.yml:/etc/prometheus/alerts.yml:ro
+      - prometheus_data:/prometheus
+    command:
+      - --config.file=/etc/prometheus/prometheus.yml
+      - --storage.tsdb.path=/prometheus
+    mem_limit: 1g
+    cpus: 1.0
+    restart: unless-stopped
+    depends_on:
+      - server
+
+volumes:
+  outputs:
+  chroma_db:
+  server_logs:
+  prometheus_data:
