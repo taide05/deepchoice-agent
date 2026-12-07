@@ -9,7 +9,12 @@ from .env_config import load_environment, output_dir
 load_environment()
 
 from fastapi import FastAPI, HTTPException, Request
-from fastapi.responses import JSONResponse, Response, StreamingResponse
+from fastapi.responses import (
+    JSONResponse,
+    PlainTextResponse,
+    Response,
+    StreamingResponse,
+)
 
 from ..agents.orchestrator import ChiefEditorAgent, _get_sqlite_saver
 from ..formats.citations import build_toc, inject_citations, number_sources
@@ -20,6 +25,7 @@ from ..formats.what_why_how import render as render_what_why_how
 from ..utils.views import print_agent_output
 from .admission import AdmissionController, AdmissionRejected, AdmissionSettings
 from .clarify_routes import router as clarify_router
+from .metrics import CONTENT_TYPE, Metrics, MetricsMiddleware
 from .resume import (
     REASON_ALREADY_COMPLETE,
     REASON_ATTEMPTS_EXHAUSTED,
@@ -43,6 +49,10 @@ from .snapshot_store import (
 
 OUTPUT_DIR = output_dir()
 _active_tasks: dict[str, dict] = {}
+# One process-wide registry: /metrics renders it and the request middleware fills
+# it. Kept beside the app so tests can construct a separate Metrics instance
+# without touching process state.
+_METRICS = Metrics()
 FORMAT_RENDERERS = {
     "what_why_how": render_what_why_how,
     "evidence_first": render_evidence_first,
@@ -79,6 +89,9 @@ async def _app_lifespan(_app):
 
 app = FastAPI(title="DeepChoice API", version="0.1.0", lifespan=_app_lifespan)
 app.add_middleware(ApiSecurityMiddleware)
+# Added after the security middleware so it is the outermost layer: unauthorized
+# (401) and rate-limited (429) responses are observed, not just successful ones.
+app.add_middleware(MetricsMiddleware, metrics=_METRICS)
 app.include_router(clarify_router)
 
 # Single source of truth: workflow node name -> progress phase. The 7 phase names
@@ -99,6 +112,18 @@ NODE_TO_PHASE = {
 @app.get("/health")
 async def health():
     return {"status": "ok"}
+
+
+@app.get("/metrics")
+async def metrics():
+    """Prometheus scrape endpoint (read-only; public like /health).
+
+    The queue gauge is refreshed from the admission controller at scrape time, so
+    ``deepchoice_queue_depth`` always agrees with the ``queued`` count `/admission`
+    reports: both read the same controller state.
+    """
+    _METRICS.set_queue_depth(_admission.snapshot()["queued"])
+    return PlainTextResponse(_METRICS.render_prometheus(), media_type=CONTENT_TYPE)
 
 
 @app.get("/admission")
@@ -521,6 +546,7 @@ _admission = AdmissionController(
 async def _run_research(task_id: str, orchestrator: ChiefEditorAgent,
                         resume: bool = False):
     entry = _active_tasks[task_id]
+    run_started = time.monotonic()
     resume_attempt = max(1, int(entry.get("resume_attempt") or 1))
 
     # The run record starts from here — the moment research actually begins —
@@ -628,6 +654,9 @@ async def _run_research(task_id: str, orchestrator: ChiefEditorAgent,
         # (complete/cancelled/failed). If the run was never admitted this is a
         # no-op, so the same finally block serves the disabled path.
         _admission.release(task_id)
+        # Run accounting for /metrics: the terminal state is already decided
+        # above, so the run counter can never disagree with the task status.
+        _METRICS.record_run(time.monotonic() - run_started, end_state)
 
 
 @app.get("/research/{task_id}/stream")

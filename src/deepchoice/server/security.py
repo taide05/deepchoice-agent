@@ -9,7 +9,7 @@ API to a trusted demo audience:
 - ``DEEPCHOICE_RATE_LIMIT_PER_MINUTE``: when > 0, mutating requests
   (POST/PUT/PATCH/DELETE) are limited per client (per API key when supplied,
   otherwise per client IP).
-- Public paths (``/health``, docs) stay exempt.
+- Public paths (``/health``, ``/metrics``, docs) stay exempt.
 
 The limiter is in-process only; for a multi-worker deployment use a shared
 store (Redis) instead.
@@ -29,6 +29,9 @@ from starlette.responses import JSONResponse
 
 PUBLIC_PATHS = frozenset({
     "/health",
+    # Read-only operational metrics, scraped by Prometheus without credentials —
+    # same exemption class as /health (the API key still protects everything else).
+    "/metrics",
     "/docs",
     "/docs/oauth2-redirect",
     "/openapi.json",
