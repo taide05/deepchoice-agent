@@ -14,6 +14,26 @@ services:
       # 运行时数据持久化——镜像里没有，容器重建不能丢
       - outputs:/app/outputs
       - chroma_db:/app/chroma_kb/chroma_db
+      # 日志落盘目录：容器 stdout 仍由 Docker json-file 驱动收集（已限轮转），
+      # 这个卷用于运维归档（docker compose logs > /app/logs/... 或后续文件 handler）
+      - server_logs:/app/logs
+    # 部署硬化：资源上限 + 进程重启策略（非 swarm 写法，符合本仓库约定）
+    mem_limit: 4g
+    cpus: 2.0
+    restart: unless-stopped
+    healthcheck:
+      # 镜像里只有 python（没有 curl），用标准库探测 /health
+      test: ["CMD", "python", "-c", "import sys, urllib.request; sys.exit(0 if urllib.request.urlopen('http://127.0.0.1:8000/health', timeout=3).status == 200 else 1)"]
+      interval: 30s
+      timeout: 5s
+      retries: 3
+      start_period: 60s
+    logging:
+      # 容器日志上限，避免长期运行写满磁盘
+      driver: json-file
+      options:
+        max-size: "10m"
+        max-file: "3"
 
   frontend:
     build:
@@ -24,8 +44,19 @@ services:
     environment:
       - API_BASE=http://server:8000
     depends_on:
-      - server
+      server:
+        # 等后端通过健康检查再起前端，冷启动时不再反复连接失败
+        condition: service_healthy
+    mem_limit: 512m
+    cpus: 0.5
+    restart: unless-stopped
+    logging:
+      driver: json-file
+      options:
+        max-size: "10m"
+        max-file: "3"
 
 volumes:
   outputs:
   chroma_db:
+  server_logs:
