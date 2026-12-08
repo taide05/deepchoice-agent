@@ -26,8 +26,10 @@ groups:
             logs and /research task failures.
 
       # p95 research-run wall-clock duration over 15 minutes. The fixed 200-case
-      # evaluation had p95 453.8 s (EVALUATION.md); 600 s flags a clear regression
-      # without alerting on the normal long tail.
+      # evaluation had p95 453.8 s (EVALUATION.md), which falls in the le=600
+      # bucket of HISTOGRAM_BUCKETS (metrics.py), so histogram_quantile returns a
+      # real value and a regression above 600 s is observable. 600 s flags a clear
+      # regression without alerting on the normal long tail.
       - alert: DeepChoiceRunLatencyP95High
         expr: |
           histogram_quantile(
