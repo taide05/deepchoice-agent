@@ -10,6 +10,12 @@ services:
       # Optional API protection for shared/demo deployments (empty/0 = disabled)
       - DEEPCHOICE_API_KEY=${DEEPCHOICE_API_KEY:-}
       - DEEPCHOICE_RATE_LIMIT_PER_MINUTE=${DEEPCHOICE_RATE_LIMIT_PER_MINUTE:-0}
+      # Admission control (B1): 0 disables it, same defaults as the observability
+      # stack. Keep these in sync with deploy/observability/docker-compose.yml.
+      - DEEPCHOICE_MAX_ACTIVE_RESEARCH=${DEEPCHOICE_MAX_ACTIVE_RESEARCH:-0}
+      - DEEPCHOICE_MAX_QUEUED=${DEEPCHOICE_MAX_QUEUED:-0}
+      # Checkpoint resume: disabled unless set to 1 (same in both compose files).
+      - RESUME_ENABLED=${RESUME_ENABLED:-0}
     volumes:
       # 运行时数据持久化——镜像里没有，容器重建不能丢
       - outputs:/app/outputs

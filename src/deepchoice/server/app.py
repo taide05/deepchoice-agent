@@ -318,6 +318,21 @@ def _format_event(event: dict) -> str:
     return f"event: {node_name}\ndata: {json.dumps(payload, ensure_ascii=False, default=str)}\n\n"
 
 
+def _record_failed_run(entry: dict | None) -> None:
+    """Count a dispatched run that failed before ``_run_research`` could record it.
+
+    ``_fail_before_dispatch`` and ``_run_admitted``'s start failure both leave the
+    run with a terminal ``failed`` status without passing through the ``finally``
+    block that normally calls ``record_run``. The run was already dispatched, so it
+    belongs in ``runs_total``; queue rejections/timeouts never reach either path and
+    are counted only by ``/admission``. The duration is the time since dispatch, or
+    0 when the entry has no ``started_at`` (the direct, non-queued POST path).
+    """
+    started_at = (entry or {}).get("started_at")
+    duration = max(0.0, time.monotonic() - started_at) if started_at else 0.0
+    _METRICS.record_run(duration, "failed")
+
+
 async def _fail_before_dispatch(task_id: str, entry: dict, detail: str) -> None:
     """Fail the task visibly when research could not be started at all.
 
@@ -331,6 +346,9 @@ async def _fail_before_dispatch(task_id: str, entry: dict, detail: str) -> None:
     _emit(entry, {"__error__": {"detail": detail}})
     _wake(entry, _STREAM_ERROR)
     print_agent_output(f"{detail} ({task_id})", agent="SERVER")
+    # The task was dispatched but its run lifecycle never started, so the
+    # _run_research finally block is skipped: count the failed run here.
+    _record_failed_run(entry)
     # The research task never reaches its finally block: release the admission
     # slot here (a no-op when admission is disabled or the task was untracked).
     _admission.release(task_id)
@@ -529,6 +547,9 @@ async def _run_admitted(run) -> None:
             entry["error"] = str(exc)
             _emit(entry, {"__error__": {"detail": str(exc)}})
             _wake(entry, _STREAM_ERROR)
+        # Dispatch succeeded (a background task was created), so this terminal
+        # failure belongs in runs_total even though _run_research never ran.
+        _record_failed_run(entry)
         print_agent_output(f"admitted research {task_id} failed to start: {exc}",
                            agent="SERVER")
     finally:
@@ -654,8 +675,11 @@ async def _run_research(task_id: str, orchestrator: ChiefEditorAgent,
         # (complete/cancelled/failed). If the run was never admitted this is a
         # no-op, so the same finally block serves the disabled path.
         _admission.release(task_id)
-        # Run accounting for /metrics: the terminal state is already decided
-        # above, so the run counter can never disagree with the task status.
+        # Run accounting for /metrics: the terminal state is already decided above,
+        # so this counter cannot disagree with the task status. This path covers
+        # runs that entered _run_research; dispatched runs that failed before it are
+        # counted by _record_failed_run, and pre-dispatch queue rejections/timeouts
+        # are counted only by /admission (never in runs_total).
         _METRICS.record_run(time.monotonic() - run_started, end_state)
 
 

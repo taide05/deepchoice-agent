@@ -13,8 +13,21 @@
 | `deploy/observability/alerts.yml` | 两条告警规则：HTTP 5xx 比例、research run 延迟 p95 |
 | `deploy/README.md` | 本文件 |
 
-主栈（`server` + `frontend`）仍由仓库根的 `docker-compose.yml` 定义；观测栈的 `server` 复用同一
-`Dockerfile` 与同一组环境变量，两个 compose 文件的 env 需要同步维护。
+主栈（`server` + `frontend`）仍由仓库根的 `docker-compose.yml` 定义。观测栈的 `server` 是主栈
+`server` 块的**刻意复制**（`build.context: ../..`；不用跨目录 `extends`，避免 Compose 对 extends 相对
+路径的兼容差异）：两个文件的 server 配置是两份复制，env 需同步维护。当前共同支持的 deployment env：
+
+| env | 默认 | 作用 |
+|---|---|---|
+| `DEEPSEEK_API_KEY` / `TAVILY_API_KEY` / `GITHUB_TOKEN` | 空 | 外部服务凭据 |
+| `DEEPCHOICE_API_KEY` | 空（关闭） | API key 保护（`/health`、`/metrics` 除外） |
+| `DEEPCHOICE_RATE_LIMIT_PER_MINUTE` | `0`（关闭） | 每分钟请求上限 |
+| `DEEPCHOICE_MAX_ACTIVE_RESEARCH` | `0`（关闭） | 并发 research run 上限（准入控制 B1） |
+| `DEEPCHOICE_MAX_QUEUED` | `0`（关闭） | 等待准入的 queued run 上限 |
+| `RESUME_ENABLED` | `0`（关闭） | checkpoint 恢复（实验功能） |
+
+**新增一个 deployment-wide env 时两个 compose 文件一起改**（同步清单就是上表）；只改一处会让主栈与
+观测栈的行为不同。
 
 ## 2. 前置条件
 
@@ -91,7 +104,7 @@ scrape_configs:
 |---|---|---|
 | `deepchoice_http_requests_total{endpoint,status}` | counter | 按路由模板与状态码计数；未匹配路由统一归为 `endpoint="unmatched"`，label 有界、不随随机路径增长 |
 | `deepchoice_http_request_latency_seconds` | histogram | 全局 HTTP 延迟，固定桶 0.1/0.5/1/5/10/30/60/120/300/600/900/1800 s |
-| `deepchoice_runs_total{status}` | counter | research run 终态计数（complete/failed/cancelled） |
+| `deepchoice_runs_total{status}` | counter | 已分派 research run 的终态计数（complete/failed/cancelled；不含分派前的队列拒绝/超时，那些只由 `/admission` 计数） |
 | `deepchoice_run_duration_seconds` | histogram | research run 墙钟耗时，同一组固定桶（600 s 桶是 p95 告警阈值的下沿） |
 | `deepchoice_queue_depth` | gauge | 等待准入的 queued run 数（与 `/admission` 的 `queued` 同源） |
 
@@ -167,6 +180,10 @@ docker compose exec server tail -n 50 /app/logs/server-archive.log
 
 - **单实例、进程内状态**：准入队列（`DEEPCHOICE_MAX_ACTIVE_RESEARCH`）在进程内存中，多副本不共享，
   因此本部署不支持水平扩容；`/metrics` 指标同样是进程内计数，重启清零、多副本不聚合。
+- **`runs_total` 的口径**：只统计**已分派** run 的终态（complete/failed/cancelled）；分派前的队列拒绝/
+  超时由 `/admission` 的 rejected/cancelled 计数，不进 `deepchoice_runs_total`。
+- **直方图为固定桶集合**：`deepchoice_http_request_latency_seconds` 与 `deepchoice_run_duration_seconds`
+  共用 0.1/0.5/1/5/10/30/60/120/300/600/900/1800 s；分位精度受桶边界限制，更细的分位需要改桶集合。
 - **`/metrics` 无鉴权**：与 `/health` 同级公开（Prometheus 无需凭据即可抓取），只暴露端点/状态/计数，
   不含任务内容；暴露到公网时请放在 TLS/反代与网络白名单之后。
 - **评测不在 CI 里真跑**：`tests/test_eval_contract.py` 只校验 `benchmarks/cases_formal_200.json` 的
