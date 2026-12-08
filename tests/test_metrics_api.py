@@ -7,8 +7,28 @@ endpoint, so these tests pin the rendered text rather than internal structures.
 ``tests/test_server_security.py`` covers the middleware in isolation; the
 endpoint tests here use the real app so the route and the public-path exemption
 are exercised together.
+
+Patch 2026-12-08 adds the histogram-bucket coverage for the run p95 alert and the
+bounded ``endpoint`` label: matched routes keep their route template, unmatched
+paths share one constant label instead of creating a series per raw path.
 """
-from deepchoice.server.metrics import Metrics
+from fastapi import FastAPI
+from fastapi.testclient import TestClient
+
+from deepchoice.server.metrics import Metrics, MetricsMiddleware
+
+
+def _minimal_app() -> tuple[FastAPI, Metrics]:
+    """A tiny app mounting MetricsMiddleware over one templated route."""
+    metrics = Metrics()
+    app = FastAPI()
+    app.add_middleware(MetricsMiddleware, metrics=metrics)
+
+    @app.get("/items/{item_id}")
+    def read_item(item_id: str):
+        return {"item_id": item_id}
+
+    return app, metrics
 
 
 def test_metrics_counts_requests():
@@ -84,8 +104,6 @@ async def test_metrics_endpoint_returns_prometheus_text():
 
 
 def test_metrics_available_without_api_key(monkeypatch):
-    from fastapi.testclient import TestClient
-
     import deepchoice.server.app as app_module
 
     # ApiSecurityMiddleware resolves DEEPCHOICE_API_KEY when it is constructed,
@@ -97,3 +115,32 @@ def test_metrics_available_without_api_key(monkeypatch):
     assert client.get("/metrics").status_code == 200
     # The key is still enforced everywhere else; this proves the env took effect.
     assert client.get("/admission").status_code == 401
+
+
+def test_metrics_unmatched_paths_share_one_label():
+    # Any client can request random paths: falling back to the raw path would let
+    # a 404 scan grow the counter dict and the /metrics series without bound.
+    app, metrics = _minimal_app()
+    client = TestClient(app)
+    paths = (
+        "/definitely-not-a-route-aaa",
+        "/definitely-not-a-route-bbb",
+        "/definitely-not-a-route-ccc",
+    )
+    for path in paths:
+        assert client.get(path).status_code == 404
+    text = metrics.render_prometheus()
+    assert 'deepchoice_http_requests_total{endpoint="unmatched",status="404"} 3' in text
+    for path in paths:
+        assert path not in text
+
+
+def test_metrics_matched_route_uses_template():
+    # The fix must not regress the matched-route label: one series per route, not
+    # one per path parameter value.
+    app, metrics = _minimal_app()
+    client = TestClient(app)
+    assert client.get("/items/abc").status_code == 200
+    text = metrics.render_prometheus()
+    assert 'endpoint="/items/{item_id}",status="200"' in text
+    assert 'endpoint="/items/abc"' not in text
