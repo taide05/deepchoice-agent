@@ -12,6 +12,11 @@ Patch 2026-12-08 adds the histogram-bucket coverage for the run p95 alert and th
 bounded ``endpoint`` label: matched routes keep their route template, unmatched
 paths share one constant label instead of creating a series per raw path.
 """
+from __future__ import annotations
+
+import time
+import types
+
 from fastapi import FastAPI
 from fastapi.testclient import TestClient
 
@@ -29,6 +34,12 @@ def _minimal_app() -> tuple[FastAPI, Metrics]:
         return {"item_id": item_id}
 
     return app, metrics
+
+
+def _sample_value(text: str, name: str) -> float:
+    """Read one unlabelled sample value out of the rendered exposition text."""
+    line = next(line for line in text.splitlines() if line.startswith(name + " "))
+    return float(line.rsplit(" ", 1)[1])
 
 
 def test_metrics_counts_requests():
@@ -144,3 +155,64 @@ def test_metrics_matched_route_uses_template():
     text = metrics.render_prometheus()
     assert 'endpoint="/items/{item_id}",status="200"' in text
     assert 'endpoint="/items/abc"' not in text
+
+
+async def test_run_admitted_start_failure_counts_failed_run(monkeypatch):
+    # A run dispatched from the queue that fails before _run_research still
+    # reached a terminal state: it must show up in runs_total as failed. Pre-
+    # dispatch queue rejections/timeouts stay in /admission and are never counted.
+    import deepchoice.server.app as app_module
+
+    async def broken_saver():
+        raise RuntimeError("checkpoint store unavailable")
+
+    metrics = Metrics()
+    monkeypatch.setattr(app_module, "_METRICS", metrics)
+    monkeypatch.setattr(app_module, "_get_sqlite_saver", broken_saver)
+
+    task_id = "metrics-dispatched-failure"
+    entry = app_module._new_task_entry(task_id, "test-client", status="running")
+    entry["started_at"] = time.monotonic() - 0.5
+    app_module._active_tasks[task_id] = entry
+    run = types.SimpleNamespace(task_id=task_id, client="test-client",
+                                task={"query": "x"}, resumed=False)
+
+    await app_module._run_admitted(run)
+
+    assert entry["status"] == "failed"
+    text = metrics.render_prometheus()
+    assert 'deepchoice_runs_total{status="failed"} 1' in text
+    assert 'deepchoice_runs_total{status="complete"}' not in text
+    assert "deepchoice_run_duration_seconds_count 1" in text
+    # started_at is known here, so the recorded duration is the elapsed time.
+    assert _sample_value(text, "deepchoice_run_duration_seconds_sum") > 0
+
+
+async def test_fail_before_dispatch_counts_failed_run(monkeypatch):
+    # _fail_before_dispatch runs from the _run_research early-exit path, which
+    # skips the finally block that records the run outcome; the failure must be
+    # counted explicitly instead of disappearing from /metrics.
+    import deepchoice.server.app as app_module
+    import run_limits
+
+    def broken_begin_run(*args, **kwargs):
+        raise RuntimeError("run record unavailable")
+
+    metrics = Metrics()
+    monkeypatch.setattr(app_module, "_METRICS", metrics)
+    monkeypatch.setattr(run_limits, "begin_run", broken_begin_run)
+    monkeypatch.setattr(run_limits, "persist_counts", lambda *args, **kwargs: None)
+
+    task_id = "metrics-predispatch-failure"
+    entry = app_module._new_task_entry(task_id, "test-client", status="running")
+    app_module._active_tasks[task_id] = entry
+
+    await app_module._run_research(task_id, None)
+
+    assert entry["status"] == "failed"
+    assert "run record unavailable" in entry["error"]
+    text = metrics.render_prometheus()
+    assert 'deepchoice_runs_total{status="failed"} 1' in text
+    assert 'deepchoice_runs_total{status="complete"}' not in text
+    # started_at is missing on this path: the duration falls back to 0.
+    assert "deepchoice_run_duration_seconds_count 1" in text

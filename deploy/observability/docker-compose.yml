@@ -35,6 +35,7 @@ services:
       - DEEPCHOICE_RATE_LIMIT_PER_MINUTE=${DEEPCHOICE_RATE_LIMIT_PER_MINUTE:-0}
       - DEEPCHOICE_MAX_ACTIVE_RESEARCH=${DEEPCHOICE_MAX_ACTIVE_RESEARCH:-0}
       - DEEPCHOICE_MAX_QUEUED=${DEEPCHOICE_MAX_QUEUED:-0}
+      - RESUME_ENABLED=${RESUME_ENABLED:-0}
     volumes:
       - outputs:/app/outputs
       - chroma_db:/app/chroma_kb/chroma_db

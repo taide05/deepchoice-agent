@@ -144,8 +144,8 @@ class Metrics:
             "HTTP request latency in seconds.",
             request_buckets, request_sum, request_count))
         lines.extend([
-            "# HELP deepchoice_runs_total Research runs that reached a terminal "
-            "state, by status.",
+            "# HELP deepchoice_runs_total Dispatched research runs that reached "
+            "a terminal state, by status.",
             "# TYPE deepchoice_runs_total counter",
         ])
         for status, count in sorted(runs.items()):
