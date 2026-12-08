@@ -89,7 +89,7 @@ scrape_configs:
 
 | 指标 | 类型 | 说明 |
 |---|---|---|
-| `deepchoice_http_requests_total{endpoint,status}` | counter | 按路由模板（未匹配路由用原始路径）与状态码计数 |
+| `deepchoice_http_requests_total{endpoint,status}` | counter | 按路由模板与状态码计数；未匹配路由统一归为 `endpoint="unmatched"`，label 有界、不随随机路径增长 |
 | `deepchoice_http_request_latency_seconds` | histogram | 全局 HTTP 延迟，固定桶 0.1/0.5/1/5/10/30/60/120/300/600/900/1800 s |
 | `deepchoice_runs_total{status}` | counter | research run 终态计数（complete/failed/cancelled） |
 | `deepchoice_run_duration_seconds` | histogram | research run 墙钟耗时，同一组固定桶（600 s 桶是 p95 告警阈值的下沿） |

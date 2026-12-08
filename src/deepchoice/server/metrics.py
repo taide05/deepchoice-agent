@@ -162,15 +162,24 @@ class Metrics:
         return "\n".join(lines) + "\n"
 
 
-def _endpoint_label(request: Request) -> str:
-    """Low-cardinality endpoint label: the matched route template, else the path.
+# Constant endpoint label for requests that matched no route (404 scans, requests
+# rejected before routing). One bounded series instead of one per raw path: a
+# client walking random paths must never grow the label space.
+UNMATCHED_ENDPOINT = "unmatched"
 
-    A route template keeps ``/research/{task_id}/status`` to one series instead
-    of one series per task id; unmatched paths (404s) fall back to the raw path.
+
+def _endpoint_label(request: Request) -> str:
+    """Low-cardinality endpoint label: the matched route template, else ``unmatched``.
+
+    A route template keeps ``/research/{task_id}/status`` to one series instead of
+    one series per task id. Requests that never matched a route (404s, and 401/429
+    responses produced before routing) share the single ``UNMATCHED_ENDPOINT``
+    series: falling back to ``request.url.path`` would let any client grow the
+    counter dict and the scraped series without bound.
     """
     route = request.scope.get("route")
     template = getattr(route, "path", None)
-    return str(template) if template else request.url.path
+    return str(template) if template else UNMATCHED_ENDPOINT
 
 
 class MetricsMiddleware(BaseHTTPMiddleware):
