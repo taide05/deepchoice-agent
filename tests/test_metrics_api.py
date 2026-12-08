@@ -39,6 +39,29 @@ def test_metrics_queue_depth_gauge():
     assert "deepchoice_queue_depth 3" in text
 
 
+def test_run_duration_histogram_covers_453_seconds():
+    # EVALUATION.md reports a run p95 of 453.8 s. It must fall in a finite bucket
+    # (le=600), not in +Inf: histogram_quantile otherwise reports the highest
+    # finite bound (300 s) and the >600 s p95 alert can never fire.
+    metrics = Metrics()
+    metrics.record_run(453.8, "complete")
+    text = metrics.render_prometheus()
+    assert 'deepchoice_run_duration_seconds_bucket{le="300"} 0' in text
+    assert 'deepchoice_run_duration_seconds_bucket{le="600"} 1' in text
+    assert 'deepchoice_run_duration_seconds_bucket{le="900"} 1' in text
+    assert 'deepchoice_run_duration_seconds_bucket{le="+Inf"} 1' in text
+
+
+def test_run_duration_histogram_can_exceed_600():
+    # The DeepChoiceRunLatencyP95High threshold is 600 s, so the bucket set must
+    # contain bounds above it for a slow run to be observable at all.
+    metrics = Metrics()
+    metrics.record_run(700.0, "complete")
+    text = metrics.render_prometheus()
+    assert 'deepchoice_run_duration_seconds_bucket{le="600"} 0' in text
+    assert 'deepchoice_run_duration_seconds_bucket{le="900"} 1' in text
+
+
 async def test_metrics_endpoint_returns_prometheus_text():
     import httpx
 

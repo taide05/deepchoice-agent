@@ -25,10 +25,15 @@ from starlette.requests import Request
 CONTENT_TYPE = "text/plain; version=0.0.4; charset=utf-8"
 
 # Fixed histogram buckets (seconds). HTTP latency and research-run duration share
-# them: the first buckets resolve fast synthetic calls, the top ones cover real
-# runs (median ~260 s on the fixed 200-case set), and anything slower lands in
-# +Inf. The set is fixed at import time and never extended per observation.
-HISTOGRAM_BUCKETS: tuple[float, ...] = (0.1, 0.5, 1.0, 5.0, 10.0, 30.0, 60.0, 120.0, 300.0)
+# them: the first buckets resolve fast synthetic calls, the middle ones cover real
+# runs (median ~260 s on the fixed 200-case set), and the top ones (600/900/1800)
+# keep a slow run p95 above the 600 s alert threshold in a finite bucket instead
+# of the +Inf bucket — histogram_quantile otherwise reports the highest finite
+# bound (300 s) and DeepChoiceRunLatencyP95High could never fire. The set is fixed
+# at import time and never extended per observation.
+HISTOGRAM_BUCKETS: tuple[float, ...] = (
+    0.1, 0.5, 1.0, 5.0, 10.0, 30.0, 60.0, 120.0, 300.0, 600.0, 900.0, 1800.0,
+)
 
 
 def _format_bound(bound: float) -> str:
