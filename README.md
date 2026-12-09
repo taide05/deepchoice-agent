@@ -13,19 +13,19 @@ that separates facts, inferences and unknowns.
 ## 中文简介
 
 DeepChoice 是一个基于 Python / LangGraph 的技术选型深度研究 Agent。输入技术选型问题与候选技术后，
-它从网页、官方文档、GitHub、arXiv、社区与本地知识库检索证据，完成来源评分、冲突仲裁、证据链组装，
+它从网页、官方文档、GitHub、arXiv、社区与本地知识库检索证据，完成来源评分、冲突仲裁、引用归因与引用台账校验，
 生成带来源引用、区分事实/推断/未知的条件化报告，并在生成后自审。产品入口为 FastAPI 的
 `POST /research`，配套 Streamlit 前端，支持进度流、历史记录与 Markdown/PDF 导出。
 
-固定 200 例内部评测：完成 200/200，可用 199/200，决策级 179/200（内部 AI 辅助校准评审，非第三方验收；
+固定 200 个变体内部评测（50 个候选对 × 4 个场景）：完成 200/200，可用 199/200，决策级 179/200（内部 AI 辅助校准评审，非第三方验收；
 详见 [EVALUATION.md](EVALUATION.md)）。
 
 ---
 
 ## Highlights
 
-- **9-node LangGraph pipeline** — analyze → adapt → retrieve → score → detect conflicts → build evidence
-  chains → synthesize → format → self-review.
+- **9-node LangGraph pipeline** — analyze → adapt → retrieve → score → detect conflicts → build citation
+  ledger → synthesize → format → self-review.
 - **Multi-source evidence** — web search, official documentation (with server-side extraction fallback),
   GitHub, arXiv, community sources and a local knowledge base; source failures and evidence conflicts are
   preserved instead of silently dropped.
@@ -280,9 +280,9 @@ tests/            # test suite (pytest)
 
 ```bash
 pip install -e ".[dev]"
-pytest -q                       # normal Windows shell: 1090 collected / 1089 passed / 1 skipped
-                                # DSH sandbox (scratch b0_tmpfix shim): 1086 passed / 4 skipped
-                                #   (3 process-guard tests skip in sandboxed shells; they run on a normal Windows shell)
+pytest -q                       # CI: 1100 passed / 4 skipped
+                                # normal Windows shell: 1102 passed / 1 failed / 1 skipped
+                                #   (the failure is an existing process-tree test; CI skips it)
 pyflakes src/ tests/            # static check (CI)
 vulture src/                    # dead-code check (CI)
 ```
